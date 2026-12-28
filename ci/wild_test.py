@@ -1,5 +1,7 @@
 """Thousands of random taps, swipes, turns and back presses. The app may neither crash nor freeze."""
 from media import *
+import io
+from PIL import Image
 
 ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=6", *tone(440, 6), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "media/clip.mp4")
 ff(*tone(330, 8), "media/song.mp3")
@@ -45,6 +47,11 @@ for k, (name, how) in enumerate(starts * 2):
         open(f"shots/wild_{k}.txt", "w").write(out[-60000:] + "\n\n" + crash + "\n\n" + adb("logcat", "-d")[-200000:])
         adb("logcat", "-b", "crash", "-c")
     shot(f"wild_{name}_{k}")
+    print("  ended on", " ".join(re.findall(r"mCurrentFocus=.*", adb("shell", "dumpsys", "window"))), [t for t, _, _ in nodes()][:8], flush=True)
+    b = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binary=True))).convert("L")
+    if sum(i * v for i, v in enumerate(b.histogram())) / (b.width * b.height) < 4:
+        print("  a black screen", flush=True)
+        open(f"shots/black_{k}.txt", "w").write(adb("shell", "dumpsys", "activity", "top")[:60000] + "\n\n" + adb("logcat", "-d")[-200000:])
     adb("shell", "settings", "put", "system", "user_rotation", "0")
     adb("shell", "input", "keyevent", "HOME")
 bad = [r for r in results if not r[1]]
