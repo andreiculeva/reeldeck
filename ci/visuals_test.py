@@ -270,7 +270,7 @@ def two_windows():
     launcher = f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {PKG}/.MainActivity -f 0x10200000"
     sh(launcher); time.sleep(5); sh("input keyevent HOME"); time.sleep(2); stick("all")
     m = re.search(r"_id=(\d+), _display_name=Shared.mp4", sh("content query --uri content://media/external/video/media --projection _id:_display_name", check=False))
-    sh(f"am start -W -a android.intent.action.SEND -t video/mp4 --eu android.intent.extra.STREAM content://media/external/video/media/{m.group(1)} --grant-read-uri-permission -n {PKG}/.OpenActivity"); go("Make it smaller", "New size")
+    sh(f"am start -W -a android.intent.action.SEND -t video/mp4 --eu android.intent.extra.STREAM content://media/external/video/media/{m.group(1)} -d content://media/external/video/media/{m.group(1)} --grant-read-uri-permission -n {PKG}/.OpenActivity"); go("Make it smaller", "New size")
     t0 = time.time()
     while find("New size", exact=False) is None:
         if time.time() - t0 > 90: shot("not-shared"); raise RuntimeError("the shared video did not open")
@@ -356,7 +356,7 @@ def compress(label, codec, asleep, stuck, pause):
     codec = begin(label, codec)
     if pause:
         go("Pause", "Paused"); shot("paused"); stick(""); time.sleep(8)
-        if find("Paused") is None: raise RuntimeError("the pause did not last")
+        if find("Paused", exact=False) is None: raise RuntimeError("the pause did not last")
         resume()
     shot("compressing"); sh("input keyevent 223" if asleep else "input keyevent HOME")
     t0 = time.time()

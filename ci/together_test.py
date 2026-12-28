@@ -38,7 +38,7 @@ def scan(*names):
 
 def share(uri, mime, verb="SEND"):
     a = ["shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
-    adb(*a, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else ["-d", uri]))
+    adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d
     time.sleep(2)
 
 
@@ -49,6 +49,18 @@ def top():
 
 def wait_saved(limit=240):
     return find(r"^Video saved$", limit)
+
+
+def tap(pat, wait=20):
+    """Taps something once it has stopped moving, as a person would."""
+    f = find(pat, wait)
+    for _ in range(6):
+        time.sleep(.5)
+        g = find(pat, 3)
+        if g and f and g[1] == f[1]:
+            break
+        f = g
+    return bool(f) and drive.tap(pat, 2)
 
 
 def twice(pat):

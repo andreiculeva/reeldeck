@@ -25,7 +25,7 @@ class OpenActivity : Screen() {
         sheet.onCancel { leave() }
         Thread {
             // Asking the other app what these files are can take a moment
-            val files = uris.map { Media.of(applicationContext, it) }
+            val files = uris.map { Media.of(applicationContext, it, intent.type) }
             runOnUiThread { if (!isFinishing && !isDestroyed) offer(sheet, files) }
         }.start()
     }
@@ -48,8 +48,14 @@ class OpenActivity : Screen() {
         overridePendingTransition(0, 0)
     }
 
+    private fun incoming(i: Intent) = streams(i).ifEmpty {
+        // Some apps only put the files here
+        val c = if (i.action == Intent.ACTION_VIEW) null else i.clipData
+        List(c?.itemCount ?: 0) { c!!.getItemAt(it).uri }.filterNotNull()
+    }
+
     @Suppress("DEPRECATION")
-    private fun incoming(i: Intent): List<Uri> = when (i.action) {
+    private fun streams(i: Intent): List<Uri> = when (i.action) {
         Intent.ACTION_VIEW -> listOfNotNull(i.data)
         Intent.ACTION_SEND -> listOfNotNull(if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM))
         Intent.ACTION_SEND_MULTIPLE -> (if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)).orEmpty()

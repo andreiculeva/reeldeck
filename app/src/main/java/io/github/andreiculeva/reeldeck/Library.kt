@@ -28,8 +28,8 @@ internal class Media(val uri: Uri, val name: String, val mime: String, val bytes
             return if (s >= 3600) String.format(Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) else String.format(Locale.US, "%d:%02d", s / 60, s % 60)
         }
 
-        /** What a file from anywhere is, as far as the phone will say. */
-        @JvmStatic fun of(c: Context, uri: Uri): Media {
+        /** What a file from anywhere is, as far as the phone will say. [hint] is what the app it came from called it. */
+        @JvmStatic @JvmOverloads fun of(c: Context, uri: Uri, hint: String? = null): Media {
             var name = uri.lastPathSegment.orEmpty().substringAfterLast('/')
             var bytes = 0L
             runCatching {
@@ -38,7 +38,8 @@ internal class Media(val uri: Uri, val name: String, val mime: String, val bytes
                 }
             }
             val said = runCatching { c.contentResolver.getType(uri) }.getOrNull()
-            val mime = if (said == null || said == "application/octet-stream" || '*' in said) Storage.mime(name) else said
+            val vague = { m: String? -> m == null || m == "application/octet-stream" || '*' in m }
+            val mime = if (!vague(said)) said!! else Storage.mime(name).let { if (vague(it) && !vague(hint)) hint!! else it }
             return Media(uri, name, mime, bytes, 0f, 0, 0, 0)
         }
     }

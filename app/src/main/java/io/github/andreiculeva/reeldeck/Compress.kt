@@ -124,6 +124,7 @@ internal object Compress {
         val formats = FrameLayout(a)
         fun format() {
             formats.removeAllViews()
+            formats.visibility = if (h265()) FrameLayout.VISIBLE else FrameLayout.GONE
             if (!h265()) { codec = Codec.H264; return }
             formats.addView(Segmented(a, null, Tr.all("Smallest (H.265)", "Plays anywhere (H.264)"), codec.ordinal) { codec = Codec.entries[it]; paint() }, FrameLayout.LayoutParams(MATCH, WRAP))
         }
