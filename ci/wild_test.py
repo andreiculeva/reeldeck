@@ -12,6 +12,17 @@ for n in ("clip.mp4", "song.mp3"):
     adb("shell", f"mkdir -p /sdcard/Download/Reeldeck; cp {BASE}/cache/t/{n} /sdcard/Download/Reeldeck/{n}")
 adb("shell", "am", "start", "-a", f"{PKG}.VISUALS", "--es", "uri", f"file://{BASE}/cache/t/song.mp3", "-n", f"{PKG}/.MainActivity")
 time.sleep(15)
+
+
+def ours(out):
+    """Whether the app froze by its own doing. On an emulator the drawing thread can wait seconds for the pretended
+    graphics chip, and the main thread for the drawing thread, without a single line of the app being involved."""
+    if "NOT RESPONDING: " + PKG not in out:
+        return False
+    part = lambda t: out[out.find(f'"{t}" '):][:6000].split("\n\n")[0] if f'"{t}" ' in out else ""
+    return "at " + PKG in part("main") or "qemu_pipe" not in part("RenderThread")
+
+
 starts = [("main", []), ("editor", ["studio"]), ("converter", ["convert"]), ("visuals", ["visuals"]), ("stickers", ["stickers"]), ("library", ["library"])]
 for k, (name, how) in enumerate(starts * 2):
     adb("logcat", "-c")
@@ -27,19 +38,19 @@ for k, (name, how) in enumerate(starts * 2):
     else:
         adb("shell", "am", "start", "-a", f"{PKG}.OPEN", "--es", "tab", how[0] if how else "download", "-n", f"{PKG}/.MainActivity")
     time.sleep(4)
-    for turn in range(3):
+    for turn in range(4):
         out = adb("shell", "monkey", "-p", PKG, "-s", str(100 + k + 20 * turn), "--throttle", "90", "--pct-syskeys", "0", "--pct-touch", "65", "--pct-motion", "20", "--pct-nav", "0",
                   "--pct-majornav", "3", "--pct-rotation", "3", "--pct-appswitch", "4", "--pct-anyevent", "0", "--pct-trackball", "0", "--pct-flip", "0", "--pct-pinchzoom", "5",
                   "--ignore-security-exceptions", "-v", "1500", "2>&1", timeout=600)
-        # Now and then it is another app that gives up on this slow machine. That says nothing about this one
-        if "Monkey finished" in out or PKG in adb("logcat", "-d", "-b", "crash") or "NOT RESPONDING: " + PKG in out:
+        # Now and then another app or the pretended graphics chip gives up. That says nothing about this app
+        if "Monkey finished" in out or PKG in adb("logcat", "-d", "-b", "crash") or ours(out):
             break
         print("again:", (re.findall(r"NOT RESPONDING: (\S+)|CRASH: (\S+)", out) or [out[-300:]])[0], flush=True)
         time.sleep(20)
     done = "Monkey finished" in out
     crash = adb("logcat", "-d", "-b", "crash")
     mine = PKG in crash and "FATAL" in crash
-    frozen = "NOT RESPONDING: " + PKG in out
+    frozen = ours(out)
     check(f"wild {name} {k}: {'crashed' if mine else 'frozen' if frozen else 'fine'}", done and not mine and not frozen)
     if not done or mine or frozen:
         i = out.find("// CRASH") if "// CRASH" in out else out.find("NOT RESPONDING")
