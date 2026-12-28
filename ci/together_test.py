@@ -103,6 +103,10 @@ def held():
     return len(re.findall(r"\* Hist .*" + re.escape(PKG), adb("shell", "dumpsys", "activity", "activities")))
 
 
+adb("root")
+time.sleep(4)
+# Without the moving preview: drawing it without a graphics chip breaks the emulator every so often. The tests "visuals", "calm", "part" and "wide" are about it
+adb("shell", "setprop", "debug.reeldeck.blind", "1")
 begin()
 adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 W, H = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
@@ -117,7 +121,7 @@ for tab, sign in (("Edit", "^Edit video$"), ("Visuals", "^Turn a track into"), (
     check(f"options in {tab}", find(r"^Options$", 40))
     shot("section_" + tab)
 tap(r"^Visuals tab$")
-time.sleep(12)
+time.sleep(3)
 shot("visuals_moving")
 check("back goes to the first section", (back(), find(r"^Paste link$", 5))[1])
 
@@ -203,6 +207,7 @@ xml = dict(scenes=["bars", "dots"], palette="clash", custom=[328966, 16734774, 3
 adb("shell", "am", "force-stop", PKG)
 open("v.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"v2\">" + json.dumps(xml).replace('"', "&quot;") + "</string></map>")
 push("v.xml", f"{BASE}/shared_prefs/visuals.xml")
+adb("shell", "rm", "-f", f"{BASE}/shared_prefs/visuals.xml.bak")        # left when the app is closed in the middle of saving, and then used instead
 fix()
 check("sharing a song asks what to do", share(song, "audio/mpeg", sign="^Make a music video$") and find(r"^Make a music video$", 20) and find(r"^Edit sound$", 1))
 shot("share_sheet_song")
@@ -295,7 +300,6 @@ back()
 check("leaving the share sheet leaves the app alone", top() != "OpenActivity")
 
 # ───────────────────────────────────────────── hasty fingers
-adb("shell", "setprop", "debug.reeldeck.blind", "1")               # from here on without the preview, which this machine draws without a graphics chip
 adb("shell", "am", "force-stop", PKG)
 go("edit")
 time.sleep(4)
