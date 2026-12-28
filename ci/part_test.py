@@ -1,0 +1,49 @@
+"""How soon the first picture is there on a large screen, by itself and right after the most demanding screen of the app."""
+from media import *
+import drive
+from PIL import Image
+
+ff("-f", "lavfi", "-i", "mandelbrot=s=1280x720:r=30", "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=44100", "-t", "8", "-c:v", "libx264", "-b:v", "8M", "-pix_fmt", "yuv420p", "-c:a", "aac", "media/holiday.mp4")
+subprocess.run(["cp", "ci/short.mp3", "media/beat.mp3"])
+begin()
+for f in ("holiday.mp4", "beat.mp3"):
+    adb("push", "media/" + f, f"{BASE}/cache/t/{f}")
+fix()
+
+
+def busy(name):
+    print(name, adb("shell", "top", "-H", "-b", "-n", "1", "-m", "14", "-o", "PID,%CPU,THREAD,CMDLINE"), flush=True)
+
+
+def part(name):
+    adb("logcat", "-c")
+    adb("shell", "am", "start", "-n", f"{PKG}/.PackActivity", "--esal", "uris", f"file://{BASE}/cache/t/holiday.mp4")
+    seen, t0 = None, time.time()
+    while time.time() - t0 < 45:
+        shot(name)
+        im = Image.open(f"shots/{drive.n:02d}_{name}.png").convert("RGB")
+        c = im.getpixel((im.width // 2, im.height // 4))
+        print(f"   {time.time() - t0:.1f} s: {c}", flush=True)
+        if c and max(c) > 60:
+            seen = time.time() - t0
+            break
+        busy(name)
+        time.sleep(1)
+    print(adb("logcat", "-d", "-s", "Studio", "AndroidRuntime", "CCodec", "MediaCodec"), flush=True)
+    check(f"{name}: the first picture is there soon ({seen})", seen and seen < 12)
+    back()
+    back()
+
+
+part("alone")
+adb("shell", "am", "start", "-a", f"{PKG}.VISUALS", "--es", "uri", f"file://{BASE}/cache/t/beat.mp3", "-n", f"{PKG}/.MainActivity")
+find(r"^Style$", 90)
+time.sleep(12)
+shot("visuals")
+back()
+time.sleep(3)
+busy("after leaving")
+part("after visuals")
+bad = [r for r in results if not r[1]]
+print(f"\n{len(results) - len(bad)}/{len(results)} passed")
+sys.exit(1 if bad else 0)

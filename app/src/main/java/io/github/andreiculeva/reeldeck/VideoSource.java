@@ -41,7 +41,8 @@ final class VideoSource {
     private boolean fedAll, gotAll;
     /** Nothing went into the decoder yet; nothing came out since the last jump, and when that was. */
     private boolean fresh = true, silent = true;
-    private long jumpedAt;
+    private long jumpedAt, patience = 2500;
+    private final long made = SystemClock.uptimeMillis();
     private long shown = Long.MIN_VALUE, heldAt, aim;
     /** The texture holds some picture of this file, though not always the one asked for last. */
     private boolean pictured;
@@ -206,8 +207,9 @@ final class VideoSource {
             long front = held >= 0 ? heldAt : blank ? aim : shown;
             // `aim` lets several short calls work towards one far-off moment without starting over each time
             if (t < (blank ? aim : shown) - 500 || t > front + 1_200_000 && !gotAll && shortcut(t, front)) seek(t);
-            else if (blank && silent && !fresh && SystemClock.uptimeMillis() - jumpedAt > 2500) {
+            else if (blank && silent && !fresh && SystemClock.uptimeMillis() - jumpedAt > patience) {
                 android.util.Log.w("Studio", "the decoder is silent, starting it over");
+                patience *= 2;                                                 // it may just be slow: starting over again and again would keep it from ever finishing
                 seek(t);
             }
             if (shown != Long.MIN_VALUE && t < shown + 500 && t > shown - 500) return true;
@@ -268,6 +270,7 @@ final class VideoSource {
         st.updateTexImage();
         st.getTransformMatrix(matrix);
         shown = at;
+        if (!pictured && SystemClock.uptimeMillis() - made > 1000) android.util.Log.w("Studio", "the first picture took " + (SystemClock.uptimeMillis() - made) + " ms");
         pictured = true;
     }
 
