@@ -35,7 +35,7 @@ final class StickerSheet {
         FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Ui.dp(a, 190), Ui.dp(a, 190), Gravity.CENTER);
         l.setMargins(m, m, m, m);
         f.addView(sticker, l);
-        ImageView c = Ui.iconButton(a, R.drawable.ic_contrast, "Other background");
+        ImageView c = Ui.iconButton(a, R.drawable.ic_contrast, Tr.t("Other background"));
         c.setBackground(Ui.ripple(a, 0xB30C0E10, 21));
         c.setOnClickListener(v -> {
             at[0] = (at[0] + 1) % backs.length;
@@ -45,7 +45,7 @@ final class StickerSheet {
         k.setMargins(Ui.dp(a, 10), 0, 0, Ui.dp(a, 10));
         f.addView(c, k);
         if (sound != null) {
-            ImageView p = Ui.iconButton(a, R.drawable.ic_volume_2, "Play sound");
+            ImageView p = Ui.iconButton(a, R.drawable.ic_volume_2, Tr.t("Play sound"));
             p.setBackground(Ui.ripple(a, Ui.ACCENT, 21));
             Ui.setIcon(p, R.drawable.ic_volume_2, Ui.ON_ACCENT);
             p.setOnClickListener(v -> play(a, sound));
@@ -67,7 +67,7 @@ final class StickerSheet {
             playing = m;
         } catch (IOException | RuntimeException e) {
             m.release();
-            Snack.show(a, "This sound can't be played");
+            Snack.show(a, Tr.t("This sound can't be played"));
         }
     }
 
@@ -78,7 +78,7 @@ final class StickerSheet {
     }
 
     static String about(Stickers.Sticker s) {
-        return (s.moves ? Form.fmt(Math.round(s.ms / 100.0) / 10.0, false) + " s, " : "") + Fmt.size(s.bytes) + (s.sound.isEmpty() ? "" : ", with sound");
+        return (s.moves ? Form.fmt(Math.round(s.ms / 100.0) / 10.0, false) + " s, " : "") + Fmt.size(s.bytes) + (s.sound.isEmpty() ? "" : Tr.t(", with sound"));
     }
 
     // ───────────────────────────────────────────── making one
@@ -129,7 +129,7 @@ final class StickerSheet {
             show.run();
         }
         LinearLayout box = Ui.column(a);
-        box.addView(Ui.text(a, "Shape", 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 16, 4, 16, 8));
+        box.addView(Ui.text(a, Tr.t("Shape"), 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 16, 4, 16, 8));
         box.addView(Chips.words(a, StickerMaker.SHAPES, o.shape, null, i -> {
             o.shape = i;
             show.run();
@@ -138,12 +138,12 @@ final class StickerSheet {
         LinearLayout rows = Ui.column(a);
         s.body.addView(rows, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 8, 0, 0));
         Form f = new Form(a, rows, show);
-        f.toggle("Cut out the subject", "Keeps the person, animal or thing and makes the rest see-through", () -> o.cut, x -> o.cut = x);
-        f.toggle("White edge", "Makes it stand out on any chat background", () -> o.outline, x -> o.outline = x);
-        if (sound) f.toggle("Keep the sound", "Plays when someone taps the sticker", () -> o.sound, x -> o.sound = x);
+        f.toggle(Tr.t("Cut out the subject"), Tr.t("Keeps the person, animal or thing and makes the rest see-through"), () -> o.cut, x -> o.cut = x);
+        f.toggle(Tr.t("White edge"), Tr.t("Makes it stand out on any chat background"), () -> o.outline, x -> o.outline = x);
+        if (sound) f.toggle(Tr.t("Keep the sound"), Tr.t("Plays when someone taps the sticker"), () -> o.sound, x -> o.sound = x);
         if (moves) {
             LinearLayout m = Ui.column(a);
-            m.addView(Ui.text(a, "Movement", 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 16, 10, 16, 8));
+            m.addView(Ui.text(a, Tr.t("Movement"), 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 16, 10, 16, 8));
             m.addView(Chips.words(a, new String[]{"Automatic", "Smoother", "Sharper"}, o.feel, null, i -> o.feel = i));
             s.body.addView(m);
         }
@@ -153,15 +153,15 @@ final class StickerSheet {
         });
         TextView[] em = {null}, pk = {null};
         em[0] = g.action(R.drawable.ic_smile, "Emoji", android.text.TextUtils.join(" ", e), () -> emoji(a, e, () -> em[0].setText(android.text.TextUtils.join(" ", e))))[1];
-        if (!fixed) pk[0] = g.action(R.drawable.ic_sticker, "Pack", p[0] == null ? "New pack: My stickers" : p[0].name, () -> choosePack(a, "Which pack?", null, q -> {
+        if (!fixed) pk[0] = g.action(R.drawable.ic_sticker, Tr.t("Pack"), p[0] == null ? Tr.t("New pack: My stickers") : p[0].name, () -> choosePack(a, Tr.t("Which pack?"), null, q -> {
             p[0] = q;
             pk[0].setText(q.name);
         }))[1];
-        s.button("Make sticker", R.drawable.ic_sparkles, Btn.PRIMARY, () -> {
+        s.button(Tr.t("Make sticker"), R.drawable.ic_sparkles, Btn.PRIMARY, () -> {
             try {
                 if (p[0] == null) p[0] = Stickers.create(a, "");
             } catch (IOException x) {
-                Snack.show(a, "The pack couldn't be saved. Is the phone full?");
+                Snack.show(a, Tr.t("The pack couldn't be saved. Is the phone full?"));
                 return;
             }
             remember(a, o, p[0]);
@@ -172,18 +172,18 @@ final class StickerSheet {
 
     /** Shows a sticker that was just made. */
     static void made(Activity a, Stickers.Pack p, Stickers.Sticker k, String note, Runnable open, Runnable done) {
-        Sheet s = new Sheet(a).title("Sticker ready");
+        Sheet s = new Sheet(a).title(Tr.t("Sticker ready"));
         StickerView v = new StickerView(a);
         v.show(Stickers.file(a, p, k), Stickers.SIDE);
         File snd = k.sound.isEmpty() ? null : Stickers.sound(a, p, k);
         s.add(stage(a, v, snd));
         int n = p.stickers.size();
-        s.message((note.isEmpty() ? "" : note + "\n") + about(k) + "\nIn " + p.name + ", which has " + n + (n == 1 ? " sticker" : " stickers") + (n < Stickers.LEAST ? ". WhatsApp needs at least " + Stickers.LEAST + "." : "."));
-        s.button("Open the pack", R.drawable.ic_sticker, Btn.PRIMARY, () -> {
+        s.message((note.isEmpty() ? "" : note + "\n") + about(k) + "\nIn " + p.name + Tr.t(", which has ") + n + (n == 1 ? " sticker" : Tr.t(" stickers")) + (n < Stickers.LEAST ? Tr.t(". WhatsApp needs at least ") + Stickers.LEAST + "." : "."));
+        s.button(Tr.t("Open the pack"), R.drawable.ic_sticker, Btn.PRIMARY, () -> {
             hush();
             open.run();
         });
-        s.button(done == null ? "Done" : "Keep editing", 0, Btn.TONAL, done);
+        s.button(done == null ? Tr.t("Done") : Tr.t("Keep editing"), 0, Btn.TONAL, done);
         s.onCancel(() -> {
             hush();
             if (done != null) done.run();
@@ -194,7 +194,7 @@ final class StickerSheet {
     // ───────────────────────────────────────────── choosers
     /** Up to three; at least one stays. */
     static void emoji(Activity a, List<String> now, Runnable done) {
-        Sheet s = new Sheet(a).title("Emoji").message("Up to three. WhatsApp uses them to suggest the sticker while you type.");
+        Sheet s = new Sheet(a).title("Emoji").message(Tr.t("Up to three. WhatsApp uses them to suggest the sticker while you type."));
         LinearLayout box = Ui.column(a);
         List<TextView> all = new ArrayList<>();
         List<String> names = new ArrayList<>(now);
@@ -236,7 +236,7 @@ final class StickerSheet {
         }
         paint.run();
         s.add(box);
-        s.button("Done", 0, Btn.PRIMARY, null);
+        s.button(Tr.t("Done"), 0, Btn.PRIMARY, null);
         s.show();
     }
 
@@ -248,22 +248,22 @@ final class StickerSheet {
             if (p.id.equals(skip)) continue;
             int n = p.stickers.size();
             if (n >= Stickers.MOST) continue;
-            s.item(p.moves() ? R.drawable.ic_image_play : R.drawable.ic_sticker, p.name, n == 0 ? "Empty" : n + (n == 1 ? " sticker" : " stickers"), () -> pick.accept(p));
+            s.item(p.moves() ? R.drawable.ic_image_play : R.drawable.ic_sticker, p.name, n == 0 ? Tr.t("Empty") : n + (n == 1 ? " sticker" : Tr.t(" stickers")), () -> pick.accept(p));
         }
-        s.item(R.drawable.ic_plus, "New pack", null, () -> newPack(a, pick));
+        s.item(R.drawable.ic_plus, Tr.t("New pack"), null, () -> newPack(a, pick));
         s.show();
     }
 
     static void newPack(Activity a, Consumer<Stickers.Pack> done) {
         if (Stickers.list(a).size() >= Stickers.PACKS) {
-            new Sheet(a).title("Ten packs is the limit").message("WhatsApp takes at most 10 packs from one app. Delete a pack or use an existing one, which can hold up to 30 stickers.").show();
+            new Sheet(a).title(Tr.t("Ten packs is the limit")).message(Tr.t("WhatsApp takes at most 10 packs from one app. Delete a pack or use an existing one, which can hold up to 30 stickers.")).show();
             return;
         }
-        Sheet.input(a, "New pack", null, "Name", "", Sheet.TEXT, "Create", n -> {
+        Sheet.input(a, Tr.t("New pack"), null, Tr.t("Name"), "", Sheet.TEXT, Tr.t("Create"), n -> {
             try {
                 done.accept(Stickers.create(a, n));
             } catch (IOException e) {
-                Snack.show(a, "The pack couldn't be saved. Is the phone full?");
+                Snack.show(a, Tr.t("The pack couldn't be saved. Is the phone full?"));
             }
         });
     }

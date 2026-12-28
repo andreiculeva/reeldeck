@@ -35,8 +35,8 @@ final class Form {
         into.addView(v, Ui.lp(Ui.MATCH, Ui.WRAP));
     }
 
-    ValueRow select(String label, String[] labels, String[] values, Supplier<String> get, Consumer<String> set) {
-        String[] vals = values == null ? labels : values;
+    ValueRow select(String label, String[] english, String[] values, Supplier<String> get, Consumer<String> set) {
+        String[] vals = values == null ? english : values, labels = Tr.all(english);
         ValueRow[] r = new ValueRow[1];
         r[0] = new ValueRow(a, 0, label, labels[Math.max(0, MainActivity.indexOf(vals, get.get()))], () ->
                 Sheet.choose(a, label, labels, null, Math.max(0, MainActivity.indexOf(vals, get.get())), i -> {
@@ -52,7 +52,7 @@ final class Form {
     ValueRow text(String label, String help, String example, String empty, int type, Supplier<String> get, Consumer<String> set) {
         ValueRow[] r = new ValueRow[1];
         r[0] = new ValueRow(a, 0, label, get.get().isEmpty() ? empty : get.get(), () ->
-                Sheet.input(a, label, help, example, get.get(), type, "Save", s -> {
+                Sheet.input(a, label, help, example, get.get(), type, Tr.t("Save"), s -> {
                     set.accept(s);
                     r[0].set(get.get().isEmpty() ? empty : get.get());
                     changed.run();
@@ -93,7 +93,7 @@ final class Form {
         r.setMinimumHeight(dp(50));
         r.setPadding(dp(16), dp(4), dp(6), dp(4));
         r.addView(two(label, hint), Ui.lp(0, Ui.WRAP, 1));
-        ImageView minus = Ui.iconButton(a, R.drawable.ic_minus, "Less"), plus = Ui.iconButton(a, R.drawable.ic_plus, "More");
+        ImageView minus = Ui.iconButton(a, R.drawable.ic_minus, Tr.t("Less")), plus = Ui.iconButton(a, R.drawable.ic_plus, Tr.t("More"));
         TextView v = Ui.text(a, "", 15.5f, Ui.FG, true);
         v.setGravity(Gravity.CENTER);
         v.setMinWidth(dp(34));
@@ -144,7 +144,7 @@ final class Form {
         head.setMinimumHeight(dp(32));
         head.addView(Ui.text(a, label, 15, Ui.FG, false), Ui.lp(0, Ui.WRAP, 1));
         TextView val = Ui.text(a, "", 14.5f, Ui.FG, true);
-        ImageView reset = Ui.iconButton(a, R.drawable.ic_undo_2, "Reset " + label.toLowerCase(java.util.Locale.ROOT));
+        ImageView reset = Ui.iconButton(a, R.drawable.ic_undo_2, Tr.t("Reset ") + label.toLowerCase(java.util.Locale.ROOT));
         int p = dp(7);
         reset.setPadding(p, p, p, p);
         Ui.setIcon(reset, R.drawable.ic_undo_2, Ui.MUTED);

@@ -140,7 +140,7 @@ public final class PackActivity extends Screen {
         root.setBackgroundColor(Ui.BG);
         LinearLayout top = Ui.row(this);
         top.setPadding(dp(6), dp(6), dp(8), dp(6));
-        View back = Ui.iconButton(this, R.drawable.ic_chevron_left, "Back");
+        View back = Ui.iconButton(this, R.drawable.ic_chevron_left, Tr.t("Back"));
         back.setOnClickListener(v -> finish());
         top.addView(back);
         LinearLayout t = Ui.column(this);
@@ -152,7 +152,7 @@ public final class PackActivity extends Screen {
         t.addView(sub);
         t.setOnClickListener(v -> rename());
         top.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), this, 6, 0, 8, 0));
-        View more = Ui.iconButton(this, R.drawable.ic_ellipsis_vertical, "Pack options");
+        View more = Ui.iconButton(this, R.drawable.ic_ellipsis_vertical, Tr.t("Pack options"));
         more.setOnClickListener(v -> menu());
         top.addView(more);
         root.addView(top);
@@ -169,10 +169,10 @@ public final class PackActivity extends Screen {
         state.setLineSpacing(0, 1.25f);
         low.addView(state, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 2, 0, 2, 10));
         LinearLayout r = Ui.row(this);
-        Btn add = new Btn(this, "Add sticker", R.drawable.ic_plus, Btn.TONAL);
+        Btn add = new Btn(this, Tr.t("Add sticker"), R.drawable.ic_plus, Btn.TONAL);
         add.setOnClickListener(v -> addSheet());
         r.addView(add, Ui.margins(Ui.lp(0, dp(50), 1), this, 0, 0, 10, 0));
-        send = new Btn(this, "Add to WhatsApp", 0, Btn.PRIMARY);
+        send = new Btn(this, Tr.t("Add to WhatsApp"), 0, Btn.PRIMARY);
         send.setOnClickListener(v -> toWhatsApp());
         r.addView(send, Ui.lp(0, dp(50), 1.25f));
         low.addView(r);
@@ -185,11 +185,11 @@ public final class PackActivity extends Screen {
         long b = 0;
         for (Stickers.Sticker s : p.stickers) b += s.bytes;
         int n = p.stickers.size();
-        sub.setText(n == 0 ? "Empty" : n + (n == 1 ? " sticker, " : " stickers, ") + (p.moves() ? "moving, " : "") + Fmt.size(b));
+        sub.setText(n == 0 ? Tr.t("Empty") : n + (n == 1 ? " sticker, " : Tr.t(" stickers, ")) + (p.moves() ? Tr.t("moving, ") : "") + Fmt.size(b));
         page.removeAllViews();
         if (n == 0) {
-            LinearLayout e = Ui.empty(this, R.drawable.ic_sticker, "No stickers yet", "Make them from photos, videos, GIFs or words. Videos can keep their sound.");
-            Btn add = new Btn(this, "Make the first one", R.drawable.ic_plus, Btn.PRIMARY);
+            LinearLayout e = Ui.empty(this, R.drawable.ic_sticker, Tr.t("No stickers yet"), Tr.t("Make them from photos, videos, GIFs or words. Videos can keep their sound."));
+            Btn add = new Btn(this, Tr.t("Make the first one"), R.drawable.ic_plus, Btn.PRIMARY);
             add.setOnClickListener(v -> addSheet());
             e.addView(add, Ui.margins(Ui.lp(Ui.WRAP, dp(50)), this, 0, 22, 0, 0));
             page.addView(e, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 60, 0, 0));
@@ -200,7 +200,7 @@ public final class PackActivity extends Screen {
                 fill();
             }), Ui.lp(Ui.MATCH, Ui.WRAP));
             if (n > 1) {
-                TextView h = Ui.text(this, "Tap a sticker to change it. Hold and drag to change the order.", 13, Ui.DIM, false);
+                TextView h = Ui.text(this, Tr.t("Tap a sticker to change it. Hold and drag to change the order."), 13, Ui.DIM, false);
                 h.setGravity(Gravity.CENTER);
                 page.addView(h, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 10, 18, 10, 0));
             }
@@ -226,13 +226,13 @@ public final class PackActivity extends Screen {
     private void status(String bad, List<String> apps, int has) {
         boolean all = has > 0 && has == apps.size();
         if (bad != null) state.setText(bad);
-        else if (apps.isEmpty()) state.setText("WhatsApp isn't installed on this phone. You can still save the pack as a file.");
-        else if (all) state.setText("In WhatsApp. Changes you make here show up there after a moment.");
-        else if (p.sounds() && !soundReady(apps)) state.setText("Your WhatsApp (" + WhatsApp.version(this, apps.get(0)) + ") is too old for sounds. Update it to " + WhatsApp.SOUND_FROM + " or newer first, or the stickers arrive silent.");
-        else state.setText(has > 0 ? "In one WhatsApp. You can add it to the other one too." : "Ready for WhatsApp.");
+        else if (apps.isEmpty()) state.setText(Tr.t("WhatsApp isn't installed on this phone. You can still save the pack as a file."));
+        else if (all) state.setText(Tr.t("In WhatsApp. Changes you make here show up there after a moment."));
+        else if (p.sounds() && !soundReady(apps)) state.setText(Tr.t("Your WhatsApp (") + WhatsApp.version(this, apps.get(0)) + Tr.t(") is too old for sounds. Update it to ") + WhatsApp.SOUND_FROM + Tr.t(" or newer first, or the stickers arrive silent."));
+        else state.setText(has > 0 ? Tr.t("In one WhatsApp. You can add it to the other one too.") : Tr.t("Ready for WhatsApp."));
         state.setTextColor(bad != null ? Ui.ACCENT : Ui.MUTED);
         send.setEnabled(bad == null && !apps.isEmpty() && !all);
-        send.setText(all ? "In WhatsApp" : "Add to WhatsApp");
+        send.setText(all ? "In WhatsApp" : Tr.t("Add to WhatsApp"));
     }
 
     private boolean soundReady(List<String> apps) {
@@ -250,12 +250,12 @@ public final class PackActivity extends Screen {
         }
         String[] n = new String[open.size()];
         for (int i = 0; i < n.length; i++) n[i] = WhatsApp.name(open.get(i));
-        Sheet.choose(this, "Add to which one?", n, null, -1, i -> WhatsApp.add(this, p, REQ_WHATSAPP, open.get(i)));
+        Sheet.choose(this, Tr.t("Add to which one?"), n, null, -1, i -> WhatsApp.add(this, p, REQ_WHATSAPP, open.get(i)));
     }
 
     // ───────────────────────────────────────────── the pack
     private void rename() {
-        Sheet.input(this, "Pack name", null, "Name", p.name, Sheet.TEXT, "Save", n -> {
+        Sheet.input(this, Tr.t("Pack name"), null, Tr.t("Name"), p.name, Sheet.TEXT, Tr.t("Save"), n -> {
             if (n.isEmpty()) return;
             p.name = n.length() > 128 ? n.substring(0, 128) : n;
             Stickers.saved(this, p);
@@ -265,21 +265,21 @@ public final class PackActivity extends Screen {
 
     private void menu() {
         Sheet s = new Sheet(this).title(p.name);
-        s.item(R.drawable.ic_pencil, "Rename", null, this::rename);
-        s.item(R.drawable.ic_user_round, "Author", p.author, () -> Sheet.input(this, "Author", "Shown under the pack's name in WhatsApp.", "Your name", p.author, Sheet.TEXT, "Save", n -> {
+        s.item(R.drawable.ic_pencil, Tr.t("Rename"), null, this::rename);
+        s.item(R.drawable.ic_user_round, Tr.t("Author"), p.author, () -> Sheet.input(this, Tr.t("Author"), Tr.t("Shown under the pack's name in WhatsApp."), Tr.t("Your name"), p.author, Sheet.TEXT, Tr.t("Save"), n -> {
             if (n.isEmpty()) return;
             p.author = n.length() > 128 ? n.substring(0, 128) : n;
             getSharedPreferences("stickers", MODE_PRIVATE).edit().putString("author", p.author).apply();
             Stickers.saved(this, p);
             fill();
         }));
-        if (!p.stickers.isEmpty()) s.item(R.drawable.ic_download, "Save as a file", "To share it, or as a backup", () -> Work.run(this, "Saving the pack", (pr, st) -> {
+        if (!p.stickers.isEmpty()) s.item(R.drawable.ic_download, Tr.t("Save as a file"), Tr.t("To share it, or as a backup"), () -> Work.run(this, Tr.t("Saving the pack"), (pr, st) -> {
             StickerFiles.keep(this, StickerFiles.export(this, p));
             return true;
         }, x -> {
         }));
-        s.item(R.drawable.ic_trash_2, "Delete pack", p.stickers.isEmpty() ? null : "With all its stickers. Ones you've already sent stay in your chats.", Ui.RED, false, () ->
-                Sheet.confirm(this, "Delete " + p.name + "?", "This can't be undone. If you added the pack to WhatsApp, remove it there too.", "Delete", () -> {
+        s.item(R.drawable.ic_trash_2, Tr.t("Delete pack"), p.stickers.isEmpty() ? null : Tr.t("With all its stickers. Ones you've already sent stay in your chats."), Ui.RED, false, () ->
+                Sheet.confirm(this, Tr.t("Delete ") + p.name + "?", Tr.t("This can't be undone. If you added the pack to WhatsApp, remove it there too."), Tr.t("Delete"), () -> {
                     Stickers.delete(this, p.id);
                     finish();
                 }));
@@ -289,15 +289,15 @@ public final class PackActivity extends Screen {
     // ───────────────────────────────────────────── new stickers
     private void addSheet() {
         if (p.stickers.size() >= Stickers.MOST) {
-            Snack.show(this, "This pack is full. WhatsApp takes 30 stickers per pack.");
+            Snack.show(this, Tr.t("This pack is full. WhatsApp takes 30 stickers per pack."));
             return;
         }
-        Sheet s = new Sheet(this).title("New sticker");
-        s.item(R.drawable.ic_images, "Photos, videos or GIFs", "One or several, made right away", () -> pick(REQ_SEVERAL, true, "image/*", "video/*"));
-        s.item(R.drawable.ic_clapperboard, "Video in the editor", "Cut it, add words, effects and sound first", () -> studio("video", false));
-        s.item(R.drawable.ic_image, "Photo in the editor", "Cut out by hand, combine, draw, add words", () -> studio("photo", false));
-        s.item(R.drawable.ic_type, "Just words", null, () -> studio("photo", true));
-        s.item(R.drawable.ic_file_archive, "Sticker files or a pack", ".webp, .wastickers or .zip from other apps", () -> pick(REQ_PACK, true, "*/*"));
+        Sheet s = new Sheet(this).title(Tr.t("New sticker"));
+        s.item(R.drawable.ic_images, Tr.t("Photos, videos or GIFs"), Tr.t("One or several, made right away"), () -> pick(REQ_SEVERAL, true, "image/*", "video/*"));
+        s.item(R.drawable.ic_clapperboard, Tr.t("Video in the editor"), Tr.t("Cut it, add words, effects and sound first"), () -> studio("video", false));
+        s.item(R.drawable.ic_image, Tr.t("Photo in the editor"), Tr.t("Cut out by hand, combine, draw, add words"), () -> studio("photo", false));
+        s.item(R.drawable.ic_type, Tr.t("Just words"), null, () -> studio("photo", true));
+        s.item(R.drawable.ic_file_archive, Tr.t("Sticker files or a pack"), Tr.t(".webp, .wastickers or .zip from other apps"), () -> pick(REQ_PACK, true, "*/*"));
         s.show();
     }
 
@@ -318,7 +318,7 @@ public final class PackActivity extends Screen {
         try {
             startActivityForResult(i, req);
         } catch (Exception e) {
-            Snack.show(this, "No app on this phone can pick files");
+            Snack.show(this, Tr.t("No app on this phone can pick files"));
         }
     }
 
@@ -353,7 +353,7 @@ public final class PackActivity extends Screen {
             options(all, null);
             return;
         }
-        Work.run(this, "Opening the video", (progress, stop) -> {
+        Work.run(this, Tr.t("Opening the video"), (progress, stop) -> {
             try {
                 for (int i = 0; i < all.size(); i++) {
                     Add k = all.get(i);
@@ -365,7 +365,7 @@ public final class PackActivity extends Screen {
                     k.video = q;
                     try {
                         Projects.Media m = Projects.bring(this, q.id, k.uri, k.name, x -> progress.accept((n + x) / all.size()), stop);
-                        if (!m.video) throw new IOException("There's no picture in this file. You can add a sound to a sticker afterwards.");
+                        if (!m.video) throw new IOException(Tr.t("There's no picture in this file. You can add a sound to a sticker afterwards."));
                         k.sound = m.sound;
                         q.clips.add(Projects.clip(m));
                         k.len = Math.min(q.total(), Stickers.LONGEST_MS * 1000L);
@@ -409,7 +409,7 @@ public final class PackActivity extends Screen {
         }
         int next = i;
         Add k = all.get(i);
-        PartDialog.show(this, k.video, (count > 1 ? asked + " of " + count + ": " : "") + k.name, 0, k.len, asked < count ? "Next" : "Use this part", (start, len, first) -> {
+        PartDialog.show(this, k.video, (count > 1 ? asked + Tr.t(" of ") + count + ": " : "") + k.name, 0, k.len, asked < count ? Tr.t("Next") : Tr.t("Use this part"), (start, len, first) -> {
             k.start = start;
             k.len = len;
             ask(all, next + 1, all.size() == 1 ? first : null);
@@ -429,8 +429,8 @@ public final class PackActivity extends Screen {
             moves |= k.video != null || !String.valueOf(getContentResolver().getType(k.uri)).matches("image/(jpe?g|png|hei[cf]|bmp)");
             sound |= k.sound;
         }
-        StickerSheet.options(this, l.size() == 1 ? "New sticker" : l.size() + " new stickers", look, moves, sound, p, true, Collections.singletonList("🙂"), (o, emoji, pack) ->
-                Work.told(this, l.size() == 1 ? "Making the sticker" : "Making " + l.size() + " stickers", (progress, stop, say) -> {
+        StickerSheet.options(this, l.size() == 1 ? Tr.t("New sticker") : l.size() + Tr.t(" new stickers"), look, moves, sound, p, true, Collections.singletonList("🙂"), (o, emoji, pack) ->
+                Work.told(this, l.size() == 1 ? Tr.t("Making the sticker") : Tr.t("Making ") + l.size() + Tr.t(" stickers"), (progress, stop, say) -> {
                     try {
                         Batch b = new Batch();
                         for (int i = 0; i < l.size(); i++) {
@@ -442,7 +442,7 @@ public final class PackActivity extends Screen {
                             try {
                                 Add k = l.get(i);
                                 java.util.function.DoubleConsumer part = x -> progress.accept((n + x) / l.size());
-                                Consumer<String> what = x -> say.accept(l.size() == 1 ? x : "Sticker " + (n + 1) + " of " + l.size() + ". " + x);
+                                Consumer<String> what = x -> say.accept(l.size() == 1 ? x : "Sticker " + (n + 1) + Tr.t(" of ") + l.size() + ". " + x);
                                 StickerMaker.Made m = k.video != null ? StickerMaker.of(this, k.video, k.start, k.len, o, part, stop, what) : StickerMaker.from(this, k.uri, k.name, o, part, stop, what);
                                 Stickers.Sticker s = new Stickers.Sticker();
                                 s.moves = m.moves;
@@ -468,7 +468,7 @@ public final class PackActivity extends Screen {
                     fill();
                     if (b.made == 1 && l.size() == 1) StickerSheet.made(this, p, b.last, b.note, () -> {
                     }, null);
-                    else Snack.show(this, b.made + (b.made == 1 ? " sticker" : " stickers") + " added" + (b.bad > 0 ? ", " + b.bad + " couldn't be read" : "") + (b.over > 0 ? ". The pack is full, so " + b.over + " were left out." : ""));
+                    else Snack.show(this, b.made + (b.made == 1 ? " sticker" : Tr.t(" stickers")) + Tr.t(" added") + (b.bad > 0 ? ", " + b.bad + Tr.t(" couldn't be read") : "") + (b.over > 0 ? Tr.t(". The pack is full, so ") + b.over + Tr.t(" were left out.") : ""));
                 })).onCancel(() -> {
             for (Add k : l) drop(k);
         });
@@ -489,7 +489,7 @@ public final class PackActivity extends Screen {
     }
 
     static void importPacks(Activity a, List<Uri> l, java.util.function.Consumer<List<Stickers.Pack>> done) {
-        Work.told(a, "Opening the pack", (progress, stop, say) -> {
+        Work.told(a, Tr.t("Opening the pack"), (progress, stop, say) -> {
             List<Stickers.Pack> r = new ArrayList<>();
             for (int i = 0; i < l.size(); i++) {
                 int n = i;
@@ -511,21 +511,21 @@ public final class PackActivity extends Screen {
         t.setGravity(Gravity.CENTER);
         s.add(t);
         s.item(R.drawable.ic_smile, "Emoji", android.text.TextUtils.join(" ", k.emoji), () -> StickerSheet.emoji(this, k.emoji, () -> Stickers.saved(this, p)));
-        s.item(R.drawable.ic_volume_2, k.sound.isEmpty() ? "Add a sound" : "Change the sound", k.sound.isEmpty() ? "Plays when someone taps it" : null, () -> soundSheet(k));
-        s.item(R.drawable.ic_accessibility, "Description", k.text.isEmpty() ? "Read aloud to people who can't see it" : k.text, () -> Sheet.input(this, "Description", "Read aloud to people who can't see the sticker.", "A cat waving hello", k.text, Sheet.TEXT, "Save", n -> {
+        s.item(R.drawable.ic_volume_2, k.sound.isEmpty() ? Tr.t("Add a sound") : Tr.t("Change the sound"), k.sound.isEmpty() ? Tr.t("Plays when someone taps it") : null, () -> soundSheet(k));
+        s.item(R.drawable.ic_accessibility, Tr.t("Description"), k.text.isEmpty() ? Tr.t("Read aloud to people who can't see it") : k.text, () -> Sheet.input(this, Tr.t("Description"), Tr.t("Read aloud to people who can't see the sticker."), Tr.t("A cat waving hello"), k.text, Sheet.TEXT, Tr.t("Save"), n -> {
             k.text = n;
             Stickers.saved(this, p);
         }));
         if (!k.project.isEmpty() && new File(Projects.dir(this, k.project), "project.json").isFile())
-            s.item(R.drawable.ic_scissors, "Edit again", "Opens the project it was made from", () -> startActivity(new Intent(this, StudioActivity.class).putExtra(StudioActivity.EXTRA_PROJECT, k.project).putExtra(StudioActivity.EXTRA_STICKER, p.id).putExtra(StudioActivity.EXTRA_REPLACE, k.id)));
-        if (k != p.face()) s.item(R.drawable.ic_star, "Use as the pack's picture", null, () -> {
+            s.item(R.drawable.ic_scissors, Tr.t("Edit again"), Tr.t("Opens the project it was made from"), () -> startActivity(new Intent(this, StudioActivity.class).putExtra(StudioActivity.EXTRA_PROJECT, k.project).putExtra(StudioActivity.EXTRA_STICKER, p.id).putExtra(StudioActivity.EXTRA_REPLACE, k.id)));
+        if (k != p.face()) s.item(R.drawable.ic_star, Tr.t("Use as the pack's picture"), null, () -> {
             p.icon = k.id;
             Stickers.saved(this, p);
             fill();
         });
-        s.item(R.drawable.ic_folder_input, "Move or copy to another pack", null, () -> elsewhere(k));
-        s.item(R.drawable.ic_download, "Save to phone", null, () -> save(k));
-        s.item(R.drawable.ic_trash_2, "Delete", null, Ui.RED, false, () -> delete(k));
+        s.item(R.drawable.ic_folder_input, Tr.t("Move or copy to another pack"), null, () -> elsewhere(k));
+        s.item(R.drawable.ic_download, Tr.t("Save to phone"), null, () -> save(k));
+        s.item(R.drawable.ic_trash_2, Tr.t("Delete"), null, Ui.RED, false, () -> delete(k));
         s.onCancel(StickerSheet::hush);
         s.show();
     }
@@ -539,13 +539,13 @@ public final class PackActivity extends Screen {
                 Storage.copy(Stickers.file(this, p, k), new java.io.FileOutputStream(f));
                 StickerFiles.keep(this, f);
             } catch (IOException e) {
-                runOnUiThread(() -> Snack.show(this, "The sticker couldn't be saved. Is the phone full?"));
+                runOnUiThread(() -> Snack.show(this, Tr.t("The sticker couldn't be saved. Is the phone full?")));
             }
         }).start();
     }
 
     private void elsewhere(Stickers.Sticker k) {
-        StickerSheet.choosePack(this, "Which pack?", p.id, q -> Sheet.choose(this, q.name, new String[]{"Move it there", "Copy it there"}, null, -1, i -> {
+        StickerSheet.choosePack(this, Tr.t("Which pack?"), p.id, q -> Sheet.choose(this, q.name, Tr.all("Move it there", "Copy it there"), null, -1, i -> {
             try {
                 Stickers.copy(this, p, k, q);
                 if (i == 0) {
@@ -553,9 +553,9 @@ public final class PackActivity extends Screen {
                     Stickers.save(this, p);
                     fill();
                 }
-                Snack.show(this, (i == 0 ? "Moved to " : "Copied to ") + q.name);
+                Snack.show(this, (i == 0 ? Tr.t("Moved to ") : Tr.t("Copied to ")) + q.name);
             } catch (IOException e) {
-                Snack.show(this, "That didn't work. Is the phone full?");
+                Snack.show(this, Tr.t("That didn't work. Is the phone full?"));
             }
         }));
     }
@@ -566,7 +566,7 @@ public final class PackActivity extends Screen {
         Stickers.remove(p, k.id);
         if (!Stickers.saved(this, p)) return;
         fill();
-        Snack.show(this, "Sticker deleted", "Undo", () -> {             // its files stay until the pack is opened next time
+        Snack.show(this, Tr.t("Sticker deleted"), Tr.t("Undo"), () -> {             // its files stay until the pack is opened next time
             p.stickers.add(Math.min(at, p.stickers.size()), k);
             p.icon = icon;
             Stickers.saved(this, p);
@@ -577,11 +577,11 @@ public final class PackActivity extends Screen {
     // ───────────────────────────────────────────── sound
     private void soundSheet(Stickers.Sticker k) {
         target = k.id;
-        Sheet s = new Sheet(this).title(k.sound.isEmpty() ? "Add a sound" : "Change the sound");
-        s.item(R.drawable.ic_music, "From a song", null, () -> pick(REQ_SOUND, false, "audio/*", "application/ogg"));
-        s.item(R.drawable.ic_film, "From a video", null, () -> pick(REQ_SOUND, false, "video/*"));
-        s.item(R.drawable.ic_mic, "Record", null, this::record);
-        if (!k.sound.isEmpty()) s.item(R.drawable.ic_volume_x, "Remove the sound", null, Ui.RED, false, () -> {
+        Sheet s = new Sheet(this).title(k.sound.isEmpty() ? Tr.t("Add a sound") : Tr.t("Change the sound"));
+        s.item(R.drawable.ic_music, Tr.t("From a song"), null, () -> pick(REQ_SOUND, false, "audio/*", "application/ogg"));
+        s.item(R.drawable.ic_film, Tr.t("From a video"), null, () -> pick(REQ_SOUND, false, "video/*"));
+        s.item(R.drawable.ic_mic, Tr.t("Record"), null, this::record);
+        if (!k.sound.isEmpty()) s.item(R.drawable.ic_volume_x, Tr.t("Remove the sound"), null, Ui.RED, false, () -> {
             k.sound = "";
             Stickers.saved(this, p);
             fill();
@@ -601,7 +601,7 @@ public final class PackActivity extends Screen {
     public void onRequestPermissionsResult(int req, String[] what, int[] got) {
         if (req != REQ_MIC) return;
         if (got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED) record();
-        else Snack.show(this, "Recording needs permission to use the microphone");
+        else Snack.show(this, Tr.t("Recording needs permission to use the microphone"));
     }
 
     /** Copies the file here first, then asks which part. */
@@ -611,10 +611,10 @@ public final class PackActivity extends Screen {
         Project q = new Project();
         q.id = "tmp" + Project.newId();
         q.kind = "audio";
-        Work.run(this, "Opening the sound", (progress, stop) -> {
+        Work.run(this, Tr.t("Opening the sound"), (progress, stop) -> {
             try {
                 Projects.Media m = Projects.bring(this, q.id, u, StickerFiles.nameOf(this, u), progress, stop);
-                if (!m.sound) throw new IOException("There's no sound in this file.");
+                if (!m.sound) throw new IOException(Tr.t("There's no sound in this file."));
                 Project.Sound s = new Project.Sound();
                 s.path = m.path;
                 s.name = m.name;
@@ -628,14 +628,14 @@ public final class PackActivity extends Screen {
         }, name -> {
             File f = new File(q.sounds.get(0).path);
             if (q.total() <= 1_000_000) useSound(f, 0, q.total() / 1e6, q.id);
-            else PartDialog.show(this, q, name, 0, like, "Use this part", (start, len, x) -> useSound(f, start / 1e6, len / 1e6, q.id), () -> Projects.delete(this, q.id));
+            else PartDialog.show(this, q, name, 0, like, Tr.t("Use this part"), (start, len, x) -> useSound(f, start / 1e6, len / 1e6, q.id), () -> Projects.delete(this, q.id));
         });
     }
 
     /** project = the working copy the file is in, or null when it's a file of its own. */
     private void useSound(File f, double start, double len, String project) {
         String id = target;
-        Work.run(this, "Adding the sound", (progress, stop) -> {
+        Work.run(this, Tr.t("Adding the sound"), (progress, stop) -> {
             try {
                 return StickerMaker.opus(this, f.getPath(), start, len, stop);
             } finally {
@@ -651,7 +651,7 @@ public final class PackActivity extends Screen {
                 k.sound = n;
                 Stickers.save(this, p);
             } catch (IOException e) {
-                Snack.show(this, "The sound couldn't be saved. Is the phone full?");
+                Snack.show(this, Tr.t("The sound couldn't be saved. Is the phone full?"));
                 return;
             }
             fill();
@@ -665,8 +665,8 @@ public final class PackActivity extends Screen {
         super.onActivityResult(req, res, data);
         if (req == REQ_WHATSAPP) {
             String bad = data == null ? null : data.getStringExtra("validation_error");
-            if (bad != null) new Sheet(this).title("WhatsApp refused the pack").message("Its reason: " + bad).show();
-            else if (res == RESULT_OK || WhatsApp.has(this, p.id)) Snack.show(this, p.name + " is in WhatsApp. Find it under stickers in any chat.");
+            if (bad != null) new Sheet(this).title(Tr.t("WhatsApp refused the pack")).message(Tr.t("Its reason: ") + bad).show();
+            else if (res == RESULT_OK || WhatsApp.has(this, p.id)) Snack.show(this, p.name + Tr.t(" is in WhatsApp. Find it under stickers in any chat."));
             status();
             return;
         }

@@ -106,7 +106,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             p.kind = k != null ? k : from.endsWith("PhotoEdit") ? "photo" : from.endsWith("SoundEdit") ? "audio" : "video";
             sticker = getIntent().getStringExtra(EXTRA_STICKER);
             p.clear = photo() || sticker != null;                 // around a sticker there's nothing
-            p.name = (sticker != null ? "Sticker " : photo() ? "Photo " : audio() ? "Sound " : "Video ") + new java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(new java.util.Date());
+            p.name = (sticker != null ? "Sticker " : photo() ? Tr.t("Photo ") : audio() ? Tr.t("Sound ") : "Video ") + new java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(new java.util.Date());
         } else Projects.sweep(this, p);
         gif = getIntent().getBooleanExtra(EXTRA_GIF, false);
         sticker = getIntent().getStringExtra(EXTRA_STICKER);
@@ -132,7 +132,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             }
         }
         int gone = Projects.missing(p);
-        if (gone > 0) new Sheet(this).title(gone == 1 ? "One file is missing" : gone + " files are missing").message("They were removed from the phone's storage, so those parts stay empty. The rest of the project works as usual.").show();
+        if (gone > 0) new Sheet(this).title(gone == 1 ? Tr.t("One file is missing") : gone + Tr.t(" files are missing")).message(Tr.t("They were removed from the phone's storage, so those parts stay empty. The rest of the project works as usual.")).show();
         track.post(track::fit);
     }
 
@@ -293,7 +293,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     @Override
     public void onPlaying(boolean on) {
         Ui.setIcon(play, on ? R.drawable.ic_pause : R.drawable.ic_play, Ui.FG);
-        Ui.describe(play, on ? "Pause" : "Play");
+        Ui.describe(play, on ? Tr.t("Pause") : Tr.t("Play"));
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (on) {
             focus = f -> {
@@ -329,26 +329,26 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
 
         header = Ui.row(this);
         header.setPadding(dp(6), dp(5), dp(14), dp(5));
-        View x = Ui.iconButton(this, R.drawable.ic_chevron_left, "Back");
+        View x = Ui.iconButton(this, R.drawable.ic_chevron_left, Tr.t("Back"));
         x.setOnClickListener(v -> finish());
         header.addView(x);
         title = Ui.text(this, p.name, 16, Ui.FG, true);
         Form.ellipsize(title, 1);
         title.setPadding(dp(4), dp(12), dp(8), dp(12));
-        title.setOnClickListener(v -> Sheet.input(this, "Project name", null, "Name", p.name, Sheet.TEXT, "Save", s -> {
+        title.setOnClickListener(v -> Sheet.input(this, Tr.t("Project name"), null, Tr.t("Name"), p.name, Sheet.TEXT, Tr.t("Save"), s -> {
             if (s.isEmpty()) return;
             p.name = s;
             title.setText(s);
             later();
         }));
         header.addView(title, Ui.lp(0, Ui.WRAP, 1));
-        undoBtn = Ui.iconButton(this, R.drawable.ic_undo_2, "Undo");
+        undoBtn = Ui.iconButton(this, R.drawable.ic_undo_2, Tr.t("Undo"));
         undoBtn.setOnClickListener(v -> step(undo, redo));
         header.addView(undoBtn);
-        redoBtn = Ui.iconButton(this, R.drawable.ic_redo_2, "Redo");
+        redoBtn = Ui.iconButton(this, R.drawable.ic_redo_2, Tr.t("Redo"));
         redoBtn.setOnClickListener(v -> step(redo, undo));
         header.addView(redoBtn);
-        export = new Btn(this, getIntent().getStringExtra(EXTRA_STICKER) != null ? "Sticker" : "Export", 0, Btn.PRIMARY).small();
+        export = new Btn(this, getIntent().getStringExtra(EXTRA_STICKER) != null ? "Sticker" : Tr.t("Export"), 0, Btn.PRIMARY).small();
         export.setOnClickListener(v -> {
             if (sticker != null) stickerSheet();
             else exportSheet();
@@ -397,15 +397,15 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             stage.setVisibility(View.GONE);
         }
         stageBox.addView(meter, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        LinearLayout e = photo() ? Ui.empty(this, R.drawable.ic_image, "Start with a photo", "Or with an empty canvas, and put photos, words and shapes on it.")
-                : audio() ? Ui.empty(this, R.drawable.ic_audio_lines, "Start with a song or recording", "The sound of a video works too.")
-                : Ui.empty(this, gif ? R.drawable.ic_image_play : R.drawable.ic_clapperboard, gif ? "Pick a video for your GIF" : "Start with a video or picture", gif ? "Cut it to the best moment, add words if you like, and export." : "Add as many as you like, then cut, arrange and style them.");
+        LinearLayout e = photo() ? Ui.empty(this, R.drawable.ic_image, Tr.t("Start with a photo"), Tr.t("Or with an empty canvas, and put photos, words and shapes on it."))
+                : audio() ? Ui.empty(this, R.drawable.ic_audio_lines, Tr.t("Start with a song or recording"), Tr.t("The sound of a video works too."))
+                : Ui.empty(this, gif ? R.drawable.ic_image_play : R.drawable.ic_clapperboard, gif ? Tr.t("Pick a video for your GIF") : Tr.t("Start with a video or picture"), gif ? Tr.t("Cut it to the best moment, add words if you like, and export.") : Tr.t("Add as many as you like, then cut, arrange and style them."));
         LinearLayout bs = Ui.row(this);
-        Btn add = new Btn(this, photo() ? "Open photos" : audio() ? "Open sound" : "Add media", R.drawable.ic_plus, Btn.PRIMARY);
+        Btn add = new Btn(this, photo() ? Tr.t("Open photos") : audio() ? Tr.t("Open sound") : Tr.t("Add media"), R.drawable.ic_plus, Btn.PRIMARY);
         add.setOnClickListener(v -> onAdd());
         bs.addView(add, Ui.lp(Ui.WRAP, dp(50)));
         if (photo() || audio()) {
-            Btn two = new Btn(this, photo() ? "Empty canvas" : "Record", photo() ? R.drawable.ic_square : R.drawable.ic_mic, Btn.TONAL);
+            Btn two = new Btn(this, photo() ? Tr.t("Empty canvas") : Tr.t("Record"), photo() ? R.drawable.ic_square : R.drawable.ic_mic, Btn.TONAL);
             two.setOnClickListener(v -> {
                 if (photo()) blankCanvas();
                 else voice();
@@ -428,22 +428,22 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         tl.addView(now);
         tl.addView(all);
         t.addView(tl, Ui.lp(0, Ui.WRAP, 1));
-        View start = Ui.iconButton(this, R.drawable.ic_skip_back, "Go to start");
+        View start = Ui.iconButton(this, R.drawable.ic_skip_back, Tr.t("Go to start"));
         start.setOnClickListener(v -> go(0));
         t.addView(start);
-        play = Ui.iconButton(this, R.drawable.ic_play, "Play");
+        play = Ui.iconButton(this, R.drawable.ic_play, Tr.t("Play"));
         play.setBackground(Ui.ripple(this, Ui.RAISED, 23));
         play.setOnClickListener(v -> toggle());
         t.addView(play, Ui.margins(Ui.lp(dp(46), dp(46)), this, 6, 0, 6, 0));
-        View end = Ui.iconButton(this, R.drawable.ic_skip_forward, "Go to end");
+        View end = Ui.iconButton(this, R.drawable.ic_skip_forward, Tr.t("Go to end"));
         end.setOnClickListener(v -> go(p.total()));
         t.addView(end);
         LinearLayout tr = Ui.row(this);
         tr.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        View cam = Ui.iconButton(this, R.drawable.ic_camera, "Save this picture");
+        View cam = Ui.iconButton(this, R.drawable.ic_camera, Tr.t("Save this picture"));
         cam.setOnClickListener(v -> savePicture());
         if (!audio()) tr.addView(cam);
-        expand = Ui.iconButton(this, R.drawable.ic_maximize_2, "Full screen");
+        expand = Ui.iconButton(this, R.drawable.ic_maximize_2, Tr.t("Full screen"));
         expand.setOnClickListener(v -> fullscreen(!full));
         if (!audio()) tr.addView(expand);
         t.addView(tr, Ui.lp(0, Ui.WRAP, 1));
@@ -455,7 +455,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         toolScroll = new HorizontalScrollView(this);
         toolScroll.setHorizontalScrollBarEnabled(false);
         toolScroll.addView(tools);
-        back = Ui.iconButton(this, R.drawable.ic_chevron_down, "Done with this item");
+        back = Ui.iconButton(this, R.drawable.ic_chevron_down, Tr.t("Done with this item"));
         back.setBackground(Ui.ripple(this, Ui.SURFACE, 12));
         back.setOnClickListener(v -> onSelect("", ""));
         LinearLayout bar = Ui.row(this);
@@ -566,7 +566,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     private void fullscreen(boolean on) {
         full = on;
         Ui.setIcon(expand, on ? R.drawable.ic_minimize_2 : R.drawable.ic_maximize_2, Ui.FG);
-        Ui.describe(expand, on ? "Leave full screen" : "Full screen");
+        Ui.describe(expand, on ? Tr.t("Leave full screen") : Tr.t("Full screen"));
         View d = getWindow().getDecorView();
         d.setSystemUiVisibility(on ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION : 0);
         arrange();
@@ -760,7 +760,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             try {
                 Projects.save(getApplicationContext(), copy);
             } catch (java.io.IOException e) {
-                main.post(() -> say("The project couldn't be saved. Is the phone full?"));
+                main.post(() -> say(Tr.t("The project couldn't be saved. Is the phone full?")));
             }
         });
     }
@@ -804,101 +804,101 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         boolean big = large();
         if (photo()) photoTools(l);
         else if (c != null) {
-            tool(R.drawable.ic_split, "Split", this::split);
-            tool(R.drawable.ic_arrow_left_to_line, "Cut before", () -> trimHere(true));
-            tool(R.drawable.ic_arrow_right_to_line, "Cut after", () -> trimHere(false));
-            if (!c.image) tool(R.drawable.ic_gauge, "Speed", () -> open("Speed", speed(), true));
+            tool(R.drawable.ic_split, Tr.t("Split"), this::split);
+            tool(R.drawable.ic_arrow_left_to_line, Tr.t("Cut before"), () -> trimHere(true));
+            tool(R.drawable.ic_arrow_right_to_line, Tr.t("Cut after"), () -> trimHere(false));
+            if (!c.image) tool(R.drawable.ic_gauge, Tr.t("Speed"), () -> open("Speed", speed(), true));
             if (c.hasAudio) tool(c.vol == 0 ? R.drawable.ic_volume_x : R.drawable.ic_volume_2, "Volume", () -> open("Volume", volume(), true));
-            if (c.hasAudio) tool(R.drawable.ic_audio_waveform, "Sound", () -> open("Pitch and tone", sounds.tone(), true));
-            tool(R.drawable.ic_wand_sparkles, "Filters", () -> open("Filters", filters(), true));
-            tool(R.drawable.ic_sliders_horizontal, "Adjust", () -> open("Adjust", adjust(), true));
-            tool(R.drawable.ic_palette, "Colors", () -> open("Colors", photos.colours(), true));
-            tool(R.drawable.ic_spline, "Curves", () -> open("Curves", photos.curves(), true));
-            tool(R.drawable.ic_crop, "Crop", this::crop);
-            tool(R.drawable.ic_rotate_cw, "Turn", () -> change(() -> clip().turns = (clip().turns + 1) % 4));
-            tool(R.drawable.ic_flip_horizontal_2, "Mirror", () -> change(() -> clip().flipH = !clip().flipH));
-            tool(c.fill ? R.drawable.ic_shrink : R.drawable.ic_expand, c.fill ? "Fit" : "Fill", () -> change(() -> {
+            if (c.hasAudio) tool(R.drawable.ic_audio_waveform, Tr.t("Sound"), () -> open("Pitch and tone", sounds.tone(), true));
+            tool(R.drawable.ic_wand_sparkles, Tr.t("Filters"), () -> open("Filters", filters(), true));
+            tool(R.drawable.ic_sliders_horizontal, Tr.t("Adjust"), () -> open("Adjust", adjust(), true));
+            tool(R.drawable.ic_palette, Tr.t("Colors"), () -> open("Colors", photos.colours(), true));
+            tool(R.drawable.ic_spline, Tr.t("Curves"), () -> open("Curves", photos.curves(), true));
+            tool(R.drawable.ic_crop, Tr.t("Crop"), this::crop);
+            tool(R.drawable.ic_rotate_cw, Tr.t("Turn"), () -> change(() -> clip().turns = (clip().turns + 1) % 4));
+            tool(R.drawable.ic_flip_horizontal_2, Tr.t("Mirror"), () -> change(() -> clip().flipH = !clip().flipH));
+            tool(c.fill ? R.drawable.ic_shrink : R.drawable.ic_expand, c.fill ? Tr.t("Fit") : Tr.t("Fill"), () -> change(() -> {
                 Project.Clip k = clip();
                 k.fill = !k.fill;
                 k.x = k.y = k.angle = 0;
                 k.scale = 1;
             }));
-            tool(R.drawable.ic_copy, "Duplicate", this::duplicate);
+            tool(R.drawable.ic_copy, Tr.t("Duplicate"), this::duplicate);
             if (!c.image) {
-                tool(R.drawable.ic_snowflake, "Freeze", this::freeze);
-                tool(R.drawable.ic_rewind, "Reverse", this::reverse);
+                tool(R.drawable.ic_snowflake, Tr.t("Freeze"), this::freeze);
+                tool(R.drawable.ic_rewind, Tr.t("Reverse"), this::reverse);
             }
-            if (c.hasAudio) tool(R.drawable.ic_audio_lines, "Take sound", this::takeSound);
-            tool(R.drawable.ic_refresh_cw, "Replace", () -> pick(REPLACE));
-            tool(R.drawable.ic_blend, "Opacity", () -> open("Opacity", opacity(), false));
-            tool(R.drawable.ic_trash_2, "Delete", Ui.RED, this::onDelete);
+            if (c.hasAudio) tool(R.drawable.ic_audio_lines, Tr.t("Take sound"), this::takeSound);
+            tool(R.drawable.ic_refresh_cw, Tr.t("Replace"), () -> pick(REPLACE));
+            tool(R.drawable.ic_blend, Tr.t("Opacity"), () -> open("Opacity", opacity(), false));
+            tool(R.drawable.ic_trash_2, Tr.t("Delete"), Ui.RED, this::onDelete);
         } else if (l != null) {
             if (l.kind.equals("text")) {
-                tool(R.drawable.ic_pencil, "Edit", this::onEditText);
-                tool(R.drawable.ic_type, "Style", () -> open("Text style", textStyle(), false));
+                tool(R.drawable.ic_pencil, Tr.t("Edit"), this::onEditText);
+                tool(R.drawable.ic_type, Tr.t("Style"), () -> open("Text style", textStyle(), false));
             }
-            if (l.kind.equals("shape")) tool(R.drawable.ic_palette, "Color", () -> open("Shape color", shapeStyle(), false));
-            tool(R.drawable.ic_sparkles, "Animate", () -> open("Animation", animate(), false));
+            if (l.kind.equals("shape")) tool(R.drawable.ic_palette, Tr.t("Color"), () -> open("Shape color", shapeStyle(), false));
+            tool(R.drawable.ic_sparkles, Tr.t("Animate"), () -> open("Animation", animate(), false));
             if (l.kind.equals("video") || l.kind.equals("image")) {
-                tool(R.drawable.ic_wand_sparkles, "Filters", () -> open("Filters", filters(), false));
-                tool(R.drawable.ic_sliders_horizontal, "Adjust", () -> open("Adjust", adjust(), false));
-                tool(R.drawable.ic_palette, "Colors", () -> open("Colors", photos.colours(), false));
-                tool(R.drawable.ic_spline, "Curves", () -> open("Curves", photos.curves(), false));
+                tool(R.drawable.ic_wand_sparkles, Tr.t("Filters"), () -> open("Filters", filters(), false));
+                tool(R.drawable.ic_sliders_horizontal, Tr.t("Adjust"), () -> open("Adjust", adjust(), false));
+                tool(R.drawable.ic_palette, Tr.t("Colors"), () -> open("Colors", photos.colours(), false));
+                tool(R.drawable.ic_spline, Tr.t("Curves"), () -> open("Curves", photos.curves(), false));
                 if (l.kind.equals("image")) {
-                    tool(R.drawable.ic_scissors, "Cut out", photos::cutOut);
-                    tool(R.drawable.ic_bandage, "Retouch", photos::retouch);
-                    tool(R.drawable.ic_crop, "Crop", photos::cropLayer);
+                    tool(R.drawable.ic_scissors, Tr.t("Cut out"), photos::cutOut);
+                    tool(R.drawable.ic_bandage, Tr.t("Retouch"), photos::retouch);
+                    tool(R.drawable.ic_crop, Tr.t("Crop"), photos::cropLayer);
                 }
                 tool(R.drawable.ic_pipette, "Green screen", () -> open("Cut out a color", cutOut(), false));
-                tool(R.drawable.ic_frame, "Frame", () -> open("Frame", photos.frame(), false));
-                tool(R.drawable.ic_droplets, "Effects", () -> open("Effects", photos.effects(), false));
-                tool(R.drawable.ic_flip_horizontal_2, "Mirror", () -> change(() -> layer().flipH = !layer().flipH));
+                tool(R.drawable.ic_frame, Tr.t("Frame"), () -> open("Frame", photos.frame(), false));
+                tool(R.drawable.ic_droplets, Tr.t("Effects"), () -> open("Effects", photos.effects(), false));
+                tool(R.drawable.ic_flip_horizontal_2, Tr.t("Mirror"), () -> change(() -> layer().flipH = !layer().flipH));
             }
             if (l.kind.equals("video") && l.hasAudio) tool(R.drawable.ic_volume_2, "Volume", () -> open("Volume", volume(), false));
-            if (l.kind.equals("video") && l.hasAudio) tool(R.drawable.ic_audio_waveform, "Sound", () -> open("Pitch and tone", sounds.tone(), false));
-            tool(R.drawable.ic_blend, "Blend", () -> open("Blend", photos.blend(), false));
-            tool(R.drawable.ic_bring_to_front, "Arrange", photos::arrangeSheet);
-            tool(R.drawable.ic_split, "Split", this::split);
-            tool(R.drawable.ic_copy, "Duplicate", this::duplicate);
-            tool(R.drawable.ic_trash_2, "Delete", Ui.RED, this::onDelete);
+            if (l.kind.equals("video") && l.hasAudio) tool(R.drawable.ic_audio_waveform, Tr.t("Sound"), () -> open("Pitch and tone", sounds.tone(), false));
+            tool(R.drawable.ic_blend, Tr.t("Blend"), () -> open("Blend", photos.blend(), false));
+            tool(R.drawable.ic_bring_to_front, Tr.t("Arrange"), photos::arrangeSheet);
+            tool(R.drawable.ic_split, Tr.t("Split"), this::split);
+            tool(R.drawable.ic_copy, Tr.t("Duplicate"), this::duplicate);
+            tool(R.drawable.ic_trash_2, Tr.t("Delete"), Ui.RED, this::onDelete);
         } else if (s != null) {
             tool(R.drawable.ic_volume_2, "Volume", () -> open("Volume", volume(), false));
-            tool(R.drawable.ic_split, "Split", this::split);
-            tool(R.drawable.ic_arrow_left_to_line, "Cut before", () -> trimHere(true));
-            tool(R.drawable.ic_arrow_right_to_line, "Cut after", () -> trimHere(false));
-            tool(R.drawable.ic_audio_waveform, "Sound", () -> open("Pitch and tone", sounds.tone(), false));
-            tool(R.drawable.ic_gauge, "Speed", () -> open("Speed", speed(), false));
-            tool(R.drawable.ic_sparkles, "Clean up", sounds::cleanSheet);
-            tool(R.drawable.ic_copy, "Duplicate", this::duplicate);
-            if (audio()) tool(R.drawable.ic_fold_horizontal, "Cut and close", Ui.RED, this::closeGap);
-            tool(R.drawable.ic_trash_2, "Delete", Ui.RED, this::onDelete);
+            tool(R.drawable.ic_split, Tr.t("Split"), this::split);
+            tool(R.drawable.ic_arrow_left_to_line, Tr.t("Cut before"), () -> trimHere(true));
+            tool(R.drawable.ic_arrow_right_to_line, Tr.t("Cut after"), () -> trimHere(false));
+            tool(R.drawable.ic_audio_waveform, Tr.t("Sound"), () -> open("Pitch and tone", sounds.tone(), false));
+            tool(R.drawable.ic_gauge, Tr.t("Speed"), () -> open("Speed", speed(), false));
+            tool(R.drawable.ic_sparkles, Tr.t("Clean up"), sounds::cleanSheet);
+            tool(R.drawable.ic_copy, Tr.t("Duplicate"), this::duplicate);
+            if (audio()) tool(R.drawable.ic_fold_horizontal, Tr.t("Cut and close"), Ui.RED, this::closeGap);
+            tool(R.drawable.ic_trash_2, Tr.t("Delete"), Ui.RED, this::onDelete);
         } else if (audio()) {
             if (any()) {
-                tool(R.drawable.ic_split, "Split", this::split);
-                tool(R.drawable.ic_scissors, "Edit", () -> {
+                tool(R.drawable.ic_split, Tr.t("Split"), this::split);
+                tool(R.drawable.ic_scissors, Tr.t("Edit"), () -> {
                     Project.Sound k = soundHere();
                     if (k != null) onSelect("sound", k.id);
-                    else say("Move the playhead over a sound");
+                    else say(Tr.t("Move the playhead over a sound"));
                 });
             }
-            tool(R.drawable.ic_plus, "Add sound", this::onAddSound);
-            tool(R.drawable.ic_mic, "Record", this::voice);
+            tool(R.drawable.ic_plus, Tr.t("Add sound"), this::onAddSound);
+            tool(R.drawable.ic_mic, Tr.t("Record"), this::voice);
         } else if (!p.clips.isEmpty()) {
-            tool(R.drawable.ic_scissors, "Edit", () -> {
+            tool(R.drawable.ic_scissors, Tr.t("Edit"), () -> {
                 Project.Clip k = current();
                 if (k != null) onSelect("clip", k.id);
             });
-            tool(R.drawable.ic_split, "Split", this::split);
-            tool(R.drawable.ic_music, "Music", this::onAddSound);
-            tool(R.drawable.ic_type, "Text", this::addText);
-            tool(R.drawable.ic_picture_in_picture_2, "Overlay", () -> pick(LAYER));
-            tool(R.drawable.ic_shapes, "Shapes", this::shapes);
-            tool(R.drawable.ic_brush, "Draw", photos::draw);
-            tool(R.drawable.ic_wand_sparkles, "Filters", () -> open("Filters", filters(), true));
-            tool(R.drawable.ic_sliders_horizontal, "Adjust", () -> open("Adjust", adjust(), true));
-            if (!big) tool(R.drawable.ic_proportions, "Canvas", () -> open("Canvas", canvas(), false));
-            tool(R.drawable.ic_mic, "Voice", this::voice);
-            tool(R.drawable.ic_plus, "Add clip", () -> pick(CLIPS));
+            tool(R.drawable.ic_split, Tr.t("Split"), this::split);
+            tool(R.drawable.ic_music, Tr.t("Music"), this::onAddSound);
+            tool(R.drawable.ic_type, Tr.t("Text"), this::addText);
+            tool(R.drawable.ic_picture_in_picture_2, Tr.t("Overlay"), () -> pick(LAYER));
+            tool(R.drawable.ic_shapes, Tr.t("Shapes"), this::shapes);
+            tool(R.drawable.ic_brush, Tr.t("Draw"), photos::draw);
+            tool(R.drawable.ic_wand_sparkles, Tr.t("Filters"), () -> open("Filters", filters(), true));
+            tool(R.drawable.ic_sliders_horizontal, Tr.t("Adjust"), () -> open("Adjust", adjust(), true));
+            if (!big) tool(R.drawable.ic_proportions, Tr.t("Canvas"), () -> open("Canvas", canvas(), false));
+            tool(R.drawable.ic_mic, Tr.t("Voice"), this::voice);
+            tool(R.drawable.ic_plus, Tr.t("Add clip"), () -> pick(CLIPS));
         }
         toolScroll.scrollTo(0, 0);
         if (slide) {
@@ -910,62 +910,62 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
 
     private void photoTools(Project.Layer l) {
         if (!any()) {
-            tool(R.drawable.ic_images, "Open photos", this::onAdd);
-            tool(R.drawable.ic_square, "Empty canvas", this::blankCanvas);
+            tool(R.drawable.ic_images, Tr.t("Open photos"), this::onAdd);
+            tool(R.drawable.ic_square, Tr.t("Empty canvas"), this::blankCanvas);
             tool(R.drawable.ic_layout_grid, "Collage", this::pickForCollage);
             return;
         }
         boolean image = l != null && l.kind.equals("image");
         if (l == null) {
-            tool(R.drawable.ic_image_plus, "Add photo", () -> pick(LAYER));
-            tool(R.drawable.ic_type, "Text", this::addText);
-            tool(R.drawable.ic_brush, "Draw", photos::draw);
-            tool(R.drawable.ic_shapes, "Shapes", this::shapes);
-            tool(R.drawable.ic_crop, "Crop", photos::cropAll);
-            tool(R.drawable.ic_wand_sparkles, "Filters", () -> open("Filters", filters(), false));
-            tool(R.drawable.ic_sliders_horizontal, "Adjust", () -> open("Adjust", adjust(), false));
-            tool(R.drawable.ic_palette, "Colors", () -> open("Colors", photos.colours(), false));
-            tool(R.drawable.ic_spline, "Curves", () -> open("Curves", photos.curves(), false));
-            tool(R.drawable.ic_proportions, "Canvas", () -> open("Canvas", photos.canvas(), false));
+            tool(R.drawable.ic_image_plus, Tr.t("Add photo"), () -> pick(LAYER));
+            tool(R.drawable.ic_type, Tr.t("Text"), this::addText);
+            tool(R.drawable.ic_brush, Tr.t("Draw"), photos::draw);
+            tool(R.drawable.ic_shapes, Tr.t("Shapes"), this::shapes);
+            tool(R.drawable.ic_crop, Tr.t("Crop"), photos::cropAll);
+            tool(R.drawable.ic_wand_sparkles, Tr.t("Filters"), () -> open("Filters", filters(), false));
+            tool(R.drawable.ic_sliders_horizontal, Tr.t("Adjust"), () -> open("Adjust", adjust(), false));
+            tool(R.drawable.ic_palette, Tr.t("Colors"), () -> open("Colors", photos.colours(), false));
+            tool(R.drawable.ic_spline, Tr.t("Curves"), () -> open("Curves", photos.curves(), false));
+            tool(R.drawable.ic_proportions, Tr.t("Canvas"), () -> open("Canvas", photos.canvas(), false));
             tool(R.drawable.ic_layout_grid, "Collage", () -> open("Collage", photos.collage(), false));
-            tool(R.drawable.ic_rotate_cw, "Turn", () -> change(() -> Frame.turn(p)));
-            tool(R.drawable.ic_flip_horizontal_2, "Mirror", () -> change(() -> Frame.mirror(p, false)));
-            tool(R.drawable.ic_flip_vertical_2, "Flip", () -> change(() -> Frame.mirror(p, true)));
+            tool(R.drawable.ic_rotate_cw, Tr.t("Turn"), () -> change(() -> Frame.turn(p)));
+            tool(R.drawable.ic_flip_horizontal_2, Tr.t("Mirror"), () -> change(() -> Frame.mirror(p, false)));
+            tool(R.drawable.ic_flip_vertical_2, Tr.t("Flip"), () -> change(() -> Frame.mirror(p, true)));
             return;
         }
         if (l.kind.equals("text")) {
-            tool(R.drawable.ic_pencil, "Edit", this::onEditText);
-            tool(R.drawable.ic_type, "Style", () -> open("Text style", textStyle(), false));
+            tool(R.drawable.ic_pencil, Tr.t("Edit"), this::onEditText);
+            tool(R.drawable.ic_type, Tr.t("Style"), () -> open("Text style", textStyle(), false));
         }
-        if (l.kind.equals("shape")) tool(R.drawable.ic_palette, "Color", () -> open("Shape color", shapeStyle(), false));
+        if (l.kind.equals("shape")) tool(R.drawable.ic_palette, Tr.t("Color"), () -> open("Shape color", shapeStyle(), false));
         if (image) {
-            tool(R.drawable.ic_scissors, "Cut out", photos::cutOut);
-            tool(R.drawable.ic_bandage, "Retouch", photos::retouch);
-            tool(R.drawable.ic_crop, "Crop", photos::cropLayer);
-            tool(R.drawable.ic_wand_sparkles, "Filters", () -> open("Filters", filters(), false));
-            tool(R.drawable.ic_sliders_horizontal, "Adjust", () -> open("Adjust", adjust(), false));
-            tool(R.drawable.ic_palette, "Colors", () -> open("Colors", photos.colours(), false));
-            tool(R.drawable.ic_spline, "Curves", () -> open("Curves", photos.curves(), false));
-            tool(R.drawable.ic_frame, "Frame", () -> open("Frame", photos.frame(), false));
+            tool(R.drawable.ic_scissors, Tr.t("Cut out"), photos::cutOut);
+            tool(R.drawable.ic_bandage, Tr.t("Retouch"), photos::retouch);
+            tool(R.drawable.ic_crop, Tr.t("Crop"), photos::cropLayer);
+            tool(R.drawable.ic_wand_sparkles, Tr.t("Filters"), () -> open("Filters", filters(), false));
+            tool(R.drawable.ic_sliders_horizontal, Tr.t("Adjust"), () -> open("Adjust", adjust(), false));
+            tool(R.drawable.ic_palette, Tr.t("Colors"), () -> open("Colors", photos.colours(), false));
+            tool(R.drawable.ic_spline, Tr.t("Curves"), () -> open("Curves", photos.curves(), false));
+            tool(R.drawable.ic_frame, Tr.t("Frame"), () -> open("Frame", photos.frame(), false));
         }
-        tool(R.drawable.ic_blend, "Blend", () -> open("Blend", photos.blend(), false));
-        tool(R.drawable.ic_droplets, "Effects", () -> open("Effects", photos.effects(), false));
+        tool(R.drawable.ic_blend, Tr.t("Blend"), () -> open("Blend", photos.blend(), false));
+        tool(R.drawable.ic_droplets, Tr.t("Effects"), () -> open("Effects", photos.effects(), false));
         if (image) tool(R.drawable.ic_pipette, "Green screen", () -> open("Cut out a color", cutOut(), false));
-        tool(R.drawable.ic_bring_to_front, "Arrange", photos::arrangeSheet);
-        tool(R.drawable.ic_rotate_cw, "Turn", () -> change(() -> layer().angle = (layer().angle + 90 + 540) % 360 - 180));
-        tool(R.drawable.ic_flip_horizontal_2, "Mirror", () -> change(() -> layer().flipH = !layer().flipH));
-        tool(R.drawable.ic_flip_vertical_2, "Flip", () -> change(() -> layer().flipV = !layer().flipV));
-        tool(R.drawable.ic_copy, "Duplicate", this::duplicate);
-        if (image) tool(R.drawable.ic_refresh_cw, "Replace", () -> pick(REPLACE));
-        tool(R.drawable.ic_trash_2, "Delete", Ui.RED, this::onDelete);
+        tool(R.drawable.ic_bring_to_front, Tr.t("Arrange"), photos::arrangeSheet);
+        tool(R.drawable.ic_rotate_cw, Tr.t("Turn"), () -> change(() -> layer().angle = (layer().angle + 90 + 540) % 360 - 180));
+        tool(R.drawable.ic_flip_horizontal_2, Tr.t("Mirror"), () -> change(() -> layer().flipH = !layer().flipH));
+        tool(R.drawable.ic_flip_vertical_2, Tr.t("Flip"), () -> change(() -> layer().flipV = !layer().flipV));
+        tool(R.drawable.ic_copy, Tr.t("Duplicate"), this::duplicate);
+        if (image) tool(R.drawable.ic_refresh_cw, Tr.t("Replace"), () -> pick(REPLACE));
+        tool(R.drawable.ic_trash_2, Tr.t("Delete"), Ui.RED, this::onDelete);
     }
 
     private static final int[][] CANVASES = {{1080, 1080}, {1080, 1350}, {1080, 1920}, {1920, 1080}, {2480, 3508}, {512, 512}};
 
     private void blankCanvas() {
-        String[] n = {"Square", "Portrait post", "Story", "Wide", "A4 page", "Sticker"}, sub = new String[n.length];
+        String[] n = Tr.all("Square", "Portrait post", "Story", "Wide", "A4 page", "Sticker"), sub = new String[n.length];
         for (int i = 0; i < n.length; i++) sub[i] = CANVASES[i][0] + " × " + CANVASES[i][1];
-        Sheet.choose(this, "Empty canvas", n, sub, -1, i -> {
+        Sheet.choose(this, Tr.t("Empty canvas"), n, sub, -1, i -> {
             change(() -> {
                 p.pw = CANVASES[i][0];
                 p.ph = CANVASES[i][1];
@@ -988,7 +988,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             int i = p.clips.indexOf(c);
             long at = t - p.startOf(i);
             if (at < Project.MIN_CLIP || c.dur() - at < Project.MIN_CLIP) {
-                say("Move the playhead to where the cut should be");
+                say(Tr.t("Move the playhead to where the cut should be"));
                 return;
             }
             long src = c.srcAt(at);
@@ -999,7 +999,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             go(before ? p.startOf(i) : p.startOf(i) + c.dur() - 1000);
         } else if (k != null) {
             if (t - k.start < Project.MIN_CLIP || k.end() - t < Project.MIN_CLIP) {
-                say("Move the playhead to where the cut should be");
+                say(Tr.t("Move the playhead to where the cut should be"));
                 return;
             }
             long src = k.in + Math.round((t - k.start) * (double) k.speed);
@@ -1043,13 +1043,13 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         LinearLayout col = Ui.column(this);
         LinearLayout top = Ui.row(this);
         top.setPadding(dp(6), dp(2), dp(6), dp(2));
-        View no = Ui.iconButton(this, R.drawable.ic_x, "Cancel " + name.toLowerCase(java.util.Locale.ROOT));
+        View no = Ui.iconButton(this, R.drawable.ic_x, Tr.t("Cancel ") + Tr.t(name).toLowerCase(java.util.Locale.ROOT));
         no.setOnClickListener(v -> closePanel(false));
         top.addView(no);
-        TextView t = Ui.text(this, name, 15.5f, Ui.FG, true);
+        TextView t = Ui.text(this, Tr.t(name), 15.5f, Ui.FG, true);
         t.setGravity(Gravity.CENTER);
         top.addView(t, Ui.lp(0, Ui.WRAP, 1));
-        View yes = Ui.iconButton(this, R.drawable.ic_check, "Apply " + name.toLowerCase(java.util.Locale.ROOT));
+        View yes = Ui.iconButton(this, R.drawable.ic_check, Tr.t("Apply ") + Tr.t(name).toLowerCase(java.util.Locale.ROOT));
         Ui.setIcon((ImageView) yes, R.drawable.ic_check, Ui.ACCENT);
         yes.setOnClickListener(v -> closePanel(true));
         top.addView(yes);
@@ -1105,7 +1105,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     }
 
     private Btn toAll(String name) {
-        Btn b = new Btn(this, "Use on all clips", R.drawable.ic_layers, Btn.TONAL).small();
+        Btn b = new Btn(this, Tr.t("Use on all clips"), R.drawable.ic_layers, Btn.TONAL).small();
         b.setOnClickListener(v -> {
             Project.Clip k = current();
             if (k == null) return;
@@ -1127,7 +1127,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             }
             if (step) onCommit();
             else onLive(-1);
-            say(name + " used on all " + p.clips.size() + " clips");
+            say(Tr.f("%1$s: used on all %2$d clips", Tr.t(name), p.clips.size()));
         });
         return b;
     }
@@ -1139,7 +1139,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         c.setTag(name);
         c.setBackground(Ui.round(this, Ui.SURFACE, 14));
         c.setClipToOutline(true);
-        TextView t = Ui.text(this, name, 14.5f, Ui.FG, true);
+        TextView t = Ui.text(this, Tr.t(name), 14.5f, Ui.FG, true);
         t.setPadding(dp(16), dp(14), dp(16), dp(6));
         c.addView(t);
         if (across) {
@@ -1206,7 +1206,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             card(l, "Speed", speed(), false, across);
         } else if (audio()) {
             LinearLayout tip = Ui.column(this);
-            tip.addView(Ui.text(this, "Tap a sound to cut it, change its volume, fade it in or out, or give it another tone.", 14.5f, Ui.MUTED, false), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 16, 4, 16, 16));
+            tip.addView(Ui.text(this, Tr.t("Tap a sound to cut it, change its volume, fade it in or out, or give it another tone."), 14.5f, Ui.MUTED, false), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 16, 4, 16, 16));
             card(l, "Sound", tip, false, across);
         } else {
             if (k == null) card(l, "Canvas", canvas(), false, across);
@@ -1278,7 +1278,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         }
         android.widget.SeekBar b = Ui.seek(this);
         b.setMax(1000);
-        b.setContentDescription("Speed");
+        b.setContentDescription(Tr.t("Speed"));
         Consumer<Float> set = v -> {
             ready();
             if (c != null) c.speed = v;
@@ -1299,7 +1299,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         box.addView(b, Ui.margins(Ui.lp(Ui.MATCH, dp(40)), this, 6, 12, 6, 0));
         show.run();
         box.addView(info, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 18, 4, 16, 4));
-        TextView n = Ui.text(this, "Voices and music keep their natural pitch.", 13, Ui.DIM, false);
+        TextView n = Ui.text(this, Tr.t("Voices and music keep their natural pitch."), 13, Ui.DIM, false);
         box.addView(n, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 18, 0, 16, 6));
         return box;
     }
@@ -1346,12 +1346,12 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         }));
         if (l == null) {
             double most = Math.min(10, (s != null ? s.dur() : c.dur()) / 2e6);
-            f.slider("Fade in", 0, Math.max(.5, most), .1, " s", 0, false, () -> String.valueOf((s != null ? s.fadeIn : c.fadeIn) / 1e6), v -> set(() -> {
+            f.slider(Tr.t("Fade in"), 0, Math.max(.5, most), .1, " s", 0, false, () -> String.valueOf((s != null ? s.fadeIn : c.fadeIn) / 1e6), v -> set(() -> {
                 long x = Math.round(EditEngine.num(v, 0) * 1e6);
                 if (s != null) s.fadeIn = x;
                 else c.fadeIn = x;
             }));
-            f.slider("Fade out", 0, Math.max(.5, most), .1, " s", 0, false, () -> String.valueOf((s != null ? s.fadeOut : c.fadeOut) / 1e6), v -> set(() -> {
+            f.slider(Tr.t("Fade out"), 0, Math.max(.5, most), .1, " s", 0, false, () -> String.valueOf((s != null ? s.fadeOut : c.fadeOut) / 1e6), v -> set(() -> {
                 long x = Math.round(EditEngine.num(v, 0) * 1e6);
                 if (s != null) s.fadeOut = x;
                 else c.fadeOut = x;
@@ -1388,7 +1388,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             if (all.get(i).id.equals(k.filter)) sel = i;
         }
         LinearLayout amount = Ui.column(this);
-        form(amount).slider("Strength", 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round(k.filterAmt * 100)), v -> set(() -> k.filterAmt = (float) EditEngine.num(v, 100) / 100));
+        form(amount).slider(Tr.t("Strength"), 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round(k.filterAmt * 100)), v -> set(() -> k.filterAmt = (float) EditEngine.num(v, 100) / 100));
         amount.setVisibility(sel == 0 ? View.INVISIBLE : View.VISIBLE);
         box.addView(Chips.pictures(this, names, i -> R.drawable.ic_wand_sparkles, small == null ? null : art, sel, 64, 64, i -> {
             set(() -> k.filter = all.get(i).id);
@@ -1419,7 +1419,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             Form f = form(box);
             for (int i = 0; i < Project.ADJ.length; i++) {
                 int n = i;
-                f.slider(Project.ADJ[i], Project.oneWay(i) ? 0 : -100, 100, 1, "", 0, true, () -> String.valueOf(Math.round(k.adj[n] * 100)), v -> set(() -> k.adj[n] = (float) EditEngine.num(v, 0) / 100));
+                f.slider(Tr.t(Project.ADJ[i]), Project.oneWay(i) ? 0 : -100, 100, 1, "", 0, true, () -> String.valueOf(Math.round(k.adj[n] * 100)), v -> set(() -> k.adj[n] = (float) EditEngine.num(v, 0) / 100));
             }
             return box;
         }
@@ -1427,12 +1427,12 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         LinearLayout one = Ui.column(this);
         java.util.function.IntConsumer show = i -> {
             one.removeAllViews();
-            form(one).slider(Project.ADJ[i], Project.oneWay(i) ? 0 : -100, 100, 1, "", 0, true, () -> String.valueOf(Math.round(k.adj[i] * 100)), v -> set(() -> k.adj[i] = (float) EditEngine.num(v, 0) / 100));
+            form(one).slider(Tr.t(Project.ADJ[i]), Project.oneWay(i) ? 0 : -100, 100, 1, "", 0, true, () -> String.valueOf(Math.round(k.adj[i] * 100)), v -> set(() -> k.adj[i] = (float) EditEngine.num(v, 0) / 100));
         };
         box.addView(Chips.pictures(this, Project.ADJ, i -> ADJ_ICONS[i], null, 0, 64, 52, show));
         show.accept(0);
         box.addView(one, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 10, 0, 0));
-        Btn r = new Btn(this, "Reset all", R.drawable.ic_undo_2, Btn.GHOST).small();
+        Btn r = new Btn(this, Tr.t("Reset all"), R.drawable.ic_undo_2, Btn.GHOST).small();
         r.setOnClickListener(v -> {
             set(() -> k.adj = new float[Project.ADJ.length]);
             show.accept(0);
@@ -1447,7 +1447,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         Project.Clip c = clip();
         if (l == null && c == null) return null;
         LinearLayout box = Ui.column(this);
-        form(box).slider("Opacity", 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round((l != null ? l.opacity : c.opacity) * 100)), v -> set(() -> {
+        form(box).slider(Tr.t("Opacity"), 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round((l != null ? l.opacity : c.opacity) * 100)), v -> set(() -> {
             float x = (float) EditEngine.num(v, 100) / 100;
             if (l != null) l.opacity = x;
             else c.opacity = x;
@@ -1467,7 +1467,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         for (int i = 0; i < all.length; i++) {
             int n = i;
             String[] r = RATIOS[i].split(":");
-            all[i] = new CropDialog.Shape(this, RATIOS[i], i == 0 ? -1 : Integer.parseInt(r[0]) / (double) Integer.parseInt(r[1]));
+            all[i] = new CropDialog.Shape(this, Tr.t(RATIOS[i]), i == 0 ? -1 : Integer.parseInt(r[0]) / (double) Integer.parseInt(r[1]));
             all[i].setSelected(i == sel);
             all[i].setOnClickListener(v -> {
                 Ui.tick(v);
@@ -1487,7 +1487,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         h.setPadding(dp(12), 0, dp(12), 0);
         h.addView(row);
         box.addView(h);
-        box.addView(Ui.text(this, "Background", 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 18, 12, 16, 8));
+        box.addView(Ui.text(this, Tr.t("Background"), 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 18, 12, 16, 8));
         View[] cols = new View[1];
         box.addView(Chips.words(this, new String[]{"Blurred video", "Color"}, p.blurBack ? 0 : 1, null, i -> {
             set(() -> p.blurBack = i == 0);
@@ -1516,10 +1516,10 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             int n = in && l.kind.equals("text") ? ANIMS.length : ANIMS.length - 1;
             String[] names = Arrays.copyOf(ANIM_NAMES, n);
             if (!in) {
-                names[4] = "To left";
-                names[5] = "To right";
+                names[4] = Tr.t("To left");
+                names[5] = Tr.t("To right");
             }
-            box.addView(Ui.text(this, in ? "Appears with" : "Leaves with", 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 18, in ? 4 : 14, 16, 8));
+            box.addView(Ui.text(this, in ? Tr.t("Appears with") : Tr.t("Leaves with"), 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 18, in ? 4 : 14, 16, 8));
             box.addView(Chips.words(this, names, Math.max(0, MainActivity.indexOf(ANIMS, in ? l.animIn : l.animOut)), null, i -> {
                 set(() -> {
                     if (in) l.animIn = ANIMS[i];
@@ -1563,9 +1563,9 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             set(() -> l.font = TextArt.FONTS[i]);
             touched();
         }));
-        colorRow(box, "Text", false, l.color, c -> l.color = c);
-        colorRow(box, "Box behind", true, l.back, c -> l.back = c);
-        colorRow(box, "Outline", true, l.strokeW > 0 ? l.stroke : 0, c -> {
+        colorRow(box, Tr.t("Text"), false, l.color, c -> l.color = c);
+        colorRow(box, Tr.t("Box behind"), true, l.back, c -> l.back = c);
+        colorRow(box, Tr.t("Outline"), true, l.strokeW > 0 ? l.stroke : 0, c -> {
             if (c == 0) l.strokeW = 0;
             else {
                 l.stroke = c;
@@ -1579,10 +1579,10 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         al.setBackground(Ui.round(this, large() ? Ui.BG : Ui.SURFACE, 12));
         box.addView(al, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 16, 16, 16, 4));
         Form f = form(box);
-        f.slider("Outline width", 0, 40, 1, "", 0, true, () -> String.valueOf(Math.round(l.strokeW * 100)), v -> set(() -> l.strokeW = (float) EditEngine.num(v, 0) / 100));
-        f.slider("Shadow", 0, 100, 1, "%", 40, true, () -> String.valueOf(Math.round(l.shadow * 100)), v -> set(() -> l.shadow = (float) EditEngine.num(v, 40) / 100));
-        f.slider("Letter spacing", -10, 60, 1, "", 0, true, () -> String.valueOf(Math.round(l.letter * 100)), v -> set(() -> l.letter = (float) EditEngine.num(v, 0) / 100));
-        f.slider("Line spacing", 70, 200, 1, "%", 110, true, () -> String.valueOf(Math.round(l.line * 100)), v -> set(() -> l.line = (float) EditEngine.num(v, 110) / 100));
+        f.slider(Tr.t("Outline width"), 0, 40, 1, "", 0, true, () -> String.valueOf(Math.round(l.strokeW * 100)), v -> set(() -> l.strokeW = (float) EditEngine.num(v, 0) / 100));
+        f.slider(Tr.t("Shadow"), 0, 100, 1, "%", 40, true, () -> String.valueOf(Math.round(l.shadow * 100)), v -> set(() -> l.shadow = (float) EditEngine.num(v, 40) / 100));
+        f.slider(Tr.t("Letter spacing"), -10, 60, 1, "", 0, true, () -> String.valueOf(Math.round(l.letter * 100)), v -> set(() -> l.letter = (float) EditEngine.num(v, 0) / 100));
+        f.slider(Tr.t("Line spacing"), 70, 200, 1, "%", 110, true, () -> String.valueOf(Math.round(l.line * 100)), v -> set(() -> l.line = (float) EditEngine.num(v, 110) / 100));
         return box;
     }
 
@@ -1599,15 +1599,15 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         if (l == null) return null;
         LinearLayout box = Ui.column(this);
         box.setPadding(0, 0, 0, dp(6));
-        colorRow(box, "Fill", false, l.color, c -> l.color = c);
-        colorRow(box, "Outline", true, l.strokeW > 0 ? l.stroke : 0, c -> {
+        colorRow(box, Tr.t("Fill"), false, l.color, c -> l.color = c);
+        colorRow(box, Tr.t("Outline"), true, l.strokeW > 0 ? l.stroke : 0, c -> {
             if (c == 0) l.strokeW = 0;
             else {
                 l.stroke = c;
                 if (l.strokeW == 0) l.strokeW = .06f;
             }
         });
-        form(box).slider("Outline width", 0, 30, 1, "", 0, true, () -> String.valueOf(Math.round(l.strokeW * 100)), v -> set(() -> l.strokeW = (float) EditEngine.num(v, 0) / 100));
+        form(box).slider(Tr.t("Outline width"), 0, 30, 1, "", 0, true, () -> String.valueOf(Math.round(l.strokeW * 100)), v -> set(() -> l.strokeW = (float) EditEngine.num(v, 0) / 100));
         return box;
     }
 
@@ -1616,7 +1616,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         if (l == null) return null;
         LinearLayout box = Ui.column(this);
         Form f = form(box);
-        f.toggle("Remove a color", "Makes a green or blue screen see-through", () -> l.key, v -> set(() -> l.key = v));
+        f.toggle(Tr.t("Remove a color"), Tr.t("Makes a green or blue screen see-through"), () -> l.key, v -> set(() -> l.key = v));
         View cols = Chips.colors(this, false, l.keyColor, c -> {
             set(() -> {
                 l.keyColor = c;
@@ -1625,7 +1625,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             touched();
         });
         box.addView(cols, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 8, 0, 8));
-        f.slider("Range", 2, 100, 1, "%", 35, true, () -> String.valueOf(Math.round(l.keyRange * 100)), v -> set(() -> l.keyRange = (float) EditEngine.num(v, 35) / 100));
+        f.slider(Tr.t("Range"), 2, 100, 1, "%", 35, true, () -> String.valueOf(Math.round(l.keyRange * 100)), v -> set(() -> l.keyRange = (float) EditEngine.num(v, 35) / 100));
         return box;
     }
 
@@ -1635,7 +1635,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         if (i + 1 >= p.clips.size()) return;
         Project.Clip k = p.clips.get(i);
         String[] names = new String[Filters.TRANS.length + 1];
-        names[0] = "None";
+        names[0] = Tr.t("None");
         System.arraycopy(Filters.TRANS_NAMES, 0, names, 1, names.length - 1);
         int[] icons = {R.drawable.ic_ban, R.drawable.ic_blend, R.drawable.ic_moon, R.drawable.ic_sun, R.drawable.ic_arrow_left, R.drawable.ic_arrow_right, R.drawable.ic_arrow_up, R.drawable.ic_arrow_down,
                 R.drawable.ic_panel_right, R.drawable.ic_zoom_in, R.drawable.ic_circle_dot, R.drawable.ic_droplet, R.drawable.ic_grip, R.drawable.ic_zap, R.drawable.ic_wind};
@@ -1643,7 +1643,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         box.setPadding(0, dp(12), 0, dp(6));
         LinearLayout len = Ui.column(this);
         double most = Math.max(.2, Math.min(3, Math.min(k.dur(), p.clips.get(i + 1).dur()) * .45 / 1e6));
-        form(len).slider("Length", .1, most, .1, " s", Math.min(.5, most), false, () -> String.valueOf(p.clips.get(i).transLen / 1e6), v -> set(() -> p.clips.get(i).transLen = Math.round(EditEngine.num(v, .5) * 1e6)));
+        form(len).slider(Tr.t("Length"), .1, most, .1, " s", Math.min(.5, most), false, () -> String.valueOf(p.clips.get(i).transLen / 1e6), v -> set(() -> p.clips.get(i).transLen = Math.round(EditEngine.num(v, .5) * 1e6)));
         len.setVisibility(k.trans.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         box.addView(Chips.pictures(this, names, n -> icons[n], null, k.trans.isEmpty() ? 0 : Filters.trans(k.trans) + 1, 64, 56, n -> {
             set(() -> {
@@ -1656,7 +1656,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             if (n > 0) preview(p.startOf(i + 1) - 300_000, p.startOf(i + 1) + p.transAfter(i) + 300_000);
         }));
         box.addView(len, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 10, 0, 0));
-        Btn all = new Btn(this, "Use between all clips", R.drawable.ic_layers, Btn.TONAL).small();
+        Btn all = new Btn(this, Tr.t("Use between all clips"), R.drawable.ic_layers, Btn.TONAL).small();
         all.setOnClickListener(v -> {
             ready();
             for (Project.Clip c : p.clips) {
@@ -1664,7 +1664,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
                 c.transLen = p.clips.get(i).transLen;
             }
             touched();
-            say("Used between all clips");
+            say(Tr.t("Used between all clips"));
         });
         if (p.clips.size() > 2) box.addView(all, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 16, 4, 0, 6));
         onSelect("", "");
@@ -1679,7 +1679,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         if (l != null || s != null) {
             long a = l != null ? l.start : s.start, b = l != null ? l.end() : s.end();
             if (t - a < Project.MIN_CLIP || b - t < Project.MIN_CLIP) {
-                say("Move the playhead to where it should be split");
+                say(Tr.t("Move the playhead to where it should be split"));
                 return;
             }
             change(() -> {
@@ -1707,7 +1707,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         }
         int[] r = {-1};
         change(() -> r[0] = p.split(t));
-        if (r[0] < 0) say("Move the playhead to where the clip should be split");
+        if (r[0] < 0) say(Tr.t("Move the playhead to where the clip should be split"));
         else {
             track.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
             if (!id.isEmpty()) onSelect("clip", p.clips.get(r[0]).id);
@@ -1795,7 +1795,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         double[] r = {c.crop[0], c.crop[1], c.crop[2], c.crop[3]};
         boolean cut = !CropMath.isFull(r);
         long src = c.srcAt(Math.max(0, time() - p.startOf(p.clips.indexOf(c))));
-        CropDialog.show(this, c.path, m, c.image ? 0 : src / 1e6, cut ? new CropDialog.Crop(r, 0, "Free", 0, 0) : null, done -> change(() -> {
+        CropDialog.show(this, c.path, m, c.image ? 0 : src / 1e6, cut ? new CropDialog.Crop(r, 0, Tr.t("Free"), 0, 0) : null, done -> change(() -> {
             Project.Clip k = clip();
             if (k == null) return;
             double[] q = done == null || done.rect == null ? new double[]{0, 0, 1, 1} : done.rect;
@@ -1807,7 +1807,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         Project.Clip c = clip();
         if (c == null) return;
         long src = c.srcAt(Math.max(0, time() - p.startOf(p.clips.indexOf(c)))), t = time();
-        work("Freezing this moment", (progress, stop) -> Tricks.still(this, c.path, src, Math.min(c.h, 2160), Projects.media(this, p.id)), f -> change(() -> {
+        work(Tr.t("Freezing this moment"), (progress, stop) -> Tricks.still(this, c.path, src, Math.min(c.h, 2160), Projects.media(this, p.id)), f -> change(() -> {
             int at = p.split(t);
             Project.Clip k = clip() == null ? c : clip();
             Project.Clip n = Project.copy(k);
@@ -1830,10 +1830,10 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     private void reverse() {
         Project.Clip c = clip();
         if (c == null) return;
-        work("Turning the clip around", (progress, stop) -> Tricks.reverse(this, c, Projects.media(this, p.id), progress, stop), f -> {
+        work(Tr.t("Turning the clip around"), (progress, stop) -> Tricks.reverse(this, c, Projects.media(this, p.id), progress, stop), f -> {
             Projects.Media m = Projects.look(f);
             if (m == null) {
-                say("The clip couldn't be reversed");
+                say(Tr.t("The clip couldn't be reversed"));
                 return;
             }
             change(() -> {
@@ -1872,8 +1872,8 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             launch(as != REPLACE, REQ_MEDIA, "image/*");
             return;
         }
-        Sheet s = new Sheet(this).title(as == CLIPS ? "Add clips" : as == LAYER ? "Add on top" : "Replace with");
-        s.item(R.drawable.ic_images, "Photos and videos", "From this phone", () -> {
+        Sheet s = new Sheet(this).title(as == CLIPS ? Tr.t("Add clips") : as == LAYER ? Tr.t("Add on top") : Tr.t("Replace with"));
+        s.item(R.drawable.ic_images, Tr.t("Photos and videos"), Tr.t("From this phone"), () -> {
             Intent i;
             if (Build.VERSION.SDK_INT >= 33) {
                 i = new Intent(MediaStore.ACTION_PICK_IMAGES);
@@ -1882,9 +1882,9 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             launch(i, REQ_MEDIA);
         });
         List<Media> l = library(true);
-        if (!l.isEmpty()) s.item(R.drawable.ic_library, "From your library", l.size() + (l.size() == 1 ? " file" : " files"), () -> fromLibrary(l, u -> bring(Collections.singletonList(u), as, atEnd)));
-        s.item(R.drawable.ic_folder_open, "Browse files", null, () -> launch(files(as == CLIPS, "video/*", "image/*"), REQ_MEDIA));
-        if (as == CLIPS) s.item(R.drawable.ic_square, "Plain color", "For titles and pauses", this::plainClip);
+        if (!l.isEmpty()) s.item(R.drawable.ic_library, Tr.t("From your library"), l.size() + (l.size() == 1 ? " file" : Tr.t(" files")), () -> fromLibrary(l, u -> bring(Collections.singletonList(u), as, atEnd)));
+        s.item(R.drawable.ic_folder_open, Tr.t("Browse files"), null, () -> launch(files(as == CLIPS, "video/*", "image/*"), REQ_MEDIA));
+        if (as == CLIPS) s.item(R.drawable.ic_square, Tr.t("Plain color"), Tr.t("For titles and pauses"), this::plainClip);
         s.show();
     }
 
@@ -1907,7 +1907,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             startActivityForResult(i, req);
         } catch (ActivityNotFoundException e) {
             if (MediaStore.ACTION_PICK_IMAGES.equals(i.getAction())) launch(photo() ? files(true, "image/*") : files(importAs == CLIPS, "video/*", "image/*"), req);
-            else say("This phone has no file picker");
+            else say(Tr.t("This phone has no file picker"));
         }
     }
 
@@ -1919,13 +1919,13 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     }
 
     private void fromLibrary(List<Media> l, Consumer<Uri> pick) {
-        Sheet s = new Sheet(this).title("From your library");
+        Sheet s = new Sheet(this).title(Tr.t("From your library"));
         for (Media m : l) s.item(Go.INSTANCE.glyph(m), m.getTitle(), m.facts(), () -> pick.accept(m.getUri()));
         s.show();
     }
 
     private void plainClip() {
-        Chips.picker(this, 0xFF1A1D21, col -> work("Adding", (progress, stop) -> {
+        Chips.picker(this, 0xFF1A1D21, col -> work(Tr.t("Adding"), (progress, stop) -> {
             File f = new File(Projects.media(this, p.id), Project.newId() + ".png");
             int[] z = p.clips.isEmpty() ? new int[]{1080, 1920} : p.size(1080);
             Bitmap b = Bitmap.createBitmap(z[0], z[1], Bitmap.Config.ARGB_8888);
@@ -1935,7 +1935,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             }
             Projects.Media m = new Projects.Media();
             m.path = f.getAbsolutePath();
-            m.name = "Color";
+            m.name = Tr.t("Color");
             m.image = true;
             m.w = z[0];
             m.h = z[1];
@@ -1957,7 +1957,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         importAs = as;
         atEnd = end;
         boolean[] some = {false};
-        work(uris.size() == 1 ? "Adding your file" : "Adding " + uris.size() + " files", (progress, stop) -> {
+        work(uris.size() == 1 ? Tr.t("Adding your file") : Tr.t("Adding ") + uris.size() + Tr.t(" files"), (progress, stop) -> {
             List<Projects.Media> l = new ArrayList<>();
             Exception bad = null;
             for (int i = 0; i < uris.size(); i++) {
@@ -1975,7 +1975,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             return l;
         }, l -> {
             place(l);
-            if (some[0]) say("Some files couldn't be read and were left out");
+            if (some[0]) say(Tr.t("Some files couldn't be read and were left out"));
         });
     }
 
@@ -1989,7 +1989,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         }
         l = new ArrayList<>(l);
         boolean dropped = l.removeIf(m -> !m.video && !m.image);
-        if (dropped) say("Songs go on the music track. Use Music for those.");
+        if (dropped) say(Tr.t("Songs go on the music track. Use Music for those."));
         if (l.isEmpty()) return;
         if (photo()) {
             placePhotos(l);
@@ -2049,7 +2049,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     private void placePhotos(List<Projects.Media> l) {
         l.removeIf(m -> !m.image);
         if (l.isEmpty()) {
-            say("Only pictures can go on a photo. Use New video for videos.");
+            say(Tr.t("Only pictures can go on a photo. Use New video for videos."));
             return;
         }
         int as = importAs;
@@ -2123,18 +2123,18 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
 
     @Override
     public void onAddSound() {
-        Sheet s = new Sheet(this).title("Add sound");
-        s.item(R.drawable.ic_music, "Music from this phone", null, () -> launch(files(false, "audio/*", "application/ogg"), REQ_SOUND));
+        Sheet s = new Sheet(this).title(Tr.t("Add sound"));
+        s.item(R.drawable.ic_music, Tr.t("Music from this phone"), null, () -> launch(files(false, "audio/*", "application/ogg"), REQ_SOUND));
         List<Media> l = library(false);
-        if (!l.isEmpty()) s.item(R.drawable.ic_library, "From your library", "Songs, and the sound of videos", () -> fromLibrary(l, u -> bring(Collections.singletonList(u), SOUND_AS, false)));
-        s.item(R.drawable.ic_film, "Take it from a video", null, () -> launch(files(false, "video/*"), REQ_SOUND));
-        s.item(R.drawable.ic_mic, "Record your voice", null, this::voice);
+        if (!l.isEmpty()) s.item(R.drawable.ic_library, Tr.t("From your library"), Tr.t("Songs, and the sound of videos"), () -> fromLibrary(l, u -> bring(Collections.singletonList(u), SOUND_AS, false)));
+        s.item(R.drawable.ic_film, Tr.t("Take it from a video"), null, () -> launch(files(false, "video/*"), REQ_SOUND));
+        s.item(R.drawable.ic_mic, Tr.t("Record your voice"), null, this::voice);
         s.show();
     }
 
     private void addSound(Projects.Media m, long at) {
         if (!m.sound) {
-            say("That file has no sound");
+            say(Tr.t("That file has no sound"));
             return;
         }
         String[] n = new String[1];
@@ -2168,9 +2168,9 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         ImageView ic = Ui.icon(this, R.drawable.ic_mic, Ui.BG, 30);
         b.addView(ic, new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
         Ui.press(b);
-        Ui.describe(b, "Record");
+        Ui.describe(b, Tr.t("Record"));
         box.addView(b, Ui.lp(dp(76), dp(76)));
-        TextView t = Ui.text(this, audio() ? "Tap to start, and tap again to stop. The recording begins at the playhead." : "Recording starts at the playhead, while the video plays silently.", 14, Ui.MUTED, false);
+        TextView t = Ui.text(this, audio() ? Tr.t("Tap to start, and tap again to stop. The recording begins at the playhead.") : Tr.t("Recording starts at the playhead, while the video plays silently."), 14, Ui.MUTED, false);
         t.setGravity(Gravity.CENTER);
         box.addView(t, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 20, 16, 20, 0));
         File[] file = new File[1];
@@ -2194,23 +2194,23 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             m.release();
             Projects.Media r = ok ? Projects.look(file[0]) : null;
             if (r == null) {
-                t.setText("Nothing was recorded. Hold on a little longer next time.");
+                t.setText(Tr.t("Nothing was recorded. Hold on a little longer next time."));
                 return;
             }
-            r.name = "Voice";
+            r.name = Tr.t("Voice");
             Project.Sound s = new Project.Sound();
             s.path = r.path;
-            s.name = "Voice";
+            s.name = Tr.t("Voice");
             s.srcDur = s.out = r.dur;
             s.start = from[0];
             p.sounds.add(s);
-            t.setText("Saved on the timeline. Record another part, or tap the tick.");
+            t.setText(Tr.t("Saved on the timeline. Record another part, or tap the tick."));
             onLive(-1);
         };
         tick[0] = () -> {
             if (mic == null) return;
             long s = (System.currentTimeMillis() - from[1]) / 100;
-            t.setText("Recording  " + s / 600 + ":" + String.format(java.util.Locale.US, "%02d.%d", s / 10 % 60, s % 10));
+            t.setText(Tr.t("Recording  ") + s / 600 + ":" + String.format(java.util.Locale.US, "%02d.%d", s / 10 % 60, s % 10));
             float loud;
             try {
                 loud = Math.min(1, mic.getMaxAmplitude() / 14000f);
@@ -2243,7 +2243,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
                 m.start();
             } catch (Exception e) {
                 m.release();
-                t.setText("The microphone is busy or unavailable. Close other apps that use it and try again.");
+                t.setText(Tr.t("The microphone is busy or unavailable. Close other apps that use it and try again."));
                 return;
             }
             mic = m;
@@ -2264,7 +2264,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         super.onRequestPermissionsResult(req, names, ok);
         if (req != REQ_MIC) return;
         if (ok.length > 0 && ok[0] == PackageManager.PERMISSION_GRANTED) voice();
-        else say("Allow the microphone in the phone's settings to record your voice");
+        else say(Tr.t("Allow the microphone in the phone's settings to record your voice"));
     }
 
     // ───────────────────────────────────────────── text & shapes
@@ -2309,8 +2309,8 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     }
 
     private void writeText(String start, Consumer<String> done) {
-        Sheet s = new Sheet(this).title(start.isEmpty() ? "Add text" : "Edit text");
-        EditText e = Ui.edit(this, "Type something", true);
+        Sheet s = new Sheet(this).title(start.isEmpty() ? Tr.t("Add text") : Tr.t("Edit text"));
+        EditText e = Ui.edit(this, Tr.t("Type something"), true);
         e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         e.setMaxLines(5);
         e.setMinLines(2);
@@ -2318,13 +2318,13 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         e.setText(start);
         e.setSelection(start.length());
         s.add(e);
-        s.button(start.isEmpty() ? "Add" : "Save", 0, Btn.PRIMARY, () -> done.accept(e.getText().toString().trim()));
+        s.button(start.isEmpty() ? Tr.t("Add") : Tr.t("Save"), 0, Btn.PRIMARY, () -> done.accept(e.getText().toString().trim()));
         s.show();
         s.keyboard(e);
     }
 
     private void shapes() {
-        Sheet s = new Sheet(this).title("Shapes");
+        Sheet s = new Sheet(this).title(Tr.t("Shapes"));
         LinearLayout grid = Ui.column(this);
         LinearLayout row = null;
         for (int i = 0; i < TextArt.SHAPES.length; i++) {
@@ -2345,7 +2345,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
                 }
             };
             v.setBackground(Ui.ripple(this, Ui.RAISED, 12));
-            v.setContentDescription(k);
+            v.setContentDescription(Tr.t(k));
             Ui.press(v);
             v.setOnClickListener(x -> s.close(() -> {
                 Project.Layer l = new Project.Layer();
@@ -2365,7 +2365,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         if (p.clips.isEmpty()) return;
         player.snapshot(b -> {
             if (b == null) {
-                say("The picture couldn't be saved");
+                say(Tr.t("The picture couldn't be saved"));
                 return;
             }
             disk.execute(() -> {
@@ -2377,9 +2377,9 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
                     }
                     String to = DownloadManager.get(this).destUri;
                     Storage.save(this, f, to);
-                    m = "Picture saved to " + Storage.label(to);
+                    m = Tr.t("Picture saved to ") + Storage.label(to);
                 } catch (Exception e) {
-                    m = "The picture couldn't be saved";
+                    m = Tr.t("The picture couldn't be saved");
                 }
                 Storage.deleteTree(f);
                 String r = m;
@@ -2421,14 +2421,14 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             makePlayer();
             refresh();
         };
-        PartDialog.show(this, snap, "", old != null && old.moves ? old.at : snap.total() > Stickers.LONGEST_MS * 1000L ? at : 0, old != null && old.moves ? old.ms * 1000L : Long.MAX_VALUE, "Use this part", (start, len, first) -> {
+        PartDialog.show(this, snap, "", old != null && old.moves ? old.at : snap.total() > Stickers.LONGEST_MS * 1000L ? at : 0, old != null && old.moves ? old.ms * 1000L : Long.MAX_VALUE, Tr.t("Use this part"), (start, len, first) -> {
             home.run();
             stickerSheet(first, start, len, pack, old);
         }, home);
     }
 
     private void stickerSheet(Bitmap look, long start, long len, Stickers.Pack pack, Stickers.Sticker old) {
-        StickerSheet.options(this, old == null ? "New sticker" : "Make it again", look, !photo(), hasSound(), pack, old != null, old == null ? java.util.Collections.singletonList("🙂") : old.emoji,
+        StickerSheet.options(this, old == null ? Tr.t("New sticker") : Tr.t("Make it again"), look, !photo(), hasSound(), pack, old != null, old == null ? java.util.Collections.singletonList("🙂") : old.emoji,
                 (o, emoji, into) -> makeSticker(o, start, len, emoji, into));
     }
 
@@ -2442,7 +2442,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         player = null;
         String[] note = {""};
         Stickers.Pack[] into = {pack};
-        Work.told(this, "Making the sticker", (progress, stop, tell) -> {
+        Work.told(this, Tr.t("Making the sticker"), (progress, stop, tell) -> {
             StickerMaker.Made m = StickerMaker.of(app, snap, start, len, o, progress, stop, tell);
             note[0] = m.note;
             Stickers.Pack now = Stickers.load(app, pack.id);
@@ -2492,9 +2492,9 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         o.loop = pref.getBoolean("loop", true);
         if (gif) o.format = "gif";
         if (audio()) o.format = pref.getString("audioFormat", "mp3");
-        Sheet s = new Sheet(this).title("Export");
+        Sheet s = new Sheet(this).title(Tr.t("Export"));
         if (!audio()) {
-            s.item(R.drawable.ic_sticker, "Make a WhatsApp sticker", "With sound if you like", this::stickerSheet);
+            s.item(R.drawable.ic_sticker, Tr.t("Make a WhatsApp sticker"), Tr.t("With sound if you like"), this::stickerSheet);
             s.divider();
         }
         LinearLayout box = Ui.column(this);
@@ -2505,7 +2505,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         Runnable show = () -> {
             int[] z = p.size(o.size);
             boolean g = o.format.equals("gif");
-            info.setText((o.soundOnly() ? "" : z[0] + " × " + z[1] + ", ") + stamp(p.total()) + ", about " + Fmt.size(o.guess(p)));
+            info.setText((o.soundOnly() ? "" : z[0] + " × " + z[1] + ", ") + stamp(p.total()) + Tr.t(", about ") + Fmt.size(o.guess(p)));
             pic.setVisibility(o.soundOnly() || g ? View.GONE : View.VISIBLE);
             gifs.setVisibility(g ? View.VISIBLE : View.GONE);
             snd.setVisibility(o.soundOnly() && !o.format.equals("wav") && !o.format.equals("flac") ? View.VISIBLE : View.GONE);
@@ -2544,30 +2544,30 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             o.size = small[0];
             o.fps = small[1];
         }
-        label(box, "Format");
+        label(box, Tr.t("Format"));
         box.addView(Chips.words(this, names.toArray(new String[0]), Math.max(0, keys.indexOf(o.format)), null, i -> {
             format.accept(i);
             show.run();
         }));
         int[] sizes = {480, 720, 1080, 1440, 2160};
-        label(pic, "Resolution");
+        label(pic, Tr.t("Resolution"));
         pic.addView(Chips.words(this, new String[]{"480p", "720p", "1080p", "2K", "4K"}, at(sizes, film[0]), null, i -> {
             o.size = film[0] = sizes[i];
             show.run();
         }));
         int[] rates = {24, 25, 30, 50, 60};
-        label(pic, "Frames per second");
+        label(pic, Tr.t("Frames per second"));
         pic.addView(Chips.words(this, new String[]{"24", "25", "30", "50", "60"}, at(rates, film[1]), null, i -> {
             o.fps = film[1] = rates[i];
             show.run();
         }));
-        label(pic, "Quality");
+        label(pic, Tr.t("Quality"));
         int[] kinds = {0, 1, 2, 4, 3};
         pic.addView(Chips.words(this, new String[]{"Smaller file", "Balanced", "Best", "Choose the size", "Own bitrate"}, at(kinds, o.quality), null, i -> {
             o.quality = kinds[i];
             show.run();
         }));
-        fit.addView(new io.github.andreiculeva.reeldeck.visual.ui.SliderView(this, "File size", o.level, v -> Compress.size(o.guess(p)), v -> {
+        fit.addView(new io.github.andreiculeva.reeldeck.visual.ui.SliderView(this, Tr.t("File size"), o.level, v -> Compress.size(o.guess(p)), v -> {
             o.level = v;
             show.run();
             return kotlin.Unit.INSTANCE;
@@ -2578,26 +2578,26 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         pic.addView(words, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 20, 12, 20, 0));
         box.addView(pic);
         int[] gs = {240, 360, 480, 720}, gf = {8, 10, 12, 15, 20, 25}, gc = {32, 64, 128, 256};
-        label(gifs, "Size");
+        label(gifs, Tr.t("Size"));
         gifs.addView(Chips.words(this, new String[]{"240", "360", "480", "720"}, at(gs, small[0]), null, i -> {
             o.size = small[0] = gs[i];
             show.run();
         }));
-        label(gifs, "Frames per second");
+        label(gifs, Tr.t("Frames per second"));
         gifs.addView(Chips.words(this, new String[]{"8", "10", "12", "15", "20", "25"}, at(gf, small[1]), null, i -> {
             o.fps = small[1] = gf[i];
             show.run();
         }));
-        label(gifs, "Colors");
+        label(gifs, Tr.t("Colors"));
         gifs.addView(Chips.words(this, new String[]{"32", "64", "128", "256"}, at(gc, o.colors), null, i -> {
             o.colors = gc[i];
             show.run();
         }));
-        label(gifs, "Plays");
+        label(gifs, Tr.t("Plays"));
         gifs.addView(Chips.words(this, new String[]{"Over and over", "Once"}, o.loop ? 0 : 1, null, i -> o.loop = i == 0));
         box.addView(gifs);
         int[] sb = {96, 128, 192, 256, 320};
-        label(snd, "Quality");
+        label(snd, Tr.t("Quality"));
         snd.addView(Chips.words(this, new String[]{"96 kbps", "128 kbps", "192 kbps", "256 kbps", "320 kbps"}, at(sb, o.sound), null, i -> {
             o.sound = sb[i];
             show.run();
@@ -2605,9 +2605,9 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         box.addView(snd);
         s.body.addView(box);
         s.body.addView(info, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 20, 18, 20, 4));
-        s.body.addView(Ui.text(this, "Saved to " + Storage.label(DownloadManager.get(this).destUri), 14, Ui.MUTED, false), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 20, 0, 20, 8));
+        s.body.addView(Ui.text(this, Tr.t("Saved to ") + Storage.label(DownloadManager.get(this).destUri), 14, Ui.MUTED, false), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 20, 0, 20, 8));
         show.run();
-        s.button("Export", R.drawable.ic_upload, Btn.PRIMARY, () -> {
+        s.button(Tr.t("Export"), R.drawable.ic_upload, Btn.PRIMARY, () -> {
             android.content.SharedPreferences.Editor e = pref.edit();
             if (audio()) e.putString("audioFormat", o.format);
             else if (!gif) e.putString("format", o.format);
@@ -2641,7 +2641,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         android.app.Dialog d = new android.app.Dialog(this, R.style.Studio) {
             @Override
             public void onBackPressed() {
-                Sheet.confirm(StudioActivity.this, "Stop exporting?", "What's done so far is thrown away. Your project stays as it is.", "Stop", () -> stop[0] = true);
+                Sheet.confirm(StudioActivity.this, Tr.t("Stop exporting?"), Tr.t("What's done so far is thrown away. Your project stays as it is."), Tr.t("Stop"), () -> stop[0] = true);
             }
         };
         LinearLayout c = Ui.column(this);
@@ -2655,13 +2655,13 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         float room = Math.min(getResources().getConfiguration().screenWidthDp - 56, 460), tall = getResources().getConfiguration().screenHeightDp * .46f;
         float w = (float) Math.min(room, tall * a);
         c.addView(v, Ui.lp(dp(w), dp((float) (w / a))));
-        TextView pct = Ui.text(this, "Starting", 34, Ui.FG, true);
+        TextView pct = Ui.text(this, Tr.t("Starting"), 34, Ui.FG, true);
         pct.setGravity(Gravity.CENTER);
         c.addView(pct, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 24, 0, 6));
-        TextView left = Ui.text(this, "You can use other apps. The export carries on.", 14, Ui.MUTED, false);
+        TextView left = Ui.text(this, Tr.t("You can use other apps. The export carries on."), 14, Ui.MUTED, false);
         left.setGravity(Gravity.CENTER);
         c.addView(left, Ui.lp(Ui.MATCH, Ui.WRAP));
-        Btn no = new Btn(this, "Cancel", 0, Btn.TONAL);
+        Btn no = new Btn(this, Tr.t("Cancel"), 0, Btn.TONAL);
         no.setOnClickListener(x -> d.onBackPressed());
         c.addView(no, Ui.margins(Ui.lp(dp(180), dp(48)), this, 0, 26, 0, 0));
         d.setContentView(c);
@@ -2683,7 +2683,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             dir.mkdirs();
             File f = new File(dir, snap.name.replaceAll("[\\\\/:*?\"<>|]", "_").trim() + "." + o.ext());
             try {
-                if (dir.getUsableSpace() < o.guess(snap) * 2 + 50_000_000L) throw new java.io.IOException("There isn't enough free space on the phone for this export. Choose a smaller size or free some space.");
+                if (dir.getUsableSpace() < o.guess(snap) * 2 + 50_000_000L) throw new java.io.IOException(Tr.t("There isn't enough free space on the phone for this export. Choose a smaller size or free some space."));
                 new Exporter(app, snap, o, x -> {
                     EditEngine.statusPct = x * 100;
                     long n = System.currentTimeMillis();
@@ -2693,20 +2693,20 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
                         pct.setText(Math.round(x * 100) + "%");
                         v.setState((float) x, false, true);
                         long rest = x > .04 ? (long) ((n - t0) / x * (1 - x) / 1000) : -1;
-                        if (rest >= 0) left.setText(rest < 5 ? "Almost done" : rest < 60 ? "About " + (rest / 5 + 1) * 5 + " seconds left" : "About " + (rest / 60 + 1) + " minutes left");
+                        if (rest >= 0) left.setText(rest < 5 ? Tr.t("Almost done") : rest < 60 ? Tr.t("About ") + (rest / 5 + 1) * 5 + Tr.t(" seconds left") : Tr.t("About ") + (rest / 60 + 1) + Tr.t(" minutes left"));
                     });
                 }, () -> stop[0]).run(f);
                 main.post(() -> {
                     v.setState(1, false, true);
-                    pct.setText("Saving");
+                    pct.setText(Tr.t("Saving"));
                 });
                 saved = Storage.save(app, f, dest);
             } catch (Exporter.Stopped e) {
                 err = "";
             } catch (OutOfMemoryError e) {
-                err = "The phone ran out of memory. Try a smaller size.";
+                err = Tr.t("The phone ran out of memory. Try a smaller size.");
             } catch (Throwable e) {
-                err = String.valueOf(e.getMessage()).contains("ENOSPC") ? "The phone is full. Free some space and try again." : String.valueOf(e.getMessage());
+                err = String.valueOf(e.getMessage()).contains("ENOSPC") ? Tr.t("The phone is full. Free some space and try again.") : String.valueOf(e.getMessage());
             }
             Storage.deleteTree(dir);
             EditEngine.hold(false);
@@ -2720,11 +2720,11 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
                 makePlayer();
                 refresh();
                 if (ok != null) exported(ok, dest);
-                else if (bad == null || bad.isEmpty()) say("Export stopped");
+                else if (bad == null || bad.isEmpty()) say(Tr.t("Export stopped"));
                 else {
-                    Sheet s = new Sheet(this).title("The export didn't finish").message(bad);
-                    s.button("Change settings", 0, Btn.PRIMARY, this::exportSheet);
-                    s.button("Close", 0, Btn.TONAL, null);
+                    Sheet s = new Sheet(this).title(Tr.t("The export didn't finish")).message(bad);
+                    s.button(Tr.t("Change settings"), 0, Btn.PRIMARY, this::exportSheet);
+                    s.button(Tr.t("Close"), 0, Btn.TONAL, null);
                     s.show();
                 }
             });
@@ -2732,14 +2732,14 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     }
 
     void exported(String[] out, String dest) {
-        Sheet s = new Sheet(this).title("Saved").message(out[0] + "\nIn " + Storage.label(dest));
-        s.button("Open", R.drawable.ic_square_play, Btn.PRIMARY, () -> {
+        Sheet s = new Sheet(this).title(Tr.t("Saved")).message(out[0] + "\nIn " + Storage.label(dest));
+        s.button(Tr.t("Open"), R.drawable.ic_square_play, Btn.PRIMARY, () -> {
             Go.open(this, Uri.parse(out[1]), out[2]);
         });
         Media made = new Media(Uri.parse(out[1]), out[0], out[2], 0, 0, 0, 0, 0);
-        s.button("Share", R.drawable.ic_share_2, Btn.TONAL, () -> Go.share(this, Collections.singletonList(made)));
-        if (made.getVideo()) s.button("Make it smaller", R.drawable.ic_shrink, Btn.GHOST, () -> Go.compress(this, Collections.singletonList(made.getUri())));
-        else if (made.getAudio()) s.button("Make a music video", R.drawable.ic_audio_waveform, Btn.GHOST, () -> Go.visuals(this, made.getUri()));
+        s.button(Tr.t("Share"), R.drawable.ic_share_2, Btn.TONAL, () -> Go.share(this, Collections.singletonList(made)));
+        if (made.getVideo()) s.button(Tr.t("Make it smaller"), R.drawable.ic_shrink, Btn.GHOST, () -> Go.compress(this, Collections.singletonList(made.getUri())));
+        else if (made.getAudio()) s.button(Tr.t("Make a music video"), R.drawable.ic_audio_waveform, Btn.GHOST, () -> Go.visuals(this, made.getUri()));
         s.show();
     }
 

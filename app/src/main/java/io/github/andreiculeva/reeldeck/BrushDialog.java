@@ -27,7 +27,7 @@ final class BrushDialog {
     private BrushDialog(Activity a, int mode, Bitmap base, Bitmap current, Consumer<BrushView> done) {
         this.a = a;
         view = new BrushView(a, mode, base, current);
-        String name = mode == BrushView.CUT ? "Cut out" : mode == BrushView.RETOUCH ? "Retouch" : "Draw";
+        String name = mode == BrushView.CUT ? Tr.t("Cut out") : mode == BrushView.RETOUCH ? Tr.t("Retouch") : Tr.t("Draw");
         dlg = new Dialog(a, R.style.Studio) {
             @Override
             public void onBackPressed() {
@@ -38,20 +38,20 @@ final class BrushDialog {
         root.setBackgroundColor(Ui.BG);
         LinearLayout top = Ui.row(a);
         top.setPadding(dp(6), dp(5), dp(14), dp(5));
-        View x = Ui.iconButton(a, R.drawable.ic_x, "Cancel");
+        View x = Ui.iconButton(a, R.drawable.ic_x, Tr.t("Cancel"));
         x.setOnClickListener(v -> leave());
         top.addView(x);
         TextView t = Ui.text(a, name, 17, Ui.FG, true);
         top.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 4, 0, 8, 0));
-        undo = Ui.iconButton(a, R.drawable.ic_undo_2, "Undo stroke");
+        undo = Ui.iconButton(a, R.drawable.ic_undo_2, Tr.t("Undo stroke"));
         undo.setOnClickListener(v -> view.undo());
         top.addView(undo);
         if (mode == BrushView.DRAW) {
-            redo = Ui.iconButton(a, R.drawable.ic_redo_2, "Redo stroke");
+            redo = Ui.iconButton(a, R.drawable.ic_redo_2, Tr.t("Redo stroke"));
             redo.setOnClickListener(v -> view.redo());
             top.addView(redo);
         }
-        Btn ok = new Btn(a, "Done", 0, Btn.PRIMARY).small();
+        Btn ok = new Btn(a, Tr.t("Done"), 0, Btn.PRIMARY).small();
         ok.setOnClickListener(v -> {
             if (view.busy) return;
             dlg.dismiss();
@@ -64,14 +64,14 @@ final class BrushDialog {
         low.setPadding(0, dp(12), 0, dp(12));
         if (mode == BrushView.CUT) {
             LinearLayout quick = Ui.row(a);
-            Btn auto = new Btn(a, "Find the subject", R.drawable.ic_scan_face, Btn.TONAL).small();
+            Btn auto = new Btn(a, Tr.t("Find the subject"), R.drawable.ic_scan_face, Btn.TONAL).small();
             auto.setOnClickListener(v -> auto());
             quick.addView(auto);
             quick.addView(new View(a), Ui.lp(0, 1, 1));
-            View inv = Ui.iconButton(a, R.drawable.ic_contrast, "Swap kept and removed");
+            View inv = Ui.iconButton(a, R.drawable.ic_contrast, Tr.t("Swap kept and removed"));
             inv.setOnClickListener(v -> view.invert());
             quick.addView(inv);
-            View res = Ui.iconButton(a, R.drawable.ic_refresh_ccw, "Bring everything back");
+            View res = Ui.iconButton(a, R.drawable.ic_refresh_ccw, Tr.t("Bring everything back"));
             res.setOnClickListener(v -> view.reset());
             quick.addView(res);
             low.addView(quick, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 16, 0, 8, 12));
@@ -118,7 +118,7 @@ final class BrushDialog {
 
     private void leave() {
         if (!view.touched()) dlg.dismiss();
-        else Sheet.confirm(a, "Leave without keeping this?", "What you painted here is thrown away.", "Leave", dlg::dismiss);
+        else Sheet.confirm(a, Tr.t("Leave without keeping this?"), Tr.t("What you painted here is thrown away."), Tr.t("Leave"), dlg::dismiss);
     }
 
     private void options() {
@@ -126,20 +126,20 @@ final class BrushDialog {
         Form f = new Form(a, options, view::preview);
         int t = view.tool;
         if (t == BrushView.WAND) {
-            f.slider("Range", 0, 100, 1, "%", 30, true, () -> String.valueOf(Math.round(view.range * 100)), v -> view.range = (float) EditEngine.num(v, 30) / 100);
-            hint.setText("Tap a color to remove everything like it that touches that spot.");
+            f.slider(Tr.t("Range"), 0, 100, 1, "%", 30, true, () -> String.valueOf(Math.round(view.range * 100)), v -> view.range = (float) EditEngine.num(v, 30) / 100);
+            hint.setText(Tr.t("Tap a color to remove everything like it that touches that spot."));
             return;
         }
         if (t == BrushView.CUT_OUTLINE || t == BrushView.KEEP_OUTLINE) {
-            hint.setText(t == BrushView.CUT_OUTLINE ? "Draw around what should go." : "Draw around what should stay.");
+            hint.setText(t == BrushView.CUT_OUTLINE ? Tr.t("Draw around what should go.") : Tr.t("Draw around what should stay."));
             return;
         }
         boolean draw = view.mode == BrushView.DRAW;
-        f.slider("Size", draw ? 1 : 4, draw ? 60 : 140, 1, "", draw ? 8 : 34, true, () -> String.valueOf(Math.round(view.size)), v -> view.size = (float) EditEngine.num(v, 34));
-        if (t == BrushView.ERASE || t == BrushView.RESTORE) f.slider("Soft edge", 0, 100, 1, "%", 30, true, () -> String.valueOf(Math.round(view.soft * 100)), v -> view.soft = (float) EditEngine.num(v, 30) / 100);
-        if (t == BrushView.BLUR || t == BrushView.MOSAIC) f.slider("Strength", 0, 100, 1, "%", 50, true, () -> String.valueOf(Math.round(view.strength * 100)), v -> view.strength = (float) EditEngine.num(v, 50) / 100);
+        f.slider(Tr.t("Size"), draw ? 1 : 4, draw ? 60 : 140, 1, "", draw ? 8 : 34, true, () -> String.valueOf(Math.round(view.size)), v -> view.size = (float) EditEngine.num(v, 34));
+        if (t == BrushView.ERASE || t == BrushView.RESTORE) f.slider(Tr.t("Soft edge"), 0, 100, 1, "%", 30, true, () -> String.valueOf(Math.round(view.soft * 100)), v -> view.soft = (float) EditEngine.num(v, 30) / 100);
+        if (t == BrushView.BLUR || t == BrushView.MOSAIC) f.slider(Tr.t("Strength"), 0, 100, 1, "%", 50, true, () -> String.valueOf(Math.round(view.strength * 100)), v -> view.strength = (float) EditEngine.num(v, 50) / 100);
         if (draw && t != BrushView.RUB) options.addView(Chips.colors(a, false, view.color, c -> view.color = c), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 6, 0, 0));
-        hint.setText(t == BrushView.REMOVE ? "Paint over something, like a sign or a spot. It disappears when you lift your finger." : "Two fingers zoom and move the picture.");
+        hint.setText(t == BrushView.REMOVE ? Tr.t("Paint over something, like a sign or a spot. It disappears when you lift your finger.") : Tr.t("Two fingers zoom and move the picture."));
     }
 
     private void auto() {
@@ -147,7 +147,7 @@ final class BrushDialog {
         view.busy = true;
         view.invalidate();
         sync();
-        hint.setText("Looking for the subject");
+        hint.setText(Tr.t("Looking for the subject"));
         Bitmap b = view.base;
         float k = Math.min(1, 1280f / Math.max(b.getWidth(), b.getHeight()));
         if (Math.min(b.getWidth(), b.getHeight()) * k < 520) k = 520f / Math.min(b.getWidth(), b.getHeight());        // it needs a certain size to see well
@@ -165,13 +165,13 @@ final class BrushDialog {
             if (!dlg.isShowing()) return;
             end.run();
             view.subject(m, w, h);
-            hint.setText("Fix the edges with Erase and Restore if needed.");
+            hint.setText(Tr.t("Fix the edges with Erase and Restore if needed."));
         }, e -> {
             if (!dlg.isShowing()) return;
             end.run();
             if (e == null) {
                 view.plainBackground();
-                hint.setText("This phone lacks the Google services that recognise subjects, so only a plain background was removed. The other tools work as usual.");
+                hint.setText(Tr.t("This phone lacks the Google services that recognise subjects, so only a plain background was removed. The other tools work as usual."));
             } else hint.setText(e);
         });
     }

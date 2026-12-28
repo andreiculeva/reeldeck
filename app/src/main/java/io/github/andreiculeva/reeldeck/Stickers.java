@@ -216,8 +216,8 @@ final class Stickers {
             } catch (JSONException e) {
                 throw new IOException(e);
             }
-            if (j.isFile() && !j.renameTo(old)) throw new IOException("Couldn't save the pack");
-            if (!t.renameTo(j)) throw new IOException("Couldn't save the pack");
+            if (j.isFile() && !j.renameTo(old)) throw new IOException(Tr.t("Couldn't save the pack"));
+            if (!t.renameTo(j)) throw new IOException(Tr.t("Couldn't save the pack"));
         }
         StickerProvider.changed(c, p.id);
     }
@@ -228,14 +228,14 @@ final class Stickers {
             save(a, p);
             return true;
         } catch (IOException e) {
-            Snack.show(a, "The pack couldn't be saved. Is the phone full?");
+            Snack.show(a, Tr.t("The pack couldn't be saved. Is the phone full?"));
             return false;
         }
     }
 
     static Pack create(Context c, String name) throws IOException {
         Pack p = new Pack();
-        p.name = name.isEmpty() ? "My stickers" : name;
+        p.name = name.isEmpty() ? Tr.t("My stickers") : name;
         p.author = author(c);
         save(c, p);
         return p;
@@ -321,10 +321,10 @@ final class Stickers {
     /** Why WhatsApp would refuse the pack, or null when all is well. Mirrors the checks it does itself. */
     static String problem(Context c, Pack p) {
         int n = p.stickers.size();
-        if (n < LEAST) return "WhatsApp needs at least " + LEAST + " stickers in a pack. Add " + (LEAST - n) + " more.";
-        if (n > MOST) return "WhatsApp takes at most " + MOST + " stickers in a pack. Move " + (n - MOST) + " to another one.";
-        if (p.name.trim().isEmpty()) return "The pack needs a name.";
-        if (p.author.trim().isEmpty()) return "The pack needs an author.";
+        if (n < LEAST) return Tr.t("WhatsApp needs at least ") + LEAST + Tr.t(" stickers in a pack. Add ") + (LEAST - n) + Tr.t(" more.");
+        if (n > MOST) return Tr.t("WhatsApp takes at most ") + MOST + Tr.t(" stickers in a pack. Move ") + (n - MOST) + Tr.t(" to another one.");
+        if (p.name.trim().isEmpty()) return Tr.t("The pack needs a name.");
+        if (p.author.trim().isEmpty()) return Tr.t("The pack needs an author.");
         boolean m = p.moves();
         for (int i = 0; i < n; i++) {
             Sticker s = p.stickers.get(i);
@@ -332,30 +332,30 @@ final class Stickers {
             if (bad == null && !s.sound.isEmpty()) bad = soundProblem(sound(c, p, s));
             if (bad != null) return "Sticker " + (i + 1) + " " + bad;
         }
-        return new File(dir(c, p.id), tray(p)).isFile() ? null : "The pack's picture is missing. Choose another one.";
+        return new File(dir(c, p.id), tray(p)).isFile() ? null : Tr.t("The pack's picture is missing. Choose another one.");
     }
 
     static String problem(File f, boolean moving) {
         try {
-            if (f.length() > (moving ? MOVING_BYTES : STILL_BYTES)) return "is too big. Make it again to shrink it.";
+            if (f.length() > (moving ? MOVING_BYTES : STILL_BYTES)) return Tr.t("is too big. Make it again to shrink it.");
             WebP.File w = WebP.read(bytes(f));
-            if (w.w != SIDE || w.h != SIDE) return "has the wrong size. Make it again.";
-            if (moving && w.frames.size() < 2 || !moving && w.animated) return "doesn't fit with the others. Make it again.";
-            if (w.total() > LONGEST_MS) return "is longer than 10 seconds. Make it shorter.";
-            for (WebP.Frame q : w.frames) if (moving && q.dur < 8) return "has frames that are too short. Make it again.";
+            if (w.w != SIDE || w.h != SIDE) return Tr.t("has the wrong size. Make it again.");
+            if (moving && w.frames.size() < 2 || !moving && w.animated) return Tr.t("doesn't fit with the others. Make it again.");
+            if (w.total() > LONGEST_MS) return Tr.t("is longer than 10 seconds. Make it shorter.");
+            for (WebP.Frame q : w.frames) if (moving && q.dur < 8) return Tr.t("has frames that are too short. Make it again.");
             return null;
         } catch (IOException e) {
-            return "can't be read. Make it again.";
+            return Tr.t("can't be read. Make it again.");
         }
     }
 
     static String soundProblem(File f) {
         try {
-            if (f.length() > SOUND_BYTES) return "has a sound that is too big. Add it again.";
+            if (f.length() > SOUND_BYTES) return Tr.t("has a sound that is too big. Add it again.");
             int ms = opusMs(bytes(f));
-            return ms <= 0 ? "has a sound that can't be read. Add it again." : ms > LONGEST_MS ? "has a sound longer than 10 seconds." : null;
+            return ms <= 0 ? Tr.t("has a sound that can't be read. Add it again.") : ms > LONGEST_MS ? Tr.t("has a sound longer than 10 seconds.") : null;
         } catch (IOException e) {
-            return "has a sound that can't be read. Add it again.";
+            return Tr.t("has a sound that can't be read. Add it again.");
         }
     }
 

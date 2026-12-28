@@ -58,7 +58,7 @@ final class Chips {
         };
         for (int i = 0; i < names.length; i++) {
             int n = i;
-            TextView t = all[i] = Ui.text(c, names[i], faces == null ? 14 : 16, Ui.FG, true);
+            TextView t = all[i] = Ui.text(c, faces == null ? Tr.t(names[i]) : names[i], faces == null ? 14 : 16, Ui.FG, true);
             if (faces != null) t.setTypeface(faces[i]);
             t.setSingleLine(true);
             t.setGravity(Gravity.CENTER);
@@ -107,12 +107,12 @@ final class Chips {
                 f.addView(v, new FrameLayout.LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24), Gravity.CENTER));
             }
             cell.addView(f, Ui.lp(Ui.dp(c, w), Ui.dp(c, hgt)));
-            TextView t = labels[i] = Ui.text(c, names[i], 12, Ui.MUTED, true);
+            TextView t = labels[i] = Ui.text(c, Tr.t(names[i]), 12, Ui.MUTED, true);
             t.setSingleLine(true);
             t.setPadding(0, Ui.dp(c, 6), 0, 0);
             cell.addView(t, Ui.lp(Ui.WRAP, Ui.WRAP));
             Ui.press(cell);
-            cell.setContentDescription(names[i]);
+            cell.setContentDescription(Tr.t(names[i]));
             cell.setOnClickListener(x -> {
                 Ui.tick(x);
                 paint.accept(n);
@@ -146,7 +146,7 @@ final class Chips {
             int k = i;
             Dot v = new Dot(a);
             dots[i] = v;
-            v.setContentDescription(i == n ? "Own color" : none && i == 0 ? "None" : "Color " + (none ? i : i + 1));
+            v.setContentDescription(i == n ? Tr.t("Own color") : none && i == 0 ? Tr.t("None") : Tr.t("Color ") + (none ? i : i + 1));
             v.setOnClickListener(x -> {
                 Ui.tick(x);
                 if (k == n) {
@@ -219,7 +219,7 @@ final class Chips {
     static void picker(Activity a, int start, IntConsumer done) {
         float[] hsv = new float[3];
         Color.colorToHSV(start, hsv);
-        Sheet s = new Sheet(a).title("Own color");
+        Sheet s = new Sheet(a).title(Tr.t("Own color"));
         View sample = new View(a);
         Runnable show = () -> sample.setBackground(Ui.round(a, Color.HSVToColor(hsv), 12, Ui.LINE));
         show.run();
@@ -228,10 +228,10 @@ final class Chips {
         String[] n = {"Hue", "Strength", "Brightness"};
         for (int i = 0; i < 3; i++) {
             int k = i;
-            box.addView(Ui.text(a, n[i], 14, Ui.MUTED, true));
+            box.addView(Ui.text(a, Tr.t(n[i]), 14, Ui.MUTED, true));
             SeekBar b = Ui.seek(a);
             b.setMax(1000);
-            b.setContentDescription(n[i]);
+            b.setContentDescription(Tr.t(n[i]));
             b.setProgress(Math.round(hsv[k] / (k == 0 ? 360 : 1) * 1000));
             b.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
@@ -251,7 +251,7 @@ final class Chips {
             box.addView(b, Ui.lp(Ui.MATCH, Ui.dp(a, 40)));
         }
         s.add(box);
-        s.button("Use this color", 0, Btn.PRIMARY, () -> done.accept(Color.HSVToColor(hsv)));
+        s.button(Tr.t("Use this color"), 0, Btn.PRIMARY, () -> done.accept(Color.HSVToColor(hsv)));
         s.show();
     }
 }

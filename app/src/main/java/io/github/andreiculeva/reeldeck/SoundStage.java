@@ -16,7 +16,7 @@ final class SoundStage extends View {
         super(c);
         d = Ui.dp(c, 100) / 100f;
         p.setStrokeCap(Paint.Cap.ROUND);
-        setContentDescription("Loudness");
+        setContentDescription(Tr.t("Loudness"));
     }
 
     void push(float left, float right) {

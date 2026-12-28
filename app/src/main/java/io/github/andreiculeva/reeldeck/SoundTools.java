@@ -25,12 +25,12 @@ final class SoundTools {
         Runnable show = () -> {
             all.removeAllViews();
             Form f = s.form(all);
-            slider(f, k, "Bass", Project.T_BASS, -15, 15, 1, " dB");
-            slider(f, k, "Mids", Project.T_MID, -15, 15, 1, " dB");
-            slider(f, k, "Treble", Project.T_HIGH, -15, 15, 1, " dB");
-            slider(f, k, "Pitch", Project.T_PITCH, -12, 12, 1, "");
-            slider(f, k, "Echo", Project.T_ECHO, 0, 100, 100, "%");
-            slider(f, k, "Left or right", Project.T_SIDE, -100, 100, 100, "");
+            slider(f, k, Tr.t("Bass"), Project.T_BASS, -15, 15, 1, " dB");
+            slider(f, k, Tr.t("Mids"), Project.T_MID, -15, 15, 1, " dB");
+            slider(f, k, Tr.t("Treble"), Project.T_HIGH, -15, 15, 1, " dB");
+            slider(f, k, Tr.t("Pitch"), Project.T_PITCH, -12, 12, 1, "");
+            slider(f, k, Tr.t("Echo"), Project.T_ECHO, 0, 100, 100, "%");
+            slider(f, k, Tr.t("Left or right"), Project.T_SIDE, -100, 100, 100, "");
         };
         int sel = -1;
         for (int i = 0; i < SETS.length; i++) if (java.util.Arrays.equals(SETS[i], k.tone)) sel = i;
@@ -53,11 +53,11 @@ final class SoundTools {
     }
 
     void cleanSheet() {
-        Sheet q = new Sheet(s).title("Clean up");
-        q.item(R.drawable.ic_audio_waveform, "Remove background noise", "Hiss, hum, fans and traffic", () -> process("Removing noise", "highpass=f=70,afftdn=nr=22:nf=-32:tn=1", false));
-        q.item(R.drawable.ic_scale, "Even out the volume", "Quiet parts louder, loud parts softer", () -> process("Evening out the volume", "loudnorm=I=-15:TP=-1.5:LRA=8", false));
-        q.item(R.drawable.ic_mic, "Remove the singer", "Works when the voice is in the middle of a stereo song", () -> process("Removing the singer", "pan=stereo|c0=c0-0.9*c1|c1=c1-0.9*c0", false));
-        q.item(R.drawable.ic_rewind, "Play backwards", null, () -> process("Turning the sound around", "areverse", true));
+        Sheet q = new Sheet(s).title(Tr.t("Clean up"));
+        q.item(R.drawable.ic_audio_waveform, Tr.t("Remove background noise"), Tr.t("Hiss, hum, fans and traffic"), () -> process(Tr.t("Removing noise"), "highpass=f=70,afftdn=nr=22:nf=-32:tn=1", false));
+        q.item(R.drawable.ic_scale, Tr.t("Even out the volume"), Tr.t("Quiet parts louder, loud parts softer"), () -> process(Tr.t("Evening out the volume"), "loudnorm=I=-15:TP=-1.5:LRA=8", false));
+        q.item(R.drawable.ic_mic, Tr.t("Remove the singer"), Tr.t("Works when the voice is in the middle of a stereo song"), () -> process(Tr.t("Removing the singer"), "pan=stereo|c0=c0-0.9*c1|c1=c1-0.9*c0", false));
+        q.item(R.drawable.ic_rewind, Tr.t("Play backwards"), null, () -> process(Tr.t("Turning the sound around"), "areverse", true));
         q.show();
     }
 
@@ -67,7 +67,7 @@ final class SoundTools {
         s.work(name, (progress, stop) -> Tricks.sound(s, k.path, filter, part ? k.in : 0, part ? k.out - k.in : k.srcDur, Projects.media(s, s.project().id), progress, stop), f -> {
             Projects.Media m = Projects.look((File) f);
             if (m == null) {
-                s.say("The sound couldn't be changed");
+                s.say(Tr.t("The sound couldn't be changed"));
                 return;
             }
             s.change(() -> {
@@ -85,7 +85,7 @@ final class SoundTools {
                 x.srcDur = m.dur;
                 x.out = Math.min(x.out, m.dur);
             });
-            s.say("Done. Undo brings the original back.");
+            s.say(Tr.t("Done. Undo brings the original back."));
         });
     }
 }

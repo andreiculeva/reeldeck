@@ -27,7 +27,7 @@ final class CropView extends View {
     CropView(Context c, boolean editable) {
         super(c);
         this.editable = editable;
-        if (editable) setContentDescription("Crop area. Drag the corners to resize, or the middle to move.");
+        if (editable) setContentDescription(Tr.t("Crop area. Drag the corners to resize, or the middle to move."));
     }
 
     void setSize(double w, double h) {

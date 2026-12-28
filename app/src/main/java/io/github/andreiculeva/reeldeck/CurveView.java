@@ -25,7 +25,7 @@ final class CurveView extends View {
         this.moved = moved;
         d = Ui.dp(c, 100) / 100f;
         Ui.ownEdges(this);
-        setContentDescription("Curve");
+        setContentDescription(Tr.t("Curve"));
     }
 
     private float pad() {

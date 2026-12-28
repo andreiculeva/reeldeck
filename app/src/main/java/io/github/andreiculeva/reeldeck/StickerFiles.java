@@ -46,7 +46,7 @@ final class StickerFiles {
 
     static String clean(String name) {
         String s = name.replaceAll("[\\\\/:*?\"<>|\\n]", "_").trim();
-        return s.isEmpty() ? "Stickers" : s;
+        return s.isEmpty() ? Tr.t("Stickers") : s;
     }
 
     /** One file with the whole pack, in the cache folder. */
@@ -84,11 +84,11 @@ final class StickerFiles {
     /** Saves a copy where downloads go, then offers to open or share it. */
     static void keep(Activity a, File f) throws IOException {
         String[] r = Storage.save(a, f, DownloadManager.get(a).destUri);
-        a.runOnUiThread(() -> Snack.show(a, "Saved to " + Storage.label(DownloadManager.get(a).destUri), "Share", () -> share(a, r), null));
+        a.runOnUiThread(() -> Snack.show(a, Tr.t("Saved to ") + Storage.label(DownloadManager.get(a).destUri), Tr.t("Share"), () -> share(a, r), null));
     }
 
     static void share(Activity a, String[] r) {
-        a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, Uri.parse(r[1])).setType(r[2]).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share"));
+        a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, Uri.parse(r[1])).setType(r[2]).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), Tr.t("Share")));
     }
 
     // ───────────────────────────────────────────── bringing packs in
@@ -109,7 +109,7 @@ final class StickerFiles {
                 ByteArrayOutputStream o = new ByteArrayOutputStream();
                 int k;
                 while ((k = z.read(b)) > 0) {
-                    if ((all += k) > 150_000_000 || o.size() > 20_000_000) throw new IOException("This file is too big to be a sticker pack.");
+                    if ((all += k) > 150_000_000 || o.size() > 20_000_000) throw new IOException(Tr.t("This file is too big to be a sticker pack."));
                     o.write(b, 0, k);
                 }
                 if (pic) pics.put(n, o.toByteArray());
@@ -117,21 +117,21 @@ final class StickerFiles {
                 else if (low.equals("title.txt")) title = o.toString("UTF-8").trim();
                 else if (low.equals("author.txt")) author = o.toString("UTF-8").trim();
                 else extra = new JSONObject(o.toString("UTF-8"));
-                if (pics.size() > 120) throw new IOException("This file holds too many stickers.");
+                if (pics.size() > 120) throw new IOException(Tr.t("This file holds too many stickers."));
             }
         }
-        if (pics.isEmpty()) throw new IOException("There are no stickers in this file. Sticker packs usually end in .wastickers or .zip.");
+        if (pics.isEmpty()) throw new IOException(Tr.t("There are no stickers in this file. Sticker packs usually end in .wastickers or .zip."));
         if (title.isEmpty()) title = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
         if (title.length() > 60) title = title.substring(0, 60);
         int room = Stickers.PACKS - Stickers.list(c).size(), need = (pics.size() + Stickers.MOST - 1) / Stickers.MOST;
-        if (need > room) throw new IOException("WhatsApp takes at most 10 packs from one app. Delete a pack first.");
+        if (need > room) throw new IOException(Tr.t("WhatsApp takes at most 10 packs from one app. Delete a pack first."));
         List<Stickers.Pack> made = new ArrayList<>();
         Stickers.Pack p = null;
         int i = 0, bad = 0;
         try {
             for (Map.Entry<String, byte[]> e : pics.entrySet()) {
                 if (stop.getAsBoolean()) throw new Exporter.Stopped();
-                say.accept("Sticker " + (i + 1) + " of " + pics.size());
+                say.accept("Sticker " + (i + 1) + Tr.t(" of ") + pics.size());
                 progress.accept(i++ / (double) pics.size());
                 File f = new File(c.getCacheDir(), "in-" + Project.newId());
                 Stickers.write(f, e.getValue());
@@ -173,7 +173,7 @@ final class StickerFiles {
             for (Stickers.Pack q : made) Stickers.delete(c, q.id);
             throw x;
         }
-        if (made.isEmpty()) throw new IOException(bad + " stickers were found, but none could be read.");
+        if (made.isEmpty()) throw new IOException(bad + Tr.t(" stickers were found, but none could be read."));
         return made;
     }
 

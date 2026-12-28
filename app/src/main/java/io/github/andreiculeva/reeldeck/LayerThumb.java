@@ -31,16 +31,16 @@ final class LayerThumb extends View {
     void set(Project.Layer l, boolean on) {
         this.l = l;
         this.on = on;
-        setContentDescription(name(l) + " layer");
+        setContentDescription(Tr.f("Layer: %s", name(l)));
         invalidate();
     }
 
     static String name(Project.Layer l) {
         switch (l.kind) {
             case "text": return l.text.replace('\n', ' ').trim();
-            case "shape": return Character.toUpperCase(l.shape.charAt(0)) + l.shape.substring(1);
+            case "shape": return Tr.t(Character.toUpperCase(l.shape.charAt(0)) + l.shape.substring(1));
             case "video": return l.name.isEmpty() ? "Video" : l.name;
-            default: return l.name.isEmpty() ? "Picture" : l.name;
+            default: return l.name.isEmpty() ? Tr.t("Picture") : l.name.equals("Blurred background") ? Tr.t(l.name) : l.name;
         }
     }
 

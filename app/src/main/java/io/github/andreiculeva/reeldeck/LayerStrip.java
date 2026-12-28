@@ -19,7 +19,7 @@ final class LayerStrip extends LinearLayout {
         super(s);
         this.s = s;
         setGravity(Gravity.CENTER_VERTICAL);
-        ImageView all = Ui.iconButton(s, R.drawable.ic_layers, "Layers");
+        ImageView all = Ui.iconButton(s, R.drawable.ic_layers, Tr.t("Layers"));
         all.setBackground(Ui.ripple(s, Ui.SURFACE, 12));
         all.setOnClickListener(v -> list.run());
         addView(all, Ui.margins(Ui.lp(Ui.dp(s, 46), Ui.dp(s, 54)), s, 10, 0, 8, 0));
@@ -28,7 +28,7 @@ final class LayerStrip extends LinearLayout {
         scroll.setHorizontalScrollBarEnabled(false);
         scroll.addView(row);
         addView(scroll, Ui.lp(0, Ui.WRAP, 1));
-        ImageView plus = Ui.iconButton(s, R.drawable.ic_plus, "Add to the photo");
+        ImageView plus = Ui.iconButton(s, R.drawable.ic_plus, Tr.t("Add to the photo"));
         plus.setBackground(Ui.ripple(s, Ui.ACCENT, 12));
         Ui.setIcon(plus, R.drawable.ic_plus, Ui.ON_ACCENT);
         plus.setOnClickListener(v -> add.run());

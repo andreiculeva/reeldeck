@@ -116,10 +116,10 @@ abstract class StickerSource implements Closeable {
 
         Gif(byte[] d, int feel) throws IOException {
             m = Movie.decodeByteArray(d, 0, d.length);
-            if (m == null || m.width() <= 0) throw new IOException("This GIF can't be read.");
+            if (m == null || m.width() <= 0) throw new IOException(Tr.t("This GIF can't be read."));
             b = Bitmap.createBitmap(m.width(), m.height(), Bitmap.Config.ARGB_8888);
             int total = Math.min(Stickers.LONGEST_MS, m.duration());
-            if (m.duration() > total) note = "The GIF is longer than 10 seconds, so its first 10 were used.";
+            if (m.duration() > total) note = Tr.t("The GIF is longer than 10 seconds, so its first 10 were used.");
             if (total > 40) {
                 n = Math.max(2, (int) Math.round(total / 1000.0 * rate(total / 1000.0, feel)));
                 ms = even(n, total);
@@ -147,7 +147,7 @@ abstract class StickerSource implements Closeable {
 
         Moving(byte[] d) throws IOException {
             f = WebP.read(d);
-            if ((long) f.w * f.h > 4_200_000) throw new IOException("This WebP picture is too big.");
+            if ((long) f.w * f.h > 4_200_000) throw new IOException(Tr.t("This WebP picture is too big."));
             b = Bitmap.createBitmap(f.w, f.h, Bitmap.Config.ARGB_8888);
             c = new Canvas(b);
             int total = 0;
@@ -180,7 +180,7 @@ abstract class StickerSource implements Closeable {
                 WebP.Frame q = f.frames.get(++at);
                 byte[] d = WebP.still(q);
                 Bitmap k = BitmapFactory.decodeByteArray(d, 0, d.length);
-                if (k == null) throw new IOException("This WebP picture is damaged.");
+                if (k == null) throw new IOException(Tr.t("This WebP picture is damaged."));
                 if (!q.blend) c.drawRect(q.x, q.y, q.x + q.w, q.y + q.h, wipe);
                 c.drawBitmap(k, q.x, q.y, null);
                 k.recycle();

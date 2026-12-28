@@ -77,7 +77,7 @@ final class WhatsApp {
         try {
             a.startActivityForResult(i, req);
         } catch (ActivityNotFoundException | SecurityException e) {
-            Snack.show(a, name(app) + " is too old for sticker packs. Update it and try again.");
+            Snack.show(a, name(app) + Tr.t(" is too old for sticker packs. Update it and try again."));
         }
     }
 }

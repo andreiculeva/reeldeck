@@ -56,7 +56,7 @@ final class PartView extends View {
         fling = new OverScroller(c);
         total = p.total();
         set(start, len);
-        setContentDescription("Part to use");
+        setContentDescription(Tr.t("Part to use"));
         Ui.ownEdges(this);
     }
 

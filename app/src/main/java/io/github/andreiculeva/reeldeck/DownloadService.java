@@ -44,10 +44,10 @@ public final class DownloadService extends Service {
     static void channels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        NotificationChannel p = new NotificationChannel(CH_PROGRESS, "Download progress", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel p = new NotificationChannel(CH_PROGRESS, Tr.t("Download progress"), NotificationManager.IMPORTANCE_LOW);
         p.setShowBadge(false);
         nm.createNotificationChannel(p);
-        nm.createNotificationChannel(new NotificationChannel(CH_DONE, "Finished downloads", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(CH_DONE, Tr.t("Finished downloads"), NotificationManager.IMPORTANCE_DEFAULT));
     }
 
     private static Notification.Builder builder(Context c, String channel) {
@@ -60,10 +60,10 @@ public final class DownloadService extends Service {
     static void notifyFinished(Context c, int done, int failed, String login) {
         channels(c);
         if (done + failed == 0) return;
-        String text = done + " finished" + (failed > 0 ? ", " + failed + " failed" : "");
+        String text = done + Tr.t(" finished") + (failed > 0 ? ", " + failed + Tr.t(" failed") : "");
         Notification n = builder(c, CH_DONE)
-                .setContentTitle(login != null ? login : failed > 0 ? "Downloads finished with errors" : "Downloads complete")
-                .setContentText(login != null ? "Tap to sign in and continue. " + text : text)
+                .setContentTitle(login != null ? login : failed > 0 ? Tr.t("Downloads finished with errors") : Tr.t("Downloads complete"))
+                .setContentText(login != null ? Tr.t("Tap to sign in and continue. ") + text : text)
                 .setAutoCancel(true)
                 .build();
         try {
@@ -111,7 +111,7 @@ public final class DownloadService extends Service {
         List<Job> list = DownloadManager.get(this).snapshot();
         int active = 0, queued = 0;
         double speed = 0, pct = 0;
-        String first = "Preparing";
+        String first = Tr.t("Preparing");
         for (Job j : list) {
             if (j.isActive()) {
                 if (active == 0) first = j.shown();
@@ -124,7 +124,7 @@ public final class DownloadService extends Service {
         if (active == 0 && queued == 0 && EditEngine.busy()) {
             int ep = (int) EditEngine.statusPct;
             return builder(this, CH_PROGRESS)
-                    .setContentTitle("Converting with FFmpeg")
+                    .setContentTitle(Tr.t("Converting with FFmpeg"))
                     .setContentText(EditEngine.status + ", " + ep + "%")
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
@@ -132,12 +132,12 @@ public final class DownloadService extends Service {
                     .build();
         }
         if (active == 0 && queued > 0 && !DownloadManager.get(this).online)
-            return builder(this, CH_PROGRESS).setContentTitle("Waiting for a connection").setContentText(queued + (queued == 1 ? " download" : " downloads") + " will continue by themselves")
+            return builder(this, CH_PROGRESS).setContentTitle(Tr.t("Waiting for a connection")).setContentText(queued + (queued == 1 ? Tr.t(" download will continue by itself") : Tr.t(" downloads will continue by themselves")))
                     .setOngoing(true).setOnlyAlertOnce(true).build();
-        String title = active <= 1 ? first : active + " downloads running";
+        String title = active <= 1 ? first : active + Tr.t(" downloads running");
         String text = String.format(Locale.US, "%d%%%s%s", p,
                 speed > 0 ? ", " + Fmt.size(speed) + "/s" : "",
-                queued > 0 ? ", " + queued + " queued" : "");
+                queued > 0 ? ", " + queued + Tr.t(" queued") : "");
         return builder(this, CH_PROGRESS)
                 .setContentTitle(title)
                 .setContentText(text)

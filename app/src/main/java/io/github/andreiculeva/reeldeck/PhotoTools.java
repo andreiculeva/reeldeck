@@ -53,7 +53,7 @@ final class PhotoTools {
         o.inMutable = mutable;
         o.inPreferredConfig = Bitmap.Config.ARGB_8888;
         Bitmap b = BitmapFactory.decodeFile(path, o);
-        if (b == null) throw new IOException("This picture can't be read.");
+        if (b == null) throw new IOException(Tr.t("This picture can't be read."));
         return b.getConfig() == Bitmap.Config.ARGB_8888 ? b : b.copy(Bitmap.Config.ARGB_8888, mutable);
     }
 
@@ -70,14 +70,14 @@ final class PhotoTools {
         Project.Layer l = s.layer();
         if (l == null) return;
         String from = l.orig.isEmpty() ? l.path : l.orig, now = l.path;
-        s.work("Opening the picture", (progress, stop) -> new Bitmap[]{open(from, false), from.equals(now) ? null : open(now, false)}, b ->
+        s.work(Tr.t("Opening the picture"), (progress, stop) -> new Bitmap[]{open(from, false), from.equals(now) ? null : open(now, false)}, b ->
                 BrushDialog.show(s, BrushView.CUT, b[0], b[1], v -> {
                     float[] left = v.left();
                     if (left == null) {
-                        s.say("Nothing would be left of the picture, so it wasn't changed");
+                        s.say(Tr.t("Nothing would be left of the picture, so it wasn't changed"));
                         return;
                     }
-                    s.work("Cutting out", (progress, stop) -> store(v.cut(), true), f -> {
+                    s.work(Tr.t("Cutting out"), (progress, stop) -> store(v.cut(), true), f -> {
                         s.change(() -> {
                             Project.Layer k = s.layer();
                             if (k == null) return;
@@ -95,8 +95,8 @@ final class PhotoTools {
         Project.Layer l = s.layer();
         if (l == null) return;
         String now = l.path;
-        s.work("Opening the picture", (progress, stop) -> open(now, true), b ->
-                BrushDialog.show(s, BrushView.RETOUCH, b, null, v -> s.work("Saving", (progress, stop) -> store(v.base, v.base.hasAlpha()), f -> {
+        s.work(Tr.t("Opening the picture"), (progress, stop) -> open(now, true), b ->
+                BrushDialog.show(s, BrushView.RETOUCH, b, null, v -> s.work(Tr.t("Saving"), (progress, stop) -> store(v.base, v.base.hasAlpha()), f -> {
                     s.change(() -> {
                         Project.Layer k = s.layer();
                         if (k != null) k.path = f.getAbsolutePath();
@@ -110,16 +110,16 @@ final class PhotoTools {
         float k = Math.min(1, 2048f / Math.max(z[0], z[1]));
         s.player().snapshot(Math.max(1, Math.round(z[0] * k)), Math.max(1, Math.round(z[1] * k)), b -> {
             if (b == null) {
-                s.say("The picture couldn't be opened for drawing");
+                s.say(Tr.t("The picture couldn't be opened for drawing"));
                 return;
             }
             BrushDialog.show(s, BrushView.DRAW, b, null, v -> {
                 float[] in = v.inked();
                 if (in == null) return;
-                s.work("Adding the drawing", (progress, stop) -> store(v.ink(), true), f -> {
+                s.work(Tr.t("Adding the drawing"), (progress, stop) -> store(v.ink(), true), f -> {
                     Project.Layer l = new Project.Layer();
                     l.kind = "image";
-                    l.name = "Drawing";
+                    l.name = Tr.t("Drawing");
                     l.path = f.getAbsolutePath();
                     l.w = v.ink().getWidth();
                     l.h = v.ink().getHeight();
@@ -141,13 +141,13 @@ final class PhotoTools {
         Project.Layer l = s.layer();
         if (l == null) return;
         double[] r = {l.crop[0], l.crop[1], l.crop[2], l.crop[3]};
-        s.work("Opening the picture", (progress, stop) -> {
+        s.work(Tr.t("Opening the picture"), (progress, stop) -> {
             BitmapFactory.Options o = new BitmapFactory.Options();
             while (Math.max(l.w, l.h) / o.inSampleSize > 2400 || o.inSampleSize == 0) o.inSampleSize = Math.max(1, o.inSampleSize * 2);
             Bitmap b = BitmapFactory.decodeFile(l.path, o);
-            if (b == null) throw new IOException("This picture can't be read.");
+            if (b == null) throw new IOException(Tr.t("This picture can't be read."));
             return b;
-        }, b -> CropDialog.show(s, b, l.w, l.h, CropMath.isFull(r) ? null : new CropDialog.Crop(r, 0, "Free", 0, 0), c -> s.change(() -> {
+        }, b -> CropDialog.show(s, b, l.w, l.h, CropMath.isFull(r) ? null : new CropDialog.Crop(r, 0, Tr.t("Free"), 0, 0), c -> s.change(() -> {
             Project.Layer k = s.layer();
             if (k == null) return;
             float[] z = canvasSize();
@@ -202,12 +202,12 @@ final class PhotoTools {
         LinearLayout row = Ui.row(s);
         CropDialog.Shape[] all = new CropDialog.Shape[SHAPES.length];
         TextView size = Ui.text(s, "", 14, Ui.MUTED, false);
-        Runnable show = () -> size.setText(p().pw + " × " + p().ph + " pixels");
+        Runnable show = () -> size.setText(p().pw + " × " + p().ph + Tr.t(" pixels"));
         for (int i = 0; i < all.length; i++) {
             int n = i;
             String[] r = SHAPES[i].split(":");
             double ratio = i == 0 ? 0 : SHAPES[i].equals("A4") ? 1 / Math.sqrt(2) : Double.parseDouble(r[0]) / Double.parseDouble(r[1]);
-            all[i] = new CropDialog.Shape(s, SHAPES[i], i == 0 ? -1 : ratio);
+            all[i] = new CropDialog.Shape(s, Tr.t(SHAPES[i]), i == 0 ? -1 : ratio);
             all[i].setSelected(i > 0 && Math.abs(p().aspect() - ratio) < .003);
             all[i].setOnClickListener(v -> {
                 Ui.tick(v);
@@ -228,12 +228,12 @@ final class PhotoTools {
         LinearLayout sr = Ui.row(s);
         show.run();
         sr.addView(size, Ui.lp(0, Ui.WRAP, 1));
-        Btn own = new Btn(s, "Own size", R.drawable.ic_pencil, Btn.TONAL).small();
+        Btn own = new Btn(s, Tr.t("Own size"), R.drawable.ic_pencil, Btn.TONAL).small();
         own.setOnClickListener(v -> ownSize(show));
         sr.addView(own);
         box.addView(sr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), s, 18, 8, 16, 0));
 
-        box.addView(Ui.text(s, "Background", 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), s, 18, 14, 16, 8));
+        box.addView(Ui.text(s, Tr.t("Background"), 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), s, 18, 14, 16, 8));
         LinearLayout more = Ui.column(s);
         java.util.function.IntConsumer fill = i -> {
             more.removeAllViews();
@@ -270,9 +270,9 @@ final class PhotoTools {
     }
 
     private void ownSize(Runnable then) {
-        Sheet q = new Sheet(s).title("Canvas size").message("In pixels. The pictures on it keep their shape.");
+        Sheet q = new Sheet(s).title(Tr.t("Canvas size")).message(Tr.t("In pixels. The pictures on it keep their shape."));
         LinearLayout r = Ui.row(s);
-        EditText w = Ui.edit(s, "Width", false), h = Ui.edit(s, "Height", false);
+        EditText w = Ui.edit(s, Tr.t("Width"), false), h = Ui.edit(s, Tr.t("Height"), false);
         for (EditText e : new EditText[]{w, h}) {
             e.setInputType(InputType.TYPE_CLASS_NUMBER);
             e.setGravity(Gravity.CENTER);
@@ -283,10 +283,10 @@ final class PhotoTools {
         r.addView(Ui.text(s, "  ×  ", 18, Ui.FG, true));
         r.addView(h, Ui.lp(0, Ui.WRAP, 1));
         q.add(r);
-        q.button("Apply", 0, Btn.PRIMARY, null).setOnClickListener(v -> {
+        q.button(Tr.t("Apply"), 0, Btn.PRIMARY, null).setOnClickListener(v -> {
             int a = (int) EditEngine.num(w.getText().toString(), 0), b = (int) EditEngine.num(h.getText().toString(), 0);
             if (a < 16 || b < 16 || a > Frame.BIGGEST || b > Frame.BIGGEST) {
-                (a < 16 || a > Frame.BIGGEST ? w : h).setError("From 16 to " + Frame.BIGGEST);
+                (a < 16 || a > Frame.BIGGEST ? w : h).setError(Tr.t("From 16 to ") + Frame.BIGGEST);
                 return;
             }
             s.set(() -> {
@@ -305,7 +305,7 @@ final class PhotoTools {
     private void blurredBack() {
         Project.Layer from = base();
         if (from == null) {
-            s.say("Add a photo first");
+            s.say(Tr.t("Add a photo first"));
             return;
         }
         s.set(() -> {
@@ -338,9 +338,9 @@ final class PhotoTools {
         LinearLayout box = Ui.column(s);
         box.setPadding(0, dp(10), 0, dp(6));
         if (n < 2) {
-            TextView t = Ui.text(s, "A collage needs at least two photos. Pick a few and they're arranged for you.", 14.5f, Ui.MUTED, false);
+            TextView t = Ui.text(s, Tr.t("A collage needs at least two photos. Pick a few and they're arranged for you."), 14.5f, Ui.MUTED, false);
             box.addView(t, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), s, 20, 6, 20, 14));
-            Btn b = new Btn(s, "Add photos", R.drawable.ic_images, Btn.PRIMARY).small();
+            Btn b = new Btn(s, Tr.t("Add photos"), R.drawable.ic_images, Btn.PRIMARY).small();
             b.setOnClickListener(v -> s.pickForCollage());
             box.addView(b, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), s, 20, 0, 20, 10));
             return box;
@@ -368,11 +368,11 @@ final class PhotoTools {
             s.touched();
         }));
         Form f = s.form(box);
-        f.slider("Space between", 0, 80, 1, "", 20, true, () -> String.valueOf(Math.round(p().gridGap * 1000)), v -> s.set(() -> {
+        f.slider(Tr.t("Space between"), 0, 80, 1, "", 20, true, () -> String.valueOf(Math.round(p().gridGap * 1000)), v -> s.set(() -> {
             p().gridGap = (float) EditEngine.num(v, 20) / 1000;
             Frame.collage(p());
         }));
-        f.slider("Round corners", 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(p().gridRound * 200)), v -> s.set(() -> {
+        f.slider(Tr.t("Round corners"), 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(p().gridRound * 200)), v -> s.set(() -> {
             p().gridRound = (float) EditEngine.num(v, 0) / 200;
             Frame.collage(p());
         }));
@@ -397,14 +397,14 @@ final class PhotoTools {
             String[] n = {"Shade", "Strength", "Lightness"};
             for (int i = 0; i < 3; i++) {
                 int at = b * 3 + i;
-                f.slider(n[i], -100, 100, 1, "", 0, true, () -> String.valueOf(Math.round(k.hsl[at] * 100)), v -> s.set(() -> k.hsl[at] = (float) EditEngine.num(v, 0) / 100));
+                f.slider(Tr.t(n[i]), -100, 100, 1, "", 0, true, () -> String.valueOf(Math.round(k.hsl[at] * 100)), v -> s.set(() -> k.hsl[at] = (float) EditEngine.num(v, 0) / 100));
             }
         };
         for (int i = 0; i < 8; i++) {
             int n = i;
             dots[i] = new View(s);
             dots[i].setBackground(Ui.round(s, BAND_COLORS[i], 20));
-            dots[i].setContentDescription(BANDS[i] + " tones");
+            dots[i].setContentDescription(Tr.t(BANDS[i]));
             Ui.press(dots[i]);
             dots[i].setOnClickListener(v -> {
                 Ui.tick(v);
@@ -425,7 +425,7 @@ final class PhotoTools {
     }
 
     private Btn reset(Runnable r, Runnable show) {
-        Btn b = new Btn(s, "Reset", R.drawable.ic_undo_2, Btn.GHOST).small();
+        Btn b = new Btn(s, Tr.t("Reset"), R.drawable.ic_undo_2, Btn.GHOST).small();
         b.setOnClickListener(v -> {
             s.set(r);
             show.run();
@@ -445,7 +445,7 @@ final class PhotoTools {
             c.channel = i;
             c.invalidate();
         }), Ui.lp(0, Ui.WRAP, 1));
-        View back = Ui.iconButton(s, R.drawable.ic_undo_2, "Reset curves");
+        View back = Ui.iconButton(s, R.drawable.ic_undo_2, Tr.t("Reset curves"));
         back.setOnClickListener(v -> {
             s.set(() -> c.v = k.curve = Project.STRAIGHT.clone());
             c.invalidate();
@@ -462,8 +462,8 @@ final class PhotoTools {
         if (l == null) return null;
         LinearLayout box = Ui.column(s);
         box.setPadding(0, dp(10), 0, dp(4));
-        s.form(box).slider("Opacity", 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round(l.opacity * 100)), v -> s.set(() -> l.opacity = (float) EditEngine.num(v, 100) / 100));
-        box.addView(Ui.text(s, "Mixes with what's below", 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), s, 18, 8, 16, 8));
+        s.form(box).slider(Tr.t("Opacity"), 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round(l.opacity * 100)), v -> s.set(() -> l.opacity = (float) EditEngine.num(v, 100) / 100));
+        box.addView(Ui.text(s, Tr.t("Mixes with what's below"), 14, Ui.MUTED, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), s, 18, 8, 16, 8));
         box.addView(Chips.words(s, Compositor.BLENDS, l.blend, null, i -> {
             s.set(() -> l.blend = i);
             s.touched();
@@ -477,8 +477,8 @@ final class PhotoTools {
         LinearLayout box = Ui.column(s);
         box.setPadding(0, dp(4), 0, dp(8));
         Form f = s.form(box);
-        f.slider("Round corners", 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.round * 200)), v -> s.set(() -> l.round = (float) EditEngine.num(v, 0) / 200));
-        f.slider("Border", 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.border * 500)), v -> s.set(() -> l.border = (float) EditEngine.num(v, 0) / 500));
+        f.slider(Tr.t("Round corners"), 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.round * 200)), v -> s.set(() -> l.round = (float) EditEngine.num(v, 0) / 200));
+        f.slider(Tr.t("Border"), 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.border * 500)), v -> s.set(() -> l.border = (float) EditEngine.num(v, 0) / 500));
         box.addView(Chips.colors(s, false, l.borderColor, c -> {
             s.set(() -> {
                 l.borderColor = c;
@@ -486,7 +486,7 @@ final class PhotoTools {
             });
             s.touched();
         }));
-        f.slider("Shadow", 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.drop * 100)), v -> s.set(() -> l.drop = (float) EditEngine.num(v, 0) / 100));
+        f.slider(Tr.t("Shadow"), 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.drop * 100)), v -> s.set(() -> l.drop = (float) EditEngine.num(v, 0) / 100));
         return box;
     }
 
@@ -496,8 +496,8 @@ final class PhotoTools {
         LinearLayout box = Ui.column(s);
         box.setPadding(0, dp(4), 0, dp(8));
         Form f = s.form(box);
-        f.slider("Blur", 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.soft * 100)), v -> s.set(() -> l.soft = (float) EditEngine.num(v, 0) / 100));
-        f.slider("Pixelate", 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.pixel * 100)), v -> s.set(() -> l.pixel = (float) EditEngine.num(v, 0) / 100));
+        f.slider(Tr.t("Blur"), 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.soft * 100)), v -> s.set(() -> l.soft = (float) EditEngine.num(v, 0) / 100));
+        f.slider(Tr.t("Pixelate"), 0, 100, 1, "%", 0, true, () -> String.valueOf(Math.round(l.pixel * 100)), v -> s.set(() -> l.pixel = (float) EditEngine.num(v, 0) / 100));
         return box;
     }
 
@@ -516,14 +516,14 @@ final class PhotoTools {
     void arrangeSheet() {
         Project.Layer l = s.layer();
         if (l == null) return;
-        Sheet q = new Sheet(s).title("Arrange");
-        q.item(R.drawable.ic_bring_to_front, "To the front", null, () -> arrange(99));
-        q.item(R.drawable.ic_arrow_up, "One forward", null, () -> arrange(1));
-        q.item(R.drawable.ic_arrow_down, "One back", null, () -> arrange(-1));
-        q.item(R.drawable.ic_send_to_back, "To the back", null, () -> arrange(-99));
+        Sheet q = new Sheet(s).title(Tr.t("Arrange"));
+        q.item(R.drawable.ic_bring_to_front, Tr.t("To the front"), null, () -> arrange(99));
+        q.item(R.drawable.ic_arrow_up, Tr.t("One forward"), null, () -> arrange(1));
+        q.item(R.drawable.ic_arrow_down, Tr.t("One back"), null, () -> arrange(-1));
+        q.item(R.drawable.ic_send_to_back, Tr.t("To the back"), null, () -> arrange(-99));
         q.divider();
-        q.item(R.drawable.ic_shrink, "Fit inside the canvas", null, () -> fit(false));
-        q.item(R.drawable.ic_expand, "Fill the canvas", null, () -> fit(true));
+        q.item(R.drawable.ic_shrink, Tr.t("Fit inside the canvas"), null, () -> fit(false));
+        q.item(R.drawable.ic_expand, Tr.t("Fill the canvas"), null, () -> fit(true));
         q.show();
     }
 
@@ -539,7 +539,7 @@ final class PhotoTools {
         LinearLayout box = Ui.column(s);
         box.addView(new LayerList(s));
         if (p().layers.size() > 1) {
-            Btn b = new Btn(s, "Merge into one picture", R.drawable.ic_layers_2, Btn.TONAL).small();
+            Btn b = new Btn(s, Tr.t("Merge into one picture"), R.drawable.ic_layers_2, Btn.TONAL).small();
             b.setOnClickListener(v -> merge());
             box.addView(b, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), s, 16, 4, 16, 12));
         }
@@ -550,14 +550,14 @@ final class PhotoTools {
         s.closePanel(true);
         s.player().snapshot(p().pw, p().ph, b -> {
             if (b == null) {
-                s.say("The layers couldn't be merged");
+                s.say(Tr.t("The layers couldn't be merged"));
                 return;
             }
             boolean alpha = p().clear;
-            s.work("Merging", (progress, stop) -> store(b, alpha), f -> {
+            s.work(Tr.t("Merging"), (progress, stop) -> store(b, alpha), f -> {
                 Project.Layer l = new Project.Layer();
                 l.kind = "image";
-                l.name = "Merged";
+                l.name = Tr.t("Merged");
                 l.path = f.getAbsolutePath();
                 l.w = p().pw;
                 l.h = p().ph;
@@ -582,41 +582,41 @@ final class PhotoTools {
         int[] fmt = {pref.getInt("photo", p().clear ? 0 : 1)}, q = {pref.getInt("photoQuality", 92)};
         float[] k = {1};
         Project p = p();
-        Sheet t = new Sheet(s).title("Export photo");
-        t.item(R.drawable.ic_sticker, "Make a WhatsApp sticker", null, s::stickerSheet);
+        Sheet t = new Sheet(s).title(Tr.t("Export photo"));
+        t.item(R.drawable.ic_sticker, Tr.t("Make a WhatsApp sticker"), null, s::stickerSheet);
         t.divider();
         LinearLayout box = Ui.column(s), quality = Ui.column(s);
         TextView info = Ui.text(s, "", 14, Ui.MUTED, false);
         Runnable show = () -> {
             quality.setVisibility(fmt[0] == 0 ? View.GONE : View.VISIBLE);
-            info.setText(Math.round(p.pw * k[0]) + " × " + Math.round(p.ph * k[0]) + " pixels. " + (!p.clear ? "" : fmt[0] == 1 ? "JPG can't be see-through: empty parts turn white. " : "See-through parts stay see-through. ") + "Saved to " + Storage.label(DownloadManager.get(s).destUri));
+            info.setText(Math.round(p.pw * k[0]) + " × " + Math.round(p.ph * k[0]) + Tr.t(" pixels. ") + (!p.clear ? "" : fmt[0] == 1 ? Tr.t("JPG can't be see-through: empty parts turn white. ") : Tr.t("See-through parts stay see-through. ")) + Tr.t("Saved to ") + Storage.label(DownloadManager.get(s).destUri));
         };
-        s.label(box, "Format");
+        s.label(box, Tr.t("Format"));
         box.addView(Chips.words(s, new String[]{"PNG, perfect copy", "JPG, small file", "WebP, smallest"}, fmt[0], null, i -> {
             fmt[0] = i;
             show.run();
         }));
-        s.label(box, "Size");
+        s.label(box, Tr.t("Size"));
         List<Float> ks = new ArrayList<>();
         List<String> names = new ArrayList<>();
         for (float f : new float[]{.25f, .5f, 1, 2}) if (Math.max(p.pw, p.ph) * f <= Frame.BIGGEST && Math.min(p.pw, p.ph) * f >= 16) {
             ks.add(f);
-            names.add(f == .25f ? "Quarter" : f == .5f ? "Half" : f == 1 ? "Full" : "Double");
+            names.add(f == .25f ? Tr.t("Quarter") : f == .5f ? Tr.t("Half") : f == 1 ? Tr.t("Full") : Tr.t("Double"));
         }
         box.addView(Chips.words(s, names.toArray(new String[0]), ks.indexOf(1f), null, i -> {
             k[0] = ks.get(i);
             show.run();
         }));
-        new Form(s, quality, show).slider("Quality", 40, 100, 1, "%", 92, true, () -> String.valueOf(q[0]), v -> q[0] = (int) EditEngine.num(v, 92));
+        new Form(s, quality, show).slider(Tr.t("Quality"), 40, 100, 1, "%", 92, true, () -> String.valueOf(q[0]), v -> q[0] = (int) EditEngine.num(v, 92));
         box.addView(quality, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), s, 0, 8, 0, 0));
         t.body.addView(box);
         t.body.addView(info, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), s, 20, 16, 20, 8));
         show.run();
-        t.button("Export", R.drawable.ic_upload, Btn.PRIMARY, () -> {
+        t.button(Tr.t("Export"), R.drawable.ic_upload, Btn.PRIMARY, () -> {
             pref.edit().putInt("photo", fmt[0]).putInt("photoQuality", q[0]).apply();
             s.player().snapshot(Math.max(1, Math.round(p.pw * k[0])), Math.max(1, Math.round(p.ph * k[0])), b -> {
                 if (b == null) {
-                    s.say("The phone couldn't make a picture this big. Try a smaller size.");
+                    s.say(Tr.t("The phone couldn't make a picture this big. Try a smaller size."));
                     return;
                 }
                 save(b, fmt[0], q[0]);
@@ -628,7 +628,7 @@ final class PhotoTools {
     @SuppressWarnings("deprecation")
     private void save(Bitmap b, int fmt, int q) {
         String dest = DownloadManager.get(s).destUri, name = p().name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
-        s.work("Exporting", (progress, stop) -> {
+        s.work(Tr.t("Exporting"), (progress, stop) -> {
             Bitmap o = b;
             if (fmt == 1 && b.hasAlpha()) {
                 o = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
@@ -641,7 +641,7 @@ final class PhotoTools {
             dir.mkdirs();
             try {
                 try (OutputStream os = new FileOutputStream(f)) {
-                    if (!o.compress(fmt == 0 ? Bitmap.CompressFormat.PNG : fmt == 1 ? Bitmap.CompressFormat.JPEG : Bitmap.CompressFormat.WEBP, q, os)) throw new IOException("The picture couldn't be written.");
+                    if (!o.compress(fmt == 0 ? Bitmap.CompressFormat.PNG : fmt == 1 ? Bitmap.CompressFormat.JPEG : Bitmap.CompressFormat.WEBP, q, os)) throw new IOException(Tr.t("The picture couldn't be written."));
                 }
                 return Storage.save(s, f, dest);
             } finally {

@@ -48,7 +48,7 @@ final class Work {
         TextView t = Ui.text(a, "", 14, Ui.MUTED, false);
         t.setVisibility(android.view.View.GONE);
         s.add(t);
-        s.button("Cancel", 0, Btn.TONAL, null);
+        s.button(Tr.t("Cancel"), 0, Btn.TONAL, null);
         s.onCancel(() -> {
             stop[0] = true;
             if (end != null) end.run();
@@ -68,10 +68,10 @@ final class Work {
             } catch (Exporter.Stopped e) {
                 err = "";
             } catch (OutOfMemoryError e) {
-                err = "The phone ran out of memory for this.";
+                err = Tr.t("The phone ran out of memory for this.");
             } catch (Exception e) {
                 String m = String.valueOf(e.getMessage());
-                err = m.contains("ENOSPC") ? "The phone is full. Free some space and try again." : m;
+                err = m.contains("ENOSPC") ? Tr.t("The phone is full. Free some space and try again.") : m;
             }
             T ok = r;
             String bad = err;
@@ -81,7 +81,7 @@ final class Work {
                 s.close(() -> {
                     if (bad == null) done.accept(ok);
                     else if (!bad.isEmpty()) {
-                        Sheet q = new Sheet(a).title("That didn't work").message(bad);
+                        Sheet q = new Sheet(a).title(Tr.t("That didn't work")).message(bad);
                         q.button("OK", 0, Btn.PRIMARY, null);
                         q.show();
                     }

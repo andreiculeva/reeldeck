@@ -81,7 +81,7 @@ final class CropDialog {
 
         LinearLayout top = Ui.row(a);
         top.setPadding(dp(6), dp(6), dp(14), dp(6));
-        View cancel = Ui.iconButton(a, R.drawable.ic_x, "Cancel");
+        View cancel = Ui.iconButton(a, R.drawable.ic_x, Tr.t("Cancel"));
         cancel.setOnClickListener(v -> dlg.dismiss());
         top.addView(cancel);
         LinearLayout tc = Ui.column(a);
@@ -91,7 +91,7 @@ final class CropDialog {
         tc.addView(info);
         tc.addView(use);
         top.addView(tc, Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 4, 0, 8, 0));
-        Btn ok = new Btn(a, "Done", 0, Btn.PRIMARY).small();
+        Btn ok = new Btn(a, Tr.t("Done"), 0, Btn.PRIMARY).small();
         top.addView(ok, Ui.lp(Ui.WRAP, dp(40)));
         root.addView(top);
 
@@ -106,7 +106,7 @@ final class CropDialog {
         for (int i = 0; i < chips.length; i++) {
             int n = i;
             boolean own = i == SHAPES.length;
-            chips[i] = new Shape(a, own ? "Custom" : (String) SHAPES[i][0], own ? -1 : (Double) SHAPES[i][1]);
+            chips[i] = new Shape(a, own ? Tr.t("Custom") : Tr.t((String) SHAPES[i][0]), own ? -1 : (Double) SHAPES[i][1]);
             chips[i].setOnClickListener(v -> {
                 Ui.tick(v);
                 if (own) custom();
@@ -125,7 +125,7 @@ final class CropDialog {
             sr.setPadding(dp(20), 0, dp(6), 0);
             sr.addView(Ui.icon(a, R.drawable.ic_film, Ui.MUTED, 20));
             SeekBar sb = Ui.seek(a);
-            sb.setContentDescription("Check other moments of the video");
+            sb.setContentDescription(Tr.t("Check other moments of the video"));
             sb.setMax(1000);
             sb.setProgress((int) (at / dur * 1000));
             sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -146,7 +146,7 @@ final class CropDialog {
             bottom.addView(sr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 8, 0, 0));
         }
         if (start != null) {
-            Btn reset = new Btn(a, "Remove crop", R.drawable.ic_undo_2, Btn.TONAL);
+            Btn reset = new Btn(a, Tr.t("Remove crop"), R.drawable.ic_undo_2, Btn.TONAL);
             reset.setOnClickListener(v -> {
                 dlg.dismiss();
                 done.onCrop(null);
@@ -188,25 +188,25 @@ final class CropDialog {
     private void update() {
         int w = outW > 0 ? outW : CropMath.px(W, view.rect[2]), h = outH > 0 ? outH : CropMath.px(H, view.rect[3]);
         info.setText(w + " × " + h);
-        String u = "Exact size, scaled to fit";
+        String u = Tr.t("Exact size, scaled to fit");
         boolean known = false;
         for (int i = 0; i < SHAPES.length; i++) {
             boolean sel = outW == 0 && shape.equals(SHAPES[i][0]);
             chips[i].setSelected(sel);
             if (sel) {
-                u = USES[i];
+                u = Tr.t(USES[i]);
                 known = true;
             }
         }
-        if (!known && outW == 0) u = "Your own shape";
+        if (!known && outW == 0) u = Tr.t("Your own shape");
         chips[SHAPES.length].setSelected(!known);
         use.setText(u);
     }
 
     private void custom() {
-        Sheet s = new Sheet(a).title("Custom shape or size").message("Type a shape like 2 : 3, or an exact size in pixels like 1080 : 1350.");
+        Sheet s = new Sheet(a).title(Tr.t("Custom shape or size")).message(Tr.t("Type a shape like 2 : 3, or an exact size in pixels like 1080 : 1350."));
         LinearLayout r = Ui.row(a);
-        EditText ew = Ui.edit(a, "Width", false), eh = Ui.edit(a, "Height", false);
+        EditText ew = Ui.edit(a, Tr.t("Width"), false), eh = Ui.edit(a, Tr.t("Height"), false);
         for (EditText e : new EditText[]{ew, eh}) {
             e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
             e.setGravity(Gravity.CENTER);
@@ -216,15 +216,15 @@ final class CropDialog {
         r.addView(c);
         r.addView(eh, Ui.lp(0, Ui.WRAP, 1));
         s.add(r);
-        s.button("Apply", 0, Btn.PRIMARY, null).setOnClickListener(v -> {
+        s.button(Tr.t("Apply"), 0, Btn.PRIMARY, null).setOnClickListener(v -> {
             double w = EditEngine.num(ew.getText().toString(), 0), h = EditEngine.num(eh.getText().toString(), 0);
             if (w <= 0 || h <= 0 || w / h > 20 || h / w > 20) {
-                eh.setError("Enter two numbers that make a sensible shape");
+                eh.setError(Tr.t("Enter two numbers that make a sensible shape"));
                 return;
             }
             boolean pixels = w >= 100 && h >= 100;
             if (pixels && (w > 7680 || h > 7680)) {
-                eh.setError("The largest side can be 7680 pixels");
+                eh.setError(Tr.t("The largest side can be 7680 pixels"));
                 return;
             }
             outW = pixels ? 2 * (int) Math.round(w / 2) : 0;

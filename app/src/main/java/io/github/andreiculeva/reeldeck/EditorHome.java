@@ -32,12 +32,12 @@ final class EditorHome extends ScrollView {
         LinearLayout c = Ui.column(a);
         c.setPadding(dp(20), dp(8), dp(20), dp(28));
         View[] all = {
-                start(R.drawable.ic_clapperboard, "Edit video", "Cut, join, music, effects", Ui.ACCENT, Ui.ON_ACCENT, () -> studio("video", false)),
-                start(R.drawable.ic_shrink, "Compress", "Make videos smaller", Ui.SURFACE, Ui.FG, this::compress),
-                start(R.drawable.ic_image, "Edit photo", "Layers, cut-outs, collage", Ui.SURFACE, Ui.FG, () -> studio("photo", false)),
-                start(R.drawable.ic_audio_lines, "Edit sound", "Trim, fade, mix, record", Ui.SURFACE, Ui.FG, () -> studio("audio", false)),
-                start(R.drawable.ic_image_play, "Video to GIF", "Loop the best moment", Ui.SURFACE, Ui.FG, () -> studio("video", true)),
-                start(R.drawable.ic_refresh_cw, "Convert files", "To MP3, MP4 and more", Ui.SURFACE, Ui.FG, () -> a.startActivity(new Intent(a, EditorActivity.class)))};
+                start(R.drawable.ic_clapperboard, Tr.t("Edit video"), Tr.t("Cut, join, music, effects"), Ui.ACCENT, Ui.ON_ACCENT, () -> studio("video", false)),
+                start(R.drawable.ic_shrink, Tr.t("Compress"), Tr.t("Make videos smaller"), Ui.SURFACE, Ui.FG, this::compress),
+                start(R.drawable.ic_image, Tr.t("Edit photo"), Tr.t("Layers, cut-outs, collage"), Ui.SURFACE, Ui.FG, () -> studio("photo", false)),
+                start(R.drawable.ic_audio_lines, Tr.t("Edit sound"), Tr.t("Trim, fade, mix, record"), Ui.SURFACE, Ui.FG, () -> studio("audio", false)),
+                start(R.drawable.ic_image_play, Tr.t("Video to GIF"), Tr.t("Loop the best moment"), Ui.SURFACE, Ui.FG, () -> studio("video", true)),
+                start(R.drawable.ic_refresh_cw, Tr.t("Convert files"), Tr.t("To MP3, MP4 and more"), Ui.SURFACE, Ui.FG, () -> a.startActivity(new Intent(a, EditorActivity.class)))};
         int w = getResources().getConfiguration().screenWidthDp, n = w >= 1000 ? 6 : w >= 600 ? 3 : 2;
         LinearLayout row = null;
         for (int i = 0; i < all.length; i++) {
@@ -62,9 +62,9 @@ final class EditorHome extends ScrollView {
             browse();
             return;
         }
-        Sheet s = new Sheet(a).title("Which video?");
-        s.item(R.drawable.ic_images, "From the gallery", "One or several", this::browse);
-        s.heading("From your library");
+        Sheet s = new Sheet(a).title(Tr.t("Which video?"));
+        s.item(R.drawable.ic_images, Tr.t("From the gallery"), Tr.t("One or several"), this::browse);
+        s.heading(Tr.t("From your library"));
         for (Media m : own) s.item(R.drawable.ic_film, m.getTitle(), m.facts(), () -> Go.compress(a, java.util.Collections.singletonList(m.getUri())));
         s.show();
     }
@@ -75,7 +75,7 @@ final class EditorHome extends ScrollView {
         try {
             a.startActivityForResult(i, REQ_COMPRESS);
         } catch (Exception e) {
-            Snack.show(a, "No app on this phone can pick files");
+            Snack.show(a, Tr.t("No app on this phone can pick files"));
         }
     }
 
@@ -123,7 +123,7 @@ final class EditorHome extends ScrollView {
         List<Project> all = Projects.list(a);
         all.removeIf(p -> hidden.contains(p.id));
         if (all.isEmpty()) return;
-        list.addView(Ui.text(a, "Projects", 18, Ui.FG, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 0, 28, 0, 12));
+        list.addView(Ui.text(a, Tr.t("Projects"), 18, Ui.FG, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 0, 28, 0, 12));
         int n = Math.max(2, getResources().getConfiguration().screenWidthDp / 190);
         LinearLayout row = null;
         for (int i = 0; i < all.size() || i % n != 0; i++) {
@@ -153,7 +153,7 @@ final class EditorHome extends ScrollView {
             v.setImageDrawable(Ui.drawable(a, p.kind.equals("audio") ? R.drawable.ic_audio_lines : p.kind.equals("photo") ? R.drawable.ic_image : R.drawable.ic_film, Ui.DIM));
             f.addView(v, new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
         }
-        TextView len = Ui.text(a, p.kind.equals("photo") ? "Photo" : StudioActivity.stamp(p.total()), 12, Ui.FG, true);
+        TextView len = Ui.text(a, p.kind.equals("photo") ? Tr.t("Photo") : StudioActivity.stamp(p.total()), 12, Ui.FG, true);
         len.setBackground(Ui.round(a, 0xB30C0E10, 6));
         len.setPadding(dp(6), dp(3), dp(6), dp(3));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.WRAP, Ui.WRAP, Gravity.BOTTOM | Gravity.END);
@@ -169,13 +169,13 @@ final class EditorHome extends ScrollView {
         when.setPadding(0, dp(3), 0, 0);
         t.addView(when);
         r.addView(t, Ui.lp(0, Ui.WRAP, 1));
-        View more = Ui.iconButton(a, R.drawable.ic_ellipsis_vertical, "Actions for " + p.name);
+        View more = Ui.iconButton(a, R.drawable.ic_ellipsis_vertical, Tr.t("Actions for ") + p.name);
         more.setOnClickListener(x -> menu(p));
         r.addView(more, Ui.margins(Ui.lp(dp(40), dp(46)), a, 0, 0, -8, 0));
         c.addView(r, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 2, 4, 0, 0));
         Ui.press(f);
         View.OnClickListener open = x -> a.startActivity(new Intent(a, StudioActivity.class).putExtra(StudioActivity.EXTRA_PROJECT, p.id));
-        f.setContentDescription("Open " + p.name);
+        f.setContentDescription(Tr.t("Open ") + p.name);
         f.setOnClickListener(open);
         t.setOnClickListener(open);
         f.setOnLongClickListener(x -> {
@@ -187,23 +187,23 @@ final class EditorHome extends ScrollView {
 
     private void menu(Project p) {
         Sheet s = new Sheet(a).title(p.name);
-        s.item(R.drawable.ic_pencil, "Rename", null, () -> Sheet.input(a, "Project name", null, "Name", p.name, Sheet.TEXT, "Save", n -> {
+        s.item(R.drawable.ic_pencil, Tr.t("Rename"), null, () -> Sheet.input(a, Tr.t("Project name"), null, Tr.t("Name"), p.name, Sheet.TEXT, Tr.t("Save"), n -> {
             if (n.isEmpty()) return;
             p.name = n;
             save(p);
         }));
-        s.item(R.drawable.ic_copy, "Duplicate", null, () -> new Thread(() -> {
+        s.item(R.drawable.ic_copy, Tr.t("Duplicate"), null, () -> new Thread(() -> {
             try {
                 Projects.duplicate(a, p);
                 a.runOnUiThread(this::fill);
             } catch (java.io.IOException e) {
-                a.runOnUiThread(() -> Snack.show(a, "Couldn't duplicate the project. Is the phone full?"));
+                a.runOnUiThread(() -> Snack.show(a, Tr.t("Couldn't duplicate the project. Is the phone full?")));
             }
         }).start());
-        s.item(R.drawable.ic_trash_2, "Delete", "Exported files stay on your phone", Ui.RED, false, () -> {
+        s.item(R.drawable.ic_trash_2, Tr.t("Delete"), Tr.t("Exported files stay on your phone"), Ui.RED, false, () -> {
             hidden.add(p.id);
             fill();
-            Snack.show(a, "Project deleted", "Undo", () -> {
+            Snack.show(a, Tr.t("Project deleted"), Tr.t("Undo"), () -> {
                 hidden.remove(p.id);
                 fill();
             }, () -> Projects.delete(a, p.id));
@@ -215,7 +215,7 @@ final class EditorHome extends ScrollView {
         try {
             Projects.save(a, p);
         } catch (java.io.IOException e) {
-            Snack.show(a, "Couldn't save the name");
+            Snack.show(a, Tr.t("Couldn't save the name"));
         }
         fill();
     }

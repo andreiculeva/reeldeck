@@ -111,28 +111,28 @@ public final class Opts implements Cloneable {
         switch (mode) {
             case "audio": {
                 String af = audioFormat.toUpperCase();
-                if (af.equals("BEST")) sb.append("Original audio");
+                if (af.equals("BEST")) sb.append(Tr.t("Original audio"));
                 else {
                     sb.append(af);
-                    if (af.equals("FLAC") || af.equals("ALAC") || af.equals("WAV")) sb.append(" lossless");
-                    else sb.append(", ").append(audioQuality.equals("0") ? "best quality" : audioQuality.equals("7") ? "small file" : audioQuality.replace("K", " kbps"));
+                    if (af.equals("FLAC") || af.equals("ALAC") || af.equals("WAV")) sb.append(Tr.t(" lossless"));
+                    else sb.append(", ").append(audioQuality.equals("0") ? Tr.t("best quality") : audioQuality.equals("7") ? Tr.t("small file") : audioQuality.replace("K", " kbps"));
                 }
                 break;
             }
             case "video":
             case "videoonly": {
                 String c = container.equals("Auto") ? (mode.equals("video") ? merge.toUpperCase() : "Video") : container.toUpperCase();
-                sb.append(c).append(", ").append(quality.equals("Best") ? "best quality" : quality);
-                if (mode.equals("videoonly")) sb.append(", no sound");
+                sb.append(c).append(", ").append(quality.equals("Best") ? Tr.t("best quality") : quality);
+                if (mode.equals("videoonly")) sb.append(Tr.t(", no sound"));
                 if (!container.equals("Auto") && (recode || container.equals("gif")))
                     sb.append(", ").append(reVcodec.replace("lib", ""));
                 break;
             }
             default:
-                sb.append("Custom");
+                sb.append(Tr.t("Custom"));
         }
-        if (formatOverride != null && !formatOverride.isEmpty()) sb.append(", format ").append(formatOverride);
-        if (section) sb.append(", clip");
+        if (formatOverride != null && !formatOverride.isEmpty()) sb.append(Tr.t(", format ")).append(formatOverride);
+        if (section) sb.append(Tr.t(", clip"));
         return sb.toString();
     }
 }

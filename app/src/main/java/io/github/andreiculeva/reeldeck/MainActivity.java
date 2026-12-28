@@ -135,16 +135,16 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         studio = new EditorHome(this);
         shell = new Shell(this);
         pages[0] = home;
-        pages[Shell.EDIT] = titled("Edit", studio);
-        pages[Shell.VISUALS] = titled("Visuals", shell.getVisuals());
-        pages[Shell.STICKERS] = titled("Stickers", stickers);
-        pages[Shell.LIBRARY] = titled("Library", shell.getLibrary());
+        pages[Shell.EDIT] = titled(Tr.t("Edit"), studio);
+        pages[Shell.VISUALS] = titled(Tr.t("Visuals"), shell.getVisuals());
+        pages[Shell.STICKERS] = titled(Tr.t("Stickers"), stickers);
+        pages[Shell.LIBRARY] = titled(Tr.t("Library"), shell.getLibrary());
         for (View v : pages) all.addView(v);
         LinearLayout nav = Ui.row(this);
         nav.setBackgroundColor(Ui.SURFACE);
         nav.setGravity(Gravity.CENTER);
         nav.setPadding(dp(6), dp(7), dp(6), dp(7));
-        String[] names = Tr.all("Download", "Edit", "Visuals", "Stickers", "Library");
+        String[] names = Tr.all("Download", Tr.t("Edit"), Tr.t("Visuals"), Tr.t("Stickers"), Tr.t("Library"));
         int[] icons = {R.drawable.ic_download, R.drawable.ic_scissors, R.drawable.ic_audio_waveform, R.drawable.ic_sticker, R.drawable.ic_library};
         for (int i = 0; i < 5; i++) {
             int n = i;
@@ -281,9 +281,9 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
                 // try the next one
             }
         }
-        Sheet s = new Sheet(this).title("This file isn't there any more").message("It was moved or deleted outside the app.");
-        s.button("Download again", R.drawable.ic_download, Btn.PRIMARY, () -> mgr.retry(j));
-        s.button("Remove from the list", 0, Btn.TONAL, () -> removeWithUndo(Collections.singletonList(j)));
+        Sheet s = new Sheet(this).title(Tr.t("This file isn't there any more")).message(Tr.t("It was moved or deleted outside the app."));
+        s.button(Tr.t("Download again"), R.drawable.ic_download, Btn.PRIMARY, () -> mgr.retry(j));
+        s.button(Tr.t("Remove from the list"), 0, Btn.TONAL, () -> removeWithUndo(Collections.singletonList(j)));
         s.show();
         return false;
     }
@@ -300,7 +300,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         LinearLayout bar = Ui.row(this);
         bar.setPadding(dp(20), dp(6), dp(8), dp(6));
         bar.setMinimumHeight(dp(58));
-        bar.addView(Ui.text(this, "Download", 27, Ui.FG, true), Ui.lp(0, Ui.WRAP, 1));
+        bar.addView(Ui.text(this, Tr.t("Download"), 27, Ui.FG, true), Ui.lp(0, Ui.WRAP, 1));
         panes = Ui.large(this);
         if (!panes) bar.addView(optionsButton());
         root.addView(bar);
@@ -320,8 +320,8 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         if (!three) head.addView(controls);
         head.addView(buildQueueHead());
         list.addHeaderView(head, null, false);
-        emptyView = Ui.empty(this, R.drawable.ic_download, "Nothing downloaded yet",
-                "Paste a link above, or tap Share in YouTube, Instagram or your browser and pick Reeldeck.");
+        emptyView = Ui.empty(this, R.drawable.ic_download, Tr.t("Nothing downloaded yet"),
+                Tr.t("Paste a link above, or tap Share in YouTube, Instagram or your browser and pick Reeldeck."));
         list.addFooterView(emptyView, null, false);
         list.setAdapter(adapter);
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
@@ -378,12 +378,12 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         field.setBackground(Ui.round(this, Ui.SURFACE, 14, Ui.LINE));
         field.setPadding(dp(16), 0, dp(4), 0);
         field.addView(Ui.icon(this, R.drawable.ic_link, Ui.MUTED, 20));
-        urlBox = Ui.edit(this, "Paste a link or search YouTube", true);
+        urlBox = Ui.edit(this, Tr.t("Paste a link or search YouTube"), true);
         urlBox.setBackground(null);
         urlBox.setPadding(dp(12), dp(15), dp(4), dp(15));
         urlBox.setOnFocusChangeListener((v, f) -> field.setBackground(Ui.round(this, Ui.SURFACE, 14, f ? Ui.ACCENT : Ui.LINE)));
         field.addView(urlBox, Ui.lp(0, Ui.WRAP, 1));
-        urlEnd = Ui.iconButton(this, R.drawable.ic_x, "Clear");
+        urlEnd = Ui.iconButton(this, R.drawable.ic_x, Tr.t("Clear"));
         urlEnd.setOnClickListener(v -> urlBox.setText(""));
         field.addView(urlEnd);
         urlBox.addTextChangedListener(new TextWatcher() {
@@ -411,19 +411,19 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         });
         top.addView(modes, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 10, 0, 0));
 
-        quality = new ValueRow(this, 0, "Quality", "", this::pickQuality);
-        dest = new ValueRow(this, 0, "Save to", "", this::folderSheet);
+        quality = new ValueRow(this, 0, Tr.t("Quality"), "", this::pickQuality);
+        dest = new ValueRow(this, 0, Tr.t("Save to"), "", this::folderSheet);
         top.addView(ValueRow.group(this, quality, dest), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 10, 0, 0));
 
         LinearLayout acts = Ui.row(this);
-        go = new Btn(this, "Paste link", R.drawable.ic_clipboard_paste, Btn.PRIMARY);
+        go = new Btn(this, Tr.t("Paste link"), R.drawable.ic_clipboard_paste, Btn.PRIMARY);
         go.setOnClickListener(v -> {
             if (urlBox.getText().toString().trim().isEmpty()) paste();
             else addFromBox();
         });
         acts.addView(go, Ui.lp(0, dp(52), 1));
-        Btn pick = new Btn(this, "Formats", R.drawable.ic_list_filter, Btn.TONAL);
-        Ui.describe(pick, "See every format this link offers");
+        Btn pick = new Btn(this, Tr.t("Formats"), R.drawable.ic_list_filter, Btn.TONAL);
+        Ui.describe(pick, Tr.t("See every format this link offers"));
         pick.setOnClickListener(v -> inspect());
         acts.addView(pick, Ui.margins(Ui.lp(Ui.WRAP, dp(52)), this, 10, 0, 0, 0));
         top.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 12, 0, 0));
@@ -434,19 +434,19 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         LinearLayout qh = Ui.row(this);
         qh.setPadding(dp(20), dp(getResources().getConfiguration().screenWidthDp >= 1000 ? 6 : 24), dp(20), dp(4));
         LinearLayout qt = Ui.column(this);
-        queueTitle = Ui.text(this, "Queue", 18, Ui.FG, true);
+        queueTitle = Ui.text(this, Tr.t("Queue"), 18, Ui.FG, true);
         qt.addView(queueTitle);
         queueInfo = Ui.text(this, "", 13.5f, Ui.MUTED, false);
         queueInfo.setPadding(0, dp(3), 0, 0);
         qt.addView(queueInfo);
         qh.addView(qt, Ui.lp(0, Ui.WRAP, 1));
         parallel = new Btn(this, "", R.drawable.ic_layers, Btn.TONAL).small();
-        Ui.describe(parallel, "How many download at the same time");
+        Ui.describe(parallel, Tr.t("How many download at the same time"));
         parallel.setOnClickListener(v -> pickParallel());
         qh.addView(parallel);
-        runAll = Ui.iconButton(this, R.drawable.ic_pause, "Pause all");
+        runAll = Ui.iconButton(this, R.drawable.ic_pause, Tr.t("Pause all"));
         qh.addView(runAll);
-        View more = Ui.iconButton(this, R.drawable.ic_ellipsis_vertical, "Queue actions");
+        View more = Ui.iconButton(this, R.drawable.ic_ellipsis_vertical, Tr.t("Queue actions"));
         more.setOnClickListener(v -> queueSheet());
         LinearLayout.LayoutParams mp = Ui.lp(dp(46), dp(46));
         mp.setMarginEnd(-dp(12));
@@ -468,13 +468,13 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         Opts o = mgr.opts;
         modes.set(indexOf(MODES, o.mode), false);
         boolean audio = o.mode.equals("audio");
-        String q = audio ? AUDIO_LABELS[Math.max(0, indexOf(AUDIO_VALUES, o.audioFormat))]
-                : o.mode.equals("custom") ? "Custom format" : QUALITY_LABELS[Math.max(0, indexOf(QUALITY_VALUES, o.quality))];
+        String q = audio ? Tr.t(AUDIO_LABELS[Math.max(0, indexOf(AUDIO_VALUES, o.audioFormat))])
+                : o.mode.equals("custom") ? Tr.t("Custom format") : Tr.t(QUALITY_LABELS[Math.max(0, indexOf(QUALITY_VALUES, o.quality))]);
         if (!audio && !o.mode.equals("custom") && o.mode.equals("video"))
             q += ", " + (o.container.equals("Auto") ? o.merge : o.container).toUpperCase(Locale.ROOT);
         quality.set(q);
         dest.set(Storage.label(mgr.destUri));
-        parallel.setText(mgr.maxParallel + " at once");
+        parallel.setText(mgr.maxParallel + Tr.t(" at once"));
         syncGo();
     }
 
@@ -482,7 +482,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         String s = urlBox.getText().toString().trim();
         int n = Fmt.urls(s).size();
         urlEnd.setVisibility(s.isEmpty() ? View.INVISIBLE : View.VISIBLE);
-        go.setText(s.isEmpty() ? "Paste link" : n > 1 ? "Download " + n + " links" : "Download");
+        go.setText(s.isEmpty() ? Tr.t("Paste link") : n > 1 ? Tr.t("Download ") + n + Tr.t(" links") : Tr.t("Download"));
         go.setIcon(s.isEmpty() ? R.drawable.ic_clipboard_paste : R.drawable.ic_download);
     }
 
@@ -499,7 +499,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         }
         boolean audio = o.mode.equals("audio");
         String[] v = audio ? AUDIO_VALUES : QUALITY_VALUES;
-        Sheet.choose(this, audio ? "Audio format" : "Highest quality", audio ? AUDIO_LABELS : QUALITY_LABELS, null,
+        Sheet.choose(this, audio ? Tr.t("Audio format") : Tr.t("Highest quality"), Tr.all(audio ? AUDIO_LABELS : QUALITY_LABELS), null,
                 Math.max(0, indexOf(v, audio ? o.audioFormat : o.quality)), i -> {
                     if (audio) o.audioFormat = v[i];
                     else o.quality = v[i];
@@ -510,9 +510,9 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
     }
 
     private void folderSheet() {
-        Sheet s = new Sheet(this).title("Save to").message(Storage.label(mgr.destUri));
-        s.item(R.drawable.ic_folder_open, "Choose another folder", "On this phone or an SD card", this::pickFolder);
-        if (!mgr.destUri.isEmpty()) s.item(R.drawable.ic_undo_2, "Use the default folder", "Download/" + Storage.DEFAULT_SUBDIR, () -> {
+        Sheet s = new Sheet(this).title(Tr.t("Save to")).message(Storage.label(mgr.destUri));
+        s.item(R.drawable.ic_folder_open, Tr.t("Choose another folder"), Tr.t("On this phone or an SD card"), this::pickFolder);
+        if (!mgr.destUri.isEmpty()) s.item(R.drawable.ic_undo_2, Tr.t("Use the default folder"), "Download/" + Storage.DEFAULT_SUBDIR, () -> {
             mgr.setDest("");
             syncControls();
             if (panes) syncOptions();
@@ -522,8 +522,8 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
 
     private void pickParallel() {
         String[] n = new String[8];
-        for (int i = 0; i < 8; i++) n[i] = i == 0 ? "One at a time" : (i + 1) + " at once";
-        Sheet.choose(this, "Downloads at the same time", n, null, mgr.maxParallel - 1, i -> {
+        for (int i = 0; i < 8; i++) n[i] = i == 0 ? Tr.t("One at a time") : (i + 1) + Tr.t(" at once");
+        Sheet.choose(this, Tr.t("Downloads at the same time"), n, null, mgr.maxParallel - 1, i -> {
             mgr.setMaxParallel(i + 1);
             syncControls();
             if (panes) syncOptions();
@@ -537,16 +537,16 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             if (j.status == Job.St.ERROR) failed++;
             if (j.isDone() || j.status == Job.St.CANCELLED) done++;
         }
-        Sheet s = new Sheet(this).title("Queue");
-        if (failed > 0) s.item(R.drawable.ic_rotate_cw, "Retry " + failed + " failed", null, () -> {
+        Sheet s = new Sheet(this).title(Tr.t("Queue"));
+        if (failed > 0) s.item(R.drawable.ic_rotate_cw, Tr.t("Retry ") + failed + Tr.t(" failed"), null, () -> {
             for (Job j : mgr.snapshot()) if (j.status == Job.St.ERROR) mgr.retry(j);
         });
-        if (done > 0) s.item(R.drawable.ic_list_checks, "Clear finished", "Saved files stay on your phone", () -> {
+        if (done > 0) s.item(R.drawable.ic_list_checks, Tr.t("Clear finished"), Tr.t("Saved files stay on your phone"), () -> {
             List<Job> gone = new ArrayList<>();
             for (Job j : visible()) if (j.isDone() || j.status == Job.St.CANCELLED) gone.add(j);
             removeWithUndo(gone);
         });
-        s.item(R.drawable.ic_layers, "Downloads at the same time", mgr.maxParallel == 1 ? "One" : mgr.maxParallel + " at once", this::pickParallel);
+        s.item(R.drawable.ic_layers, Tr.t("Downloads at the same time"), mgr.maxParallel == 1 ? Tr.t("One") : mgr.maxParallel + Tr.t(" at once"), this::pickParallel);
         s.show();
     }
 
@@ -577,7 +577,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             for (Job j : gone) hidden.remove(j.id);
             onChanged();
         };
-        Snack.show(this, gone.size() == 1 ? "Removed from the list" : "Removed " + gone.size() + " items", "Undo", undo, () -> {
+        Snack.show(this, gone.size() == 1 ? Tr.t("Removed from the list") : Tr.t("Removed ") + gone.size() + Tr.t(" items"), Tr.t("Undo"), undo, () -> {
             for (Job j : gone) {
                 hidden.remove(j.id);
                 Thumbs.forget(this, j);
@@ -602,18 +602,18 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             else if (j.status == Job.St.ERROR) failed++;
         }
         List<String> parts = new ArrayList<>();
-        if (active > 0) parts.add(active + " downloading");
-        if (queued > 0) parts.add(queued + " waiting");
-        if (paused > 0) parts.add(paused + " paused");
+        if (active > 0) parts.add(active + Tr.t(" downloading"));
+        if (queued > 0) parts.add(queued + Tr.t(" waiting"));
+        if (paused > 0) parts.add(paused + Tr.t(" paused"));
         if (speed > 0) parts.add(Fmt.size(speed).replace(' ', '\u00a0') + "/s");
-        else if (failed > 0) parts.add(failed + " failed");
-        queueInfo.setText(parts.isEmpty() ? list.size() + (list.size() == 1 ? " item" : " items") : TextUtils.join(", ", parts));
+        else if (failed > 0) parts.add(failed + Tr.t(" failed"));
+        queueInfo.setText(parts.isEmpty() ? list.size() + (list.size() == 1 ? Tr.t(" item") : Tr.t(" items")) : TextUtils.join(", ", parts));
         queueHead.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
         emptyView.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
         boolean running = active > 0;
         runAll.setVisibility(running || queued + paused > 0 ? View.VISIBLE : View.GONE);
         Ui.setIcon(runAll, running ? R.drawable.ic_pause : R.drawable.ic_play, Ui.FG);
-        Ui.describe(runAll, running ? "Pause all" : "Start all");
+        Ui.describe(runAll, running ? Tr.t("Pause all") : Tr.t("Start all"));
         runAll.setOnClickListener(v -> {
             Ui.tick(v);
             if (running) mgr.pauseAll();
@@ -628,7 +628,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         Ui.setIcon(engineIcon, offline ? R.drawable.ic_wifi_off : R.drawable.ic_triangle_alert, offline ? Ui.ACCENT : Ui.RED);
         engineRow.setOnClickListener(bad ? v -> mgr.retryEngine() : null);
         engineRow.setClickable(bad);
-        engineText.setText(offline ? "You're offline. Downloads continue by themselves when you're back." : bad ? mgr.engineError : "Getting ready. The first start takes a few seconds.");
+        engineText.setText(offline ? Tr.t("You're offline. Downloads continue by themselves when you're back.") : bad ? mgr.engineError : Tr.t("Getting ready. The first start takes a few seconds."));
         engineText.setTextColor(bad ? Ui.RED : Ui.MUTED);
         promptLogin(list);
     }
@@ -701,7 +701,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
 
         @Override
         public void updateAndRetry() {
-            say("Updating yt-dlp");
+            say(Tr.t("Updating yt-dlp"));
             mgr.updateYtdlp(msg -> {
                 say(msg);
                 if (!isFinishing()) retry();
@@ -713,7 +713,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (Exception e) {
-                say("No browser found");
+                say(Tr.t("No browser found"));
             }
         }
 
@@ -743,7 +743,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
 
             @Override
             public void retryWithPassword(String password) {
-                if (mgr.add(Collections.singletonList(url), mgr.opts, null, password) > 0) say("Added to the queue");
+                if (mgr.add(Collections.singletonList(url), mgr.opts, null, password) > 0) say(Tr.t("Added to the queue"));
             }
 
             @Override
@@ -760,7 +760,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         CharSequence t = cd == null || cd.getItemCount() == 0 ? null : cd.getItemAt(0).coerceToText(this);
         List<String> urls = Fmt.urls(t == null ? "" : t.toString());
         if (urls.isEmpty()) {
-            say("No link copied yet. Copy one, then tap Paste link.");
+            say(Tr.t("No link copied yet. Copy one, then tap Paste link."));
             return;
         }
         urlBox.setText(TextUtils.join("\n", urls));
@@ -785,9 +785,9 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
 
     private void add(List<String> urls, Opts o, String title) {
         int n = mgr.add(urls, o, title);
-        if (n == 0) say("Already in the queue");
-        else if (!mgr.autostart) Snack.show(this, n == 1 ? "Added to the queue" : "Added " + n + " items", "Start", mgr::startAll, null);
-        else if (n > 1) say("Added " + n + " items");
+        if (n == 0) say(Tr.t("Already in the queue"));
+        else if (!mgr.autostart) Snack.show(this, n == 1 ? Tr.t("Added to the queue") : Tr.t("Added ") + n + Tr.t(" items"), Tr.t("Start"), mgr::startAll, null);
+        else if (n > 1) say(Tr.t("Added ") + n + Tr.t(" items"));
         onChanged();
     }
 
@@ -812,7 +812,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         String subject = in.getStringExtra(Intent.EXTRA_SUBJECT);
         List<String> urls = Fmt.urls(in.getStringExtra(Intent.EXTRA_TEXT));
         if (urls.isEmpty()) {
-            getWindow().getDecorView().post(() -> say("There was no link in what you shared"));
+            getWindow().getDecorView().post(() -> say(Tr.t("There was no link in what you shared")));
             return;
         }
         Opts video = mgr.opts.copy();
@@ -821,19 +821,19 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         audio.mode = "audio";
         String title = urls.size() == 1 ? subject : null;
         Site site = Site.of(urls.get(0));
-        Sheet s = new Sheet(this).title(urls.size() > 1 ? "Download " + urls.size() + " links"
-                : subject != null && !subject.isEmpty() ? subject : "Download from " + (site == null ? "link" : site.name));
+        Sheet s = new Sheet(this).title(urls.size() > 1 ? Tr.t("Download ") + urls.size() + Tr.t(" links")
+                : subject != null && !subject.isEmpty() ? subject : Tr.t("Download from ") + (site == null ? "link" : site.name));
         s.item(R.drawable.ic_film, "Video", video.summary(), () -> add(urls, video, title));
         s.item(R.drawable.ic_music, "Audio", audio.summary(), () -> add(urls, audio, title));
-        if (urls.size() == 1) s.item(R.drawable.ic_list_filter, "Choose a format", "See every quality this link offers", () -> Inspect.show(this, urls.get(0)));
-        s.item(R.drawable.ic_text_cursor_input, "Just put the link in the box", null, () -> urlBox.setText(TextUtils.join("\n", urls)));
+        if (urls.size() == 1) s.item(R.drawable.ic_list_filter, Tr.t("Choose a format"), Tr.t("See every quality this link offers"), () -> Inspect.show(this, urls.get(0)));
+        s.item(R.drawable.ic_text_cursor_input, Tr.t("Just put the link in the box"), null, () -> urlBox.setText(TextUtils.join("\n", urls)));
         s.show();
     }
 
     private void inspect() {
         List<String> urls = typed();
         if (urls.isEmpty()) {
-            say("Paste a link first");
+            say(Tr.t("Paste a link first"));
             return;
         }
         hideKeyboard();
@@ -853,7 +853,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         try {
             startActivityForResult(i, REQ_TREE);
         } catch (ActivityNotFoundException e) {
-            say("This phone has no folder picker");
+            say(Tr.t("This phone has no folder picker"));
         }
     }
 
@@ -880,7 +880,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             if (key == null) return;
             Site s = Site.byKey(key);
             int n = mgr.retryAfterLogin(s);
-            say("Signed in to " + s.name + (n > 0 ? ". Retrying " + n + (n == 1 ? " download." : " downloads.") : ""));
+            say(Tr.t("Signed in to ") + s.name + (n > 0 ? Tr.t(". Retrying ") + n + (n == 1 ? " download." : Tr.t(" downloads.")) : ""));
             if (again != null) Inspect.show(this, again);
             return;
         }
@@ -901,7 +901,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             mgr.setDest(uri.toString());
             syncControls();
             if (panes) syncOptions();
-            say("Saving to " + Storage.label(uri.toString()));
+            say(Tr.t("Saving to ") + Storage.label(uri.toString()));
         }
     }
 
@@ -921,7 +921,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             outs = new ArrayList<>(j.outputs);
         }
         if (outs.isEmpty()) {
-            say("There's no saved file for this item");
+            say(Tr.t("There's no saved file for this item"));
             return;
         }
         if (!there(j)) return;
@@ -931,7 +931,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         }
         String[] names = new String[outs.size()];
         for (int i = 0; i < names.length; i++) names[i] = outs.get(i)[0];
-        Sheet.choose(this, "Open a file", names, null, -1, i -> view(outs.get(i)));
+        Sheet.choose(this, Tr.t("Open a file"), names, null, -1, i -> view(outs.get(i)));
     }
 
     private void view(String[] out) {
@@ -975,30 +975,30 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             files = !j.outputs.isEmpty();
         }
         if (files) {
-            s.item(R.drawable.ic_square_play, "Open", null, () -> openOutput(j));
-            s.item(R.drawable.ic_share_2, "Share", null, () -> shareOutput(j));
+            s.item(R.drawable.ic_square_play, Tr.t("Open"), null, () -> openOutput(j));
+            s.item(R.drawable.ic_share_2, Tr.t("Share"), null, () -> shareOutput(j));
             s.divider();
             Go.offer(s, this, files(j));
             s.divider();
         }
         if (j.status == Job.St.ERROR || (j.status == Job.St.PARTIAL && !j.error.isEmpty()))
-            s.item(R.drawable.ic_triangle_alert, "What went wrong", problemOf(j).title, () -> showProblem(j));
+            s.item(R.drawable.ic_triangle_alert, Tr.t("What went wrong"), problemOf(j).title, () -> showProblem(j));
         if (site != null && !j.isActive() && !j.isDone())
-            s.item(R.drawable.ic_log_in, "Sign in to " + site.name, "For private or members-only content", () -> login(site, false));
-        if (j.isActive()) s.item(R.drawable.ic_pause, "Pause", null, () -> mgr.pause(j));
-        if (j.status == Job.St.PAUSED || j.status == Job.St.CANCELLED) s.item(R.drawable.ic_play, "Resume", null, () -> mgr.resume(j));
-        if (j.status == Job.St.QUEUED) s.item(R.drawable.ic_arrow_up_to_line, "Download this next", null, () -> mgr.moveToTop(j));
+            s.item(R.drawable.ic_log_in, Tr.t("Sign in to ") + site.name, Tr.t("For private or members-only content"), () -> login(site, false));
+        if (j.isActive()) s.item(R.drawable.ic_pause, Tr.t("Pause"), null, () -> mgr.pause(j));
+        if (j.status == Job.St.PAUSED || j.status == Job.St.CANCELLED) s.item(R.drawable.ic_play, Tr.t("Resume"), null, () -> mgr.resume(j));
+        if (j.status == Job.St.QUEUED) s.item(R.drawable.ic_arrow_up_to_line, Tr.t("Download this next"), null, () -> mgr.moveToTop(j));
         if (!j.isActive() && j.status != Job.St.QUEUED && j.status != Job.St.PAUSED)
-            s.item(R.drawable.ic_rotate_cw, j.isDone() ? "Download again" : "Try again", null, () -> mgr.retry(j));
-        if (!j.isActive() && !j.isDone()) s.item(R.drawable.ic_sliders_horizontal, "Use my current options", mgr.opts.summary(), () -> {
+            s.item(R.drawable.ic_rotate_cw, j.isDone() ? Tr.t("Download again") : Tr.t("Try again"), null, () -> mgr.retry(j));
+        if (!j.isActive() && !j.isDone()) s.item(R.drawable.ic_sliders_horizontal, Tr.t("Use my current options"), mgr.opts.summary(), () -> {
             j.opts = mgr.opts.copy();
             mgr.save();
             onChanged();
         });
-        s.item(R.drawable.ic_copy, "Copy link", null, () -> Sheet.copy(this, j.url));
-        s.item(R.drawable.ic_file_text, "Show log", null, () -> Sheet.log(this, "Log", j.logText() + (j.error.isEmpty() ? "" : "\n" + j.error)));
-        if (j.isActive() || j.status == Job.St.QUEUED || j.status == Job.St.PAUSED) s.item(R.drawable.ic_circle_x, "Cancel download", null, () -> mgr.cancel(j));
-        s.item(R.drawable.ic_trash_2, "Remove from the list", files ? "The saved file stays on your phone" : null, Ui.RED, false,
+        s.item(R.drawable.ic_copy, Tr.t("Copy link"), null, () -> Sheet.copy(this, j.url));
+        s.item(R.drawable.ic_file_text, Tr.t("Show log"), null, () -> Sheet.log(this, Tr.t("Log"), j.logText() + (j.error.isEmpty() ? "" : "\n" + j.error)));
+        if (j.isActive() || j.status == Job.St.QUEUED || j.status == Job.St.PAUSED) s.item(R.drawable.ic_circle_x, Tr.t("Cancel download"), null, () -> mgr.cancel(j));
+        s.item(R.drawable.ic_trash_2, Tr.t("Remove from the list"), files ? Tr.t("The saved file stays on your phone") : null, Ui.RED, false,
                 () -> removeWithUndo(Collections.singletonList(j)));
         s.show();
     }
@@ -1103,30 +1103,30 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             int icon = 0, col = Ui.MUTED;
             String st;
             switch (j.status) {
-                case STARTING: st = j.stage.isEmpty() ? "Starting" : j.stage.replace("…", ""); break;
+                case STARTING: st = j.stage.isEmpty() ? Tr.t("Starting") : j.stage.replace("…", ""); break;
                 case DOWNLOADING: {
                     List<String> d = new ArrayList<>();
-                    if (!j.plPos.isEmpty()) d.add("Item " + j.plPos.replace("/", " of "));
+                    if (!j.plPos.isEmpty()) d.add(Tr.t("Item ") + j.plPos.replace("/", Tr.t(" of ")));
                     d.add(Math.round(j.progress) + "%");
                     if (!j.speedTxt.isEmpty()) d.add(j.speedTxt);
-                    if (!j.eta.isEmpty()) d.add(j.eta + " left");
+                    if (!j.eta.isEmpty()) d.add(j.eta + Tr.t(" left"));
                     st = TextUtils.join(", ", d);
                     col = Ui.FG;
                     break;
                 }
-                case PROCESSING: st = j.stage.isEmpty() ? "Finishing" : j.stage; break;
-                case SAVING: st = "Saving"; break;
+                case PROCESSING: st = j.stage.isEmpty() ? Tr.t("Finishing") : j.stage; break;
+                case SAVING: st = Tr.t("Saving"); break;
                 case DONE:
                     icon = R.drawable.ic_check;
                     st = j.size.isEmpty() && !j.stage.isEmpty() ? j.stage : j.opts.summary() + (j.size.isEmpty() ? "" : ", " + j.size);
                     break;
-                case PARTIAL: icon = R.drawable.ic_triangle_alert; col = Ui.ACCENT; st = "Saved, but some items failed"; break;
+                case PARTIAL: icon = R.drawable.ic_triangle_alert; col = Ui.ACCENT; st = Tr.t("Saved, but some items failed"); break;
                 case ERROR: icon = R.drawable.ic_triangle_alert; col = Ui.RED; st = pr.title; break;
-                case PAUSED: icon = R.drawable.ic_pause; st = j.progress > 0 ? "Paused at " + Math.round(j.progress) + "%" : "Paused"; break;
-                case CANCELLED: icon = R.drawable.ic_x; st = "Cancelled"; break;
-                default: icon = mgr.online ? R.drawable.ic_clock : R.drawable.ic_wifi_off; st = mgr.online ? "Waiting" : "Waiting for a connection"; break;
+                case PAUSED: icon = R.drawable.ic_pause; st = j.progress > 0 ? Tr.t("Paused at ") + Math.round(j.progress) + "%" : Tr.t("Paused"); break;
+                case CANCELLED: icon = R.drawable.ic_x; st = Tr.t("Cancelled"); break;
+                default: icon = mgr.online ? R.drawable.ic_clock : R.drawable.ic_wifi_off; st = mgr.online ? Tr.t("Waiting") : Tr.t("Waiting for a connection"); break;
             }
-            if (j.cancelReason != null && j.isActive()) st = "Stopping";
+            if (j.cancelReason != null && j.isActive()) st = Tr.t("Stopping");
             status.setText(st);
             status.setTextColor(col);
             mark.setVisibility(icon == 0 ? View.GONE : View.VISIBLE);
@@ -1136,22 +1136,22 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             fix.setVisibility(pr == null ? View.GONE : View.VISIBLE);
             if (pr != null) {
                 if (pr.kind == Problem.Kind.LOGIN && s != null) {
-                    fix.setText("Sign in").setIcon(R.drawable.ic_log_in);
+                    fix.setText(Tr.t("Sign in")).setIcon(R.drawable.ic_log_in);
                     fix.setOnClickListener(v -> login(s, false));
                 } else {
-                    fix.setText(pr.kind == Problem.Kind.PASSWORD ? "Enter password" : "How to fix").setIcon(0);
+                    fix.setText(pr.kind == Problem.Kind.PASSWORD ? Tr.t("Enter password") : Tr.t("How to fix")).setIcon(0);
                     fix.setOnClickListener(v -> showProblem(j));
                 }
             }
 
-            if (j.isActive()) act(R.drawable.ic_pause, "Pause", () -> mgr.pause(j));
-            else if (j.isDone()) act(R.drawable.ic_square_play, "Open", () -> openOutput(j));
-            else if (j.status == Job.St.PAUSED) act(R.drawable.ic_play, "Resume", () -> mgr.resume(j));
-            else if (j.status == Job.St.QUEUED) act(R.drawable.ic_download, "Start now", () -> {
+            if (j.isActive()) act(R.drawable.ic_pause, Tr.t("Pause"), () -> mgr.pause(j));
+            else if (j.isDone()) act(R.drawable.ic_square_play, Tr.t("Open"), () -> openOutput(j));
+            else if (j.status == Job.St.PAUSED) act(R.drawable.ic_play, Tr.t("Resume"), () -> mgr.resume(j));
+            else if (j.status == Job.St.QUEUED) act(R.drawable.ic_download, Tr.t("Start now"), () -> {
                 mgr.moveToTop(j);
                 mgr.startAll();
             });
-            else act(R.drawable.ic_rotate_cw, "Try again", () -> mgr.retry(j));
+            else act(R.drawable.ic_rotate_cw, Tr.t("Try again"), () -> mgr.retry(j));
         }
 
         private void act(int icon, String what, Runnable r) {
@@ -1169,7 +1169,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         static void show(MainActivity a, String url) {
             DownloadManager mgr = DownloadManager.get(a);
             if (!mgr.engineReady) {
-                a.say("Still getting ready. Try again in a moment.");
+                a.say(Tr.t("Still getting ready. Try again in a moment."));
                 return;
             }
             boolean[] gone = {false};
@@ -1179,7 +1179,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             pb.setIndeterminateTintList(ColorStateList.valueOf(Ui.ACCENT));
             box.addView(pb, Ui.margins(Ui.lp(Ui.dp(a, 24), Ui.dp(a, 24)), a, 0, 8, 14, 16));
             Site s = Site.of(url);
-            box.addView(Ui.text(a, "Reading the link" + (s == null ? "" : " from " + s.name), 16, Ui.FG, true));
+            box.addView(Ui.text(a, Tr.t("Reading the link") + (s == null ? "" : Tr.t(" from ") + s.name), 16, Ui.FG, true));
             wait.header(box);
             wait.onCancel(() -> gone[0] = true);
             wait.show();
@@ -1226,10 +1226,10 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             String title = info.optString("title", url), page = info.optString("webpage_url", url);
             Opts base = DownloadManager.get(a).opts.copy();
             Sheet s = new Sheet(a).title(title);
-            s.item(R.drawable.ic_download, "Best match for my options", base.summary(), Ui.ACCENT, false, () -> a.addFromInspect(Collections.singletonList(page), base, title));
-            group(a, s, "Video with sound", av, R.drawable.ic_film, page, title, base);
-            group(a, s, "Video, best sound added", v, R.drawable.ic_film, page, title, base);
-            group(a, s, "Sound only", au, R.drawable.ic_music, page, title, base);
+            s.item(R.drawable.ic_download, Tr.t("Best match for my options"), base.summary(), Ui.ACCENT, false, () -> a.addFromInspect(Collections.singletonList(page), base, title));
+            group(a, s, Tr.t("Video with sound"), av, R.drawable.ic_film, page, title, base);
+            group(a, s, Tr.t("Video, best sound added"), v, R.drawable.ic_film, page, title, base);
+            group(a, s, Tr.t("Sound only"), au, R.drawable.ic_music, page, title, base);
             s.show();
         }
 
@@ -1241,7 +1241,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
                 double tbr = f.optDouble("tbr", Double.NaN), size = f.optDouble("filesize", Double.NaN);
                 if (Double.isNaN(size)) size = f.optDouble("filesize_approx", Double.NaN);
                 int h = f.optInt("height", 0), fps = f.optInt("fps", 0);
-                String main = hv || !ha ? (h > 0 ? h + "p" + (fps > 30 ? fps : "") : f.isNull("format_note") ? "Original file" : f.optString("format_note")) : (!Double.isNaN(tbr) ? Math.round(tbr) + " kbps" : f.isNull("format_note") ? "Sound" : f.optString("format_note"));
+                String main = hv || !ha ? (h > 0 ? h + "p" + (fps > 30 ? fps : "") : f.isNull("format_note") ? Tr.t("Original file") : f.optString("format_note")) : (!Double.isNaN(tbr) ? Math.round(tbr) + " kbps" : f.isNull("format_note") ? Tr.t("Sound") : f.optString("format_note"));
                 List<String> sub = new ArrayList<>();
                 sub.add(f.optString("ext").toUpperCase(Locale.ROOT));
                 if (hv && !codec(f, "vcodec").isEmpty()) sub.add(codec(f, "vcodec"));
@@ -1319,7 +1319,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             Runnable sync = () -> {
                 int n = 0;
                 for (boolean b : on) if (b) n++;
-                addBtn[0].setText(n == 0 ? "Choose items above" : "Download " + n + (n == 1 ? " item" : " items"));
+                addBtn[0].setText(n == 0 ? Tr.t("Choose items above") : Tr.t("Download ") + n + (n == 1 ? Tr.t(" item") : Tr.t(" items")));
                 addBtn[0].setEnabled(n > 0);
             };
             lv.setOnItemClickListener((p, v, i, id) -> {
@@ -1334,7 +1334,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
                 for (int i = 0; i < es.size(); i++) if (on[i]) urls.add(entryUrl(es.get(i)));
                 a.addFromInspect(urls, base, null);
             });
-            s.button("Download all " + es.size(), 0, Btn.TONAL, () -> {
+            s.button(Tr.t("Download all ") + es.size(), 0, Btn.TONAL, () -> {
                 Opts o = base.copy();
                 o.playlist = true;
                 a.addFromInspect(Collections.singletonList(url), o, info.optString("title", null));

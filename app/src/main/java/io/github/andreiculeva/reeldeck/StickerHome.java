@@ -34,21 +34,21 @@ final class StickerHome extends ScrollView {
         page.removeAllViews();
         List<Stickers.Pack> l = Stickers.list(a);
         if (l.isEmpty()) {
-            LinearLayout e = Ui.empty(a, R.drawable.ic_sticker, "Make your own stickers", "From photos, videos, GIFs or words, with sound if you like. Add them to WhatsApp as a pack.");
-            Btn b = new Btn(a, "Make a sticker", R.drawable.ic_plus, Btn.PRIMARY);
+            LinearLayout e = Ui.empty(a, R.drawable.ic_sticker, Tr.t("Make your own stickers"), Tr.t("From photos, videos, GIFs or words, with sound if you like. Add them to WhatsApp as a pack."));
+            Btn b = new Btn(a, Tr.t("Make a sticker"), R.drawable.ic_plus, Btn.PRIMARY);
             b.setOnClickListener(v -> first(a));
             e.addView(b, Ui.margins(Ui.lp(Ui.WRAP, dp(50)), a, 0, 22, 0, 0));
-            Btn i = new Btn(a, "Open a pack file", R.drawable.ic_folder_open, Btn.GHOST);
+            Btn i = new Btn(a, Tr.t("Open a pack file"), R.drawable.ic_folder_open, Btn.GHOST);
             i.setOnClickListener(v -> bring());
             e.addView(i, Ui.margins(Ui.lp(Ui.WRAP, dp(46)), a, 0, 8, 0, 0));
             page.addView(e, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 70, 0, 0));
             return;
         }
         LinearLayout r = Ui.row(a);
-        Btn b = new Btn(a, "New sticker", R.drawable.ic_plus, Btn.PRIMARY);
+        Btn b = new Btn(a, Tr.t("New sticker"), R.drawable.ic_plus, Btn.PRIMARY);
         b.setOnClickListener(v -> first(a));
         r.addView(b, Ui.margins(Ui.lp(0, dp(50), 1), a, 0, 0, 10, 0));
-        Btn n = new Btn(a, "New pack", R.drawable.ic_folder_plus, Btn.TONAL);
+        Btn n = new Btn(a, Tr.t("New pack"), R.drawable.ic_folder_plus, Btn.TONAL);
         n.setOnClickListener(v -> StickerSheet.newPack(a, this::open));
         r.addView(n, Ui.lp(0, dp(50), 1));
         page.addView(r, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 0, 0, 18));
@@ -62,7 +62,7 @@ final class StickerHome extends ScrollView {
             }
             row.addView(i < l.size() ? card(l.get(i)) : new View(a), Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 0, 0, wide && i % 2 == 0 ? 12 : 0, 0));
         }
-        Btn i = new Btn(a, "Open a pack file", R.drawable.ic_folder_open, Btn.GHOST).small();
+        Btn i = new Btn(a, Tr.t("Open a pack file"), R.drawable.ic_folder_open, Btn.GHOST).small();
         i.setOnClickListener(v -> bring());
         LinearLayout.LayoutParams g = Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 0, 6, 0, 0);
         g.gravity = Gravity.CENTER_HORIZONTAL;
@@ -81,8 +81,8 @@ final class StickerHome extends ScrollView {
         int k = p.stickers.size(), loud = 0;
         for (Stickers.Sticker s : p.stickers) if (!s.sound.isEmpty()) loud++;
         int count = k, sound = loud;
-        java.util.function.Function<Boolean, String> say = in -> (count == 0 ? "Empty" : count + (count == 1 ? " sticker" : " stickers")) + (sound > 0 ? ", " + sound + " with sound" : "")
-                + (in ? ", in WhatsApp" : count > 0 && count < Stickers.LEAST ? ", " + (Stickers.LEAST - count) + " more to go" : "");
+        java.util.function.Function<Boolean, String> say = in -> (count == 0 ? Tr.t("Empty") : count + (count == 1 ? " sticker" : Tr.t(" stickers"))) + (sound > 0 ? ", " + sound + Tr.t(" with sound") : "")
+                + (in ? ", in WhatsApp" : count > 0 && count < Stickers.LEAST ? ", " + (Stickers.LEAST - count) + Tr.t(" more to go") : "");
         TextView s = Ui.text(a, say.apply(false), 13, Ui.MUTED, false);
         new Thread(() -> {
             if (WhatsApp.has(a, p.id)) a.runOnUiThread(() -> {
@@ -118,7 +118,7 @@ final class StickerHome extends ScrollView {
             }
             c.addView(pics, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 12, 0, 0));
         }
-        c.setContentDescription("Open pack " + p.name);
+        c.setContentDescription(Tr.t("Open pack ") + p.name);
         Ui.press(c);
         c.setOnClickListener(v -> open(p));
         return c;
@@ -134,7 +134,7 @@ final class StickerHome extends ScrollView {
         if (p == null) try {
             p = Stickers.create(a, "");
         } catch (java.io.IOException e) {
-            Snack.show(a, "The pack couldn't be saved. Is the phone full?");
+            Snack.show(a, Tr.t("The pack couldn't be saved. Is the phone full?"));
             return;
         }
         a.startActivity(new Intent(a, PackActivity.class).putExtra(PackActivity.EXTRA_PACK, p.id).putExtra(PackActivity.EXTRA_ADD, true));
@@ -144,7 +144,7 @@ final class StickerHome extends ScrollView {
         try {
             a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT);
         } catch (Exception e) {
-            Snack.show(a, "No app on this phone can pick files");
+            Snack.show(a, Tr.t("No app on this phone can pick files"));
         }
     }
 }

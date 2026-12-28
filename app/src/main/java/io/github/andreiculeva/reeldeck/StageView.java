@@ -55,7 +55,7 @@ final class StageView extends View {
         del = Ui.drawable(c, R.drawable.ic_x, Ui.BG);
         turn = Ui.drawable(c, R.drawable.ic_rotate_cw, Ui.BG);
         pen = Ui.drawable(c, R.drawable.ic_pencil, Ui.BG);
-        setContentDescription("Preview");
+        setContentDescription(Tr.t("Preview"));
     }
 
     void select(String kind, String id) {

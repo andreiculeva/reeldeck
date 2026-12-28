@@ -29,7 +29,7 @@ final class LayerList extends LinearLayout {
         List<Project.Layer> l = s.project().layers;
         for (int i = l.size() - 1; i >= 0; i--) addView(line(l.get(i)), new LayoutParams(Ui.MATCH, row));
         if (l.isEmpty()) {
-            TextView t = Ui.text(s, "Add a photo, words or a shape and it shows up here.", 14, Ui.MUTED, false);
+            TextView t = Ui.text(s, Tr.t("Add a photo, words or a shape and it shows up here."), 14, Ui.MUTED, false);
             t.setPadding(Ui.dp(s, 8), Ui.dp(s, 12), Ui.dp(s, 8), Ui.dp(s, 16));
             addView(t);
         }
@@ -47,22 +47,22 @@ final class LayerList extends LinearLayout {
         TextView n = Ui.text(s, LayerThumb.name(l), 14.5f, l.hidden ? Ui.DIM : Ui.FG, true);
         Form.ellipsize(n, 1);
         c.addView(n);
-        String about = (l.opacity < 1 ? Math.round(l.opacity * 100) + "%" : "") + (l.opacity < 1 && l.blend > 0 ? ", " : "") + (l.blend > 0 ? Compositor.BLENDS[Math.min(l.blend, Compositor.BLENDS.length - 1)] : "");
+        String about = (l.opacity < 1 ? Math.round(l.opacity * 100) + "%" : "") + (l.opacity < 1 && l.blend > 0 ? ", " : "") + (l.blend > 0 ? Tr.t(Compositor.BLENDS[Math.min(l.blend, Compositor.BLENDS.length - 1)]) : "");
         if (!about.isEmpty()) {
             TextView q = Ui.text(s, about, 12.5f, Ui.MUTED, false);
             q.setPadding(0, Ui.dp(s, 3), 0, 0);
             c.addView(q);
         }
         r.addView(c, Ui.margins(Ui.lp(0, Ui.WRAP, 1), s, 12, 0, 6, 0));
-        ImageView eye = Ui.iconButton(s, l.hidden ? R.drawable.ic_eye_off : R.drawable.ic_eye, l.hidden ? "Show layer" : "Hide layer");
+        ImageView eye = Ui.iconButton(s, l.hidden ? R.drawable.ic_eye_off : R.drawable.ic_eye, l.hidden ? Tr.t("Show layer") : Tr.t("Hide layer"));
         Ui.setIcon(eye, l.hidden ? R.drawable.ic_eye_off : R.drawable.ic_eye, l.hidden ? Ui.DIM : Ui.FG);
         eye.setOnClickListener(v -> toggle(l.id, true));
         r.addView(eye, Ui.lp(Ui.dp(s, 42), Ui.dp(s, 46)));
-        ImageView lock = Ui.iconButton(s, l.locked ? R.drawable.ic_lock : R.drawable.ic_lock_open, l.locked ? "Unlock layer" : "Lock layer");
+        ImageView lock = Ui.iconButton(s, l.locked ? R.drawable.ic_lock : R.drawable.ic_lock_open, l.locked ? Tr.t("Unlock layer") : Tr.t("Lock layer"));
         Ui.setIcon(lock, l.locked ? R.drawable.ic_lock : R.drawable.ic_lock_open, l.locked ? Ui.ACCENT : Ui.DIM);
         lock.setOnClickListener(v -> toggle(l.id, false));
         r.addView(lock, Ui.lp(Ui.dp(s, 42), Ui.dp(s, 46)));
-        ImageView grip = Ui.iconButton(s, R.drawable.ic_grip_vertical, "Move layer");
+        ImageView grip = Ui.iconButton(s, R.drawable.ic_grip_vertical, Tr.t("Move layer"));
         Ui.setIcon(grip, R.drawable.ic_grip_vertical, Ui.MUTED);
         grip.setStateListAnimator(null);
         grip.setOnTouchListener(new Drag(r, l.id));

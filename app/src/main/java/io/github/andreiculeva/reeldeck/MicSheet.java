@@ -27,7 +27,7 @@ final class MicSheet {
     private MicSheet(Activity a, Consumer<File> done) {
         Handler main = new Handler(Looper.getMainLooper());
         File f = new File(a.getCacheDir(), "rec-" + Project.newId() + ".m4a");
-        Sheet s = new Sheet(a).title("Record a sound");
+        Sheet s = new Sheet(a).title(Tr.t("Record a sound"));
         LinearLayout box = Ui.column(a);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         FrameLayout b = new FrameLayout(a);
@@ -35,9 +35,9 @@ final class MicSheet {
         ImageView ic = Ui.icon(a, R.drawable.ic_mic, Ui.BG, 30);
         b.addView(ic, new FrameLayout.LayoutParams(Ui.dp(a, 30), Ui.dp(a, 30), Gravity.CENTER));
         Ui.press(b);
-        Ui.describe(b, "Record");
+        Ui.describe(b, Tr.t("Record"));
         box.addView(b, Ui.margins(Ui.lp(Ui.dp(a, 76), Ui.dp(a, 76)), a, 0, 12, 0, 0));
-        TextView t = Ui.text(a, "Tap to start, and tap again to stop. Ten seconds at most.", 14, Ui.MUTED, false);
+        TextView t = Ui.text(a, Tr.t("Tap to start, and tap again to stop. Ten seconds at most."), 14, Ui.MUTED, false);
         t.setGravity(Gravity.CENTER);
         box.addView(t, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 0, 18, 0, 12));
         s.add(box);
@@ -58,13 +58,13 @@ final class MicSheet {
             else {
                 Storage.deleteTree(f);
                 Ui.setIcon(ic, R.drawable.ic_mic, Ui.BG);
-                t.setText("Nothing was recorded. Hold on a little longer next time.");
+                t.setText(Tr.t("Nothing was recorded. Hold on a little longer next time."));
             }
         };
         tick[0] = () -> {
             if (mic == null) return;
             long k = (System.currentTimeMillis() - since) / 100;
-            t.setText(String.format(Locale.US, "Recording  %d.%d s", k / 10, k % 10));
+            t.setText(String.format(Locale.US, Tr.t("Recording  %d.%d s"), k / 10, k % 10));
             if (k >= 98) end.accept(true);
             else main.postDelayed(tick[0], 100);
         };
@@ -86,7 +86,7 @@ final class MicSheet {
                 m.start();
             } catch (Exception e) {
                 m.release();
-                t.setText("The microphone is busy or unavailable. Close other apps that use it and try again.");
+                t.setText(Tr.t("The microphone is busy or unavailable. Close other apps that use it and try again."));
                 return;
             }
             mic = m;

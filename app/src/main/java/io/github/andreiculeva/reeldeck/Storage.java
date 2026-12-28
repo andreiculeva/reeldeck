@@ -65,8 +65,8 @@ final class Storage {
             int c = id.indexOf(':');
             String vol = c >= 0 ? id.substring(0, c) : "";
             String path = c >= 0 ? id.substring(c + 1) : id;
-            String root = vol.equals("primary") ? "" : (vol.isEmpty() ? "" : "SD card/");
-            return root + (path.isEmpty() ? "(storage root)" : path);
+            String root = vol.equals("primary") ? "" : (vol.isEmpty() ? "" : Tr.t("SD card/"));
+            return root + (path.isEmpty() ? Tr.t("(storage root)") : path);
         } catch (Exception e) {
             return treeUri;
         }
@@ -81,7 +81,7 @@ final class Storage {
             Uri tree = Uri.parse(treeUri);
             Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
             Uri doc = DocumentsContract.createDocument(cr, parent, mime, name);
-            if (doc == null) throw new IOException("Could not create " + name + " in the chosen folder");
+            if (doc == null) throw new IOException(Tr.t("Could not create ") + name + Tr.t(" in the chosen folder"));
             copy(src, cr.openOutputStream(doc));
             return new String[]{name, doc.toString(), mime};
         }
@@ -106,7 +106,7 @@ final class Storage {
         }
         // Android 9 and older: plain file in Download/Reeldeck (needs WRITE_EXTERNAL_STORAGE)
         File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), DEFAULT_SUBDIR);
-        if (!dir.exists() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
+        if (!dir.exists() && !dir.mkdirs()) throw new IOException(Tr.t("Cannot create ") + dir);
         File out = unique(dir, name);
         copy(src, new java.io.FileOutputStream(out));
         final Uri[] result = {Uri.fromFile(out)};
@@ -156,7 +156,7 @@ final class Storage {
         File out = new File(ctx.getFilesDir(), targetName);
         try (InputStream in = ctx.getContentResolver().openInputStream(uri);
              OutputStream os = new java.io.FileOutputStream(out)) {
-            if (in == null) throw new IOException("Cannot read file");
+            if (in == null) throw new IOException(Tr.t("Cannot read file"));
             byte[] buf = new byte[64 * 1024];
             int n;
             while ((n = in.read(buf)) > 0) os.write(buf, 0, n);

@@ -102,7 +102,7 @@ final class Exporter {
 
     /** Runs to the end or throws. Slow; call it on its own thread. */
     void run(File out) throws Exception {
-        if (p.total() < 50_000) throw new IOException("There is nothing to export yet");
+        if (p.total() < 50_000) throw new IOException(Tr.t("There is nothing to export yet"));
         File tmp = new File(out.getParentFile(), "part-" + p.id + ".mp4");
         try {
             if (s.soundOnly()) {
@@ -225,7 +225,7 @@ final class Exporter {
                 if (m != null) m.release();
             }
         }
-        throw new IOException("This phone can't make a " + ask[0] + " × " + ask[1] + " video at " + fps + " frames per second. Choose a smaller size." + (last == null ? "" : " (" + last.getMessage() + ")"));
+        throw new IOException(Tr.t("This phone can't make a ") + ask[0] + " × " + ask[1] + Tr.t(" video at ") + fps + Tr.t(" frames per second. Choose a smaller size.") + (last == null ? "" : " (" + last.getMessage() + ")"));
     }
 
     private static final class Sample {
@@ -301,7 +301,7 @@ final class Exporter {
             }
             egl = new Gl.Egl(true);
             egl.use(in);
-            if (!egl.attached()) throw new IOException("The phone's video encoder didn't start");
+            if (!egl.attached()) throw new IOException(Tr.t("The phone's video encoder didn't start"));
             comp = new Compositor(c);
             comp.set(p);
             out = new Out(f, sound);
@@ -341,7 +341,7 @@ final class Exporter {
                 ae.queueInputBuffer(b, 0, 0, audio * 1_000_000 / Pcm.RATE, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
                 drain(ae, false, out, true);
             }
-            if (!out.started) throw new IOException("The phone's video encoder gave no result");
+            if (!out.started) throw new IOException(Tr.t("The phone's video encoder gave no result"));
             out.mux.stop();
             ok = true;
         } finally {
@@ -385,7 +385,7 @@ final class Exporter {
             if (k == MediaCodec.INFO_TRY_AGAIN_LATER) {
                 if (!toEnd) return;
                 if (stop.getAsBoolean()) throw new Stopped();
-                if (System.nanoTime() - quiet > 20_000_000_000L) throw new IOException("The phone's encoder stopped answering");
+                if (System.nanoTime() - quiet > 20_000_000_000L) throw new IOException(Tr.t("The phone's encoder stopped answering"));
             } else if (k == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) out.format(video, m.getOutputFormat());
             else if (k >= 0) {
                 quiet = System.nanoTime();

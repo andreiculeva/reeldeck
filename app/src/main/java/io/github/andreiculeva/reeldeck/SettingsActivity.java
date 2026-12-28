@@ -14,7 +14,7 @@ public final class SettingsActivity extends OptionsHost {
         super.onCreate(b);
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Ui.BG);
-        root.addView(topBar(this, "Options"));
+        root.addView(topBar(this, Tr.t("Options")));
         View line = Ui.line(this);
         line.setAlpha(0);
         root.addView(line);

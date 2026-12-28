@@ -119,8 +119,8 @@ final class Projects {
             os.write(p.json().getBytes(StandardCharsets.UTF_8));
             os.getFD().sync();
         }
-        if (f.isFile() && !f.renameTo(old)) throw new IOException("Couldn't save the project");
-        if (!t.renameTo(f)) throw new IOException("Couldn't save the project");
+        if (f.isFile() && !f.renameTo(old)) throw new IOException(Tr.t("Couldn't save the project"));
+        if (!t.renameTo(f)) throw new IOException(Tr.t("Couldn't save the project"));
     }
 
     static void delete(Context c, String id) {
@@ -143,7 +143,7 @@ final class Projects {
     static Project duplicate(Context c, Project p) throws IOException {
         Project n = p.copy();
         n.id = Project.newId();
-        n.name = p.name + " copy";
+        n.name = p.name + Tr.t(" copy");
         File from = media(c, p.id), to = media(c, n.id);
         File[] kids = from.listFiles();
         if (kids != null) for (File f : kids) {
@@ -182,9 +182,9 @@ final class Projects {
                 // unknown size: just copy
             }
             if (size > 0 && size > f.getParentFile().getUsableSpace() - 100_000_000L)
-                throw new IOException("There isn't enough free space on the phone for this file (" + Fmt.size(size) + ").");
+                throw new IOException(Tr.t("There isn't enough free space on the phone for this file (") + Fmt.size(size) + ").");
             try (InputStream in = c.getContentResolver().openInputStream(uri); OutputStream os = new FileOutputStream(f)) {
-                if (in == null) throw new IOException("The file can't be opened.");
+                if (in == null) throw new IOException(Tr.t("The file can't be opened."));
                 byte[] b = new byte[1 << 18];
                 long at = 0;
                 int n;
@@ -209,13 +209,13 @@ final class Projects {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(f.getPath(), o);
-        if (o.outWidth <= 0) throw new IOException("This picture can't be read.");
+        if (o.outWidth <= 0) throw new IOException(Tr.t("This picture can't be read."));
         int s = 1;
         while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= 4000) s *= 2;
         o.inJustDecodeBounds = false;
         o.inSampleSize = s;
         Bitmap b = BitmapFactory.decodeFile(f.getPath(), o);
-        if (b == null) throw new IOException("This picture can't be read.");
+        if (b == null) throw new IOException(Tr.t("This picture can't be read."));
         Matrix m = new Matrix();
         try {
             switch (new ExifInterface(f.getPath()).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
@@ -252,7 +252,7 @@ final class Projects {
         if (m != null) return m;
         // The phone can't play this file itself: make a copy it can
         EditEngine.MediaInfo i = EditEngine.probe(c, f.getAbsolutePath());
-        if (!i.hasVideo && !i.hasAudio) throw new IOException("This isn't a video, picture or song.");
+        if (!i.hasVideo && !i.hasAudio) throw new IOException(Tr.t("This isn't a video, picture or song."));
         File t = new File(f.getParentFile(), Project.newId() + (i.hasVideo ? ".mp4" : ".m4a"));
         List<String> a = new ArrayList<>(Arrays.asList("-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats", "-i", f.getAbsolutePath()));
         if (i.hasVideo) a.addAll(Arrays.asList("-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-g", "30", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"));
@@ -270,7 +270,7 @@ final class Projects {
         m = err == null ? look(t) : null;
         if (m == null) {
             Storage.deleteTree(t);
-            throw new IOException("This file can't be read. It may be damaged or use a format that isn't supported.");
+            throw new IOException(Tr.t("This file can't be read. It may be damaged or use a format that isn't supported."));
         }
         return m;
     }

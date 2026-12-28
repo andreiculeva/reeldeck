@@ -71,11 +71,11 @@ final class PartDialog implements Player.Listener, PartView.Host {
         page.setBackgroundColor(Ui.BG);
         LinearLayout top = Ui.row(a);
         top.setPadding(dp(6), dp(5), dp(14), dp(5));
-        View x = Ui.iconButton(a, R.drawable.ic_x, "Cancel");
+        View x = Ui.iconButton(a, R.drawable.ic_x, Tr.t("Cancel"));
         x.setOnClickListener(v -> leave());
         top.addView(x);
         LinearLayout names = Ui.column(a);
-        names.addView(Ui.text(a, "Which part?", 17, Ui.FG, true));
+        names.addView(Ui.text(a, Tr.t("Which part?"), 17, Ui.FG, true));
         TextView s = Ui.text(a, sub, 13, Ui.MUTED, false);
         Form.ellipsize(s, 1);
         s.setVisibility(sub.isEmpty() ? View.GONE : View.VISIBLE);
@@ -124,10 +124,10 @@ final class PartDialog implements Player.Listener, PartView.Host {
         LinearLayout steps = Ui.row(a);
         from = Ui.text(a, "", 16, Ui.FG, true);
         length = Ui.text(a, "", 16, Ui.FG, true);
-        steps.addView(step("Starts at", from, "Start earlier", "Start later", (by, end) -> nudge(by, 0, end)), Ui.lp(0, Ui.WRAP, 1));
-        steps.addView(step("Length", length, "Shorter", "Longer", (by, end) -> nudge(0, by, end)), Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 10, 0, 0, 0));
+        steps.addView(step(Tr.t("Starts at"), from, Tr.t("Start earlier"), Tr.t("Start later"), (by, end) -> nudge(by, 0, end)), Ui.lp(0, Ui.WRAP, 1));
+        steps.addView(step(Tr.t("Length"), length, Tr.t("Shorter"), Tr.t("Longer"), (by, end) -> nudge(0, by, end)), Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 10, 0, 0, 0));
         low.addView(steps, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 16, 14, 16, 0));
-        note = Ui.text(a, sound ? "WhatsApp allows 10 seconds at most." : "WhatsApp allows 10 seconds at most. Shorter stickers look sharper.", 13, Ui.MUTED, false);
+        note = Ui.text(a, sound ? Tr.t("WhatsApp allows 10 seconds at most.") : Tr.t("WhatsApp allows 10 seconds at most. Shorter stickers look sharper."), 13, Ui.MUTED, false);
         note.setGravity(Gravity.CENTER);
         low.addView(note, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 20, 14, 20, 0));
         Btn go = new Btn(a, ok, 0, Btn.PRIMARY);
@@ -248,7 +248,7 @@ final class PartDialog implements Player.Listener, PartView.Host {
     private void face() {
         play.setVisibility(on && !p.clips.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         Ui.setIcon(play, on ? R.drawable.ic_pause : R.drawable.ic_play, Ui.FG);
-        stage.setContentDescription(on ? "Pause" : "Play");
+        stage.setContentDescription(on ? Tr.t("Pause") : Tr.t("Play"));
     }
 
     @Override

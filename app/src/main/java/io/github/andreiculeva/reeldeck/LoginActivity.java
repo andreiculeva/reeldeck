@@ -72,10 +72,10 @@ public final class LoginActivity extends Screen {
         } catch (Exception e) {
             // Android System WebView is missing, disabled or mid-update
             setContentView(new View(this));
-            Sheet s = new Sheet(this).title("Can't open the sign-in page")
-                    .message("Android System WebView isn't available on this phone. Update it in the Play Store, or use a cookies.txt file instead.");
-            s.button("Use a cookies.txt file", 0, Btn.PRIMARY, this::explainImport);
-            s.button("Close", 0, Btn.TONAL, this::finish);
+            Sheet s = new Sheet(this).title(Tr.t("Can't open the sign-in page"))
+                    .message(Tr.t("Android System WebView isn't available on this phone. Update it in the Play Store, or use a cookies.txt file instead."));
+            s.button(Tr.t("Use a cookies.txt file"), 0, Btn.PRIMARY, this::explainImport);
+            s.button(Tr.t("Close"), 0, Btn.TONAL, this::finish);
             s.onCancel(this::finish).show();
             return;
         }
@@ -94,11 +94,11 @@ public final class LoginActivity extends Screen {
 
         LinearLayout top = Ui.row(this);
         top.setPadding(dp(6), dp(6), dp(8), dp(6));
-        ImageView back = Ui.iconButton(this, R.drawable.ic_x, "Close");
+        ImageView back = Ui.iconButton(this, R.drawable.ic_x, Tr.t("Close"));
         back.setOnClickListener(v -> finish());
         top.addView(back);
         LinearLayout tt = Ui.column(this);
-        TextView title = Ui.text(this, "Sign in to " + site.name, 17, Ui.FG, true);
+        TextView title = Ui.text(this, Tr.t("Sign in to ") + site.name, 17, Ui.FG, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         tt.addView(title);
@@ -113,10 +113,10 @@ public final class LoginActivity extends Screen {
         hr.addView(hostLbl);
         tt.addView(hr);
         top.addView(tt, Ui.margins(Ui.lp(0, Ui.WRAP, 1), this, 4, 0, 4, 0));
-        desktop = Ui.iconButton(this, R.drawable.ic_monitor, "Show the desktop version");
+        desktop = Ui.iconButton(this, R.drawable.ic_monitor, Tr.t("Show the desktop version"));
         desktop.setOnClickListener(v -> toggleDesktop());
         top.addView(desktop);
-        ImageView again = Ui.iconButton(this, R.drawable.ic_rotate_cw, "Reload");
+        ImageView again = Ui.iconButton(this, R.drawable.ic_rotate_cw, Tr.t("Reload"));
         again.setOnClickListener(v -> web.reload());
         top.addView(again);
         root.addView(top);
@@ -215,10 +215,10 @@ public final class LoginActivity extends Screen {
         hint = Ui.text(this, "", 13.5f, Ui.MUTED, false);
         bottom.addView(hint);
         LinearLayout acts = Ui.row(this);
-        Btn file = new Btn(this, "Use a file", 0, Btn.TONAL);
-        Ui.describe(file, "Use a cookies.txt file instead");
+        Btn file = new Btn(this, Tr.t("Use a file"), 0, Btn.TONAL);
+        Ui.describe(file, Tr.t("Use a cookies.txt file instead"));
         file.setOnClickListener(v -> explainImport());
-        done = new Btn(this, "I'm signed in", 0, Btn.PRIMARY);
+        done = new Btn(this, Tr.t("I'm signed in"), 0, Btn.PRIMARY);
         done.setOnClickListener(v -> {
             if (pageFailed) web.loadUrl(site.loginUrl);
             else save(false);
@@ -233,7 +233,7 @@ public final class LoginActivity extends Screen {
 
     private void showHost(String url) {
         boolean safe = url != null && url.startsWith("https://");
-        hostLbl.setText((safe ? "" : "Not secure: ") + Site.host(url));
+        hostLbl.setText((safe ? "" : Tr.t("Not secure: ")) + Site.host(url));
         hostLbl.setTextColor(safe ? Ui.MUTED : Ui.RED);
         Ui.setIcon(lock, safe ? R.drawable.ic_lock : R.drawable.ic_lock_open, safe ? Ui.GREEN : Ui.RED);
     }
@@ -243,12 +243,12 @@ public final class LoginActivity extends Screen {
         pageFailed = true;
         hideTrouble();
         boolean refused = status == 429 || status == 403;
-        String title = refused ? site.name + " refused this connection" : status >= 500 ? site.name + " has a problem right now"
-                : status == -1 ? "This connection isn't safe" : "The sign-in page didn't load";
-        String body = refused ? "It does this to busy or shared networks. Switch between Wi-Fi and mobile data, turn off any VPN, then try again."
-                : status >= 500 ? "The website itself reported an error. Try again in a few minutes."
-                : status == -1 ? "The website's certificate couldn't be checked, so nothing was opened. Check the date on your phone, or try another network."
-                : "Check your internet connection, then try again.";
+        String title = refused ? site.name + Tr.t(" refused this connection") : status >= 500 ? site.name + Tr.t(" has a problem right now")
+                : status == -1 ? Tr.t("This connection isn't safe") : Tr.t("The sign-in page didn't load");
+        String body = refused ? Tr.t("It does this to busy or shared networks. Switch between Wi-Fi and mobile data, turn off any VPN, then try again.")
+                : status >= 500 ? Tr.t("The website itself reported an error. Try again in a few minutes.")
+                : status == -1 ? Tr.t("The website's certificate couldn't be checked, so nothing was opened. Check the date on your phone, or try another network.")
+                : Tr.t("Check your internet connection, then try again.");
         LinearLayout l = Ui.empty(this, refused || status == -1 ? R.drawable.ic_ban : status >= 500 ? R.drawable.ic_triangle_alert : R.drawable.ic_wifi_off, title, body);
         l.setBackgroundColor(Ui.BG);
         l.setClickable(true);
@@ -289,15 +289,15 @@ public final class LoginActivity extends Screen {
             String a = v == null ? "" : v.replace("\"", "");
             if (a.startsWith("ok ")) {
                 String who = a.substring(3).replaceAll("[^A-Za-z0-9._]", "");
-                hint.setText("Signed in as " + who);
+                hint.setText(Tr.t("Signed in as ") + who);
                 if (!hadLogin) {
                     save(true);
                     return;
                 }
                 checking = true;                         // opened on purpose while signed in: maybe to change account
-                Sheet s = new Sheet(this).title("You're signed in as " + who).message("Use this account, or switch if another one can see what you want to download.");
-                s.button("Use " + who, 0, Btn.PRIMARY, () -> save(true));
-                s.button("Switch account", 0, Btn.TONAL, () -> {
+                Sheet s = new Sheet(this).title(Tr.t("You're signed in as ") + who).message(Tr.t("Use this account, or switch if another one can see what you want to download."));
+                s.button(Tr.t("Use ") + who, 0, Btn.PRIMARY, () -> save(true));
+                s.button(Tr.t("Switch account"), 0, Btn.TONAL, () -> {
                     hadLogin = checking = false;
                     Accounts.signOut(this, site);
                     web.loadUrl(site.loginUrl);
@@ -314,7 +314,7 @@ public final class LoginActivity extends Screen {
                 Accounts.signOut(this, site);
                 web.loadUrl(site.loginUrl);
             } else if (a.equals("no")) {
-                hint.setText("Instagram hasn't finished signing you in. Complete any step it shows above. If the page looks done, tap Save login.");
+                hint.setText(Tr.t("Instagram hasn't finished signing you in. Complete any step it shows above. If the page looks done, tap Save login."));
                 hint.setTextColor(Ui.MUTED);
                 checking = true;
                 web.postDelayed(() -> {
@@ -328,24 +328,24 @@ public final class LoginActivity extends Screen {
     private void refresh() {
         if (finished) return;
         if (pageFailed) {
-            hint.setText("You can also use a cookies.txt file from a computer.");
+            hint.setText(Tr.t("You can also use a cookies.txt file from a computer."));
             hint.setTextColor(Ui.MUTED);
-            done.setText("Try again");
+            done.setText(Tr.t("Try again"));
             return;
         }
         Boolean in = Accounts.webViewSignedIn(site);
         if (Boolean.TRUE.equals(in)) {
             if (!checking) {
-                hint.setText(site.key.equals("instagram.com") ? "Checking your login with Instagram" : "You're signed in. Tap Save login to use it for downloads.");
+                hint.setText(site.key.equals("instagram.com") ? Tr.t("Checking your login with Instagram") : Tr.t("You're signed in. Tap Save login to use it for downloads."));
                 hint.setTextColor(Ui.GREEN);
             }
-            done.setText("Save login");
+            done.setText(Tr.t("Save login"));
             autoFinish();
         } else {
-            hint.setText("Sign in on the page above, with your username and password. The app never saves your password. "
-                    + "Sites can limit accounts used for downloading, so consider a second account.");
+            hint.setText(Tr.t("Sign in on the page above, with your username and password. The app never saves your password. ")
+                    + Tr.t("Sites can limit accounts used for downloading, so consider a second account."));
             hint.setTextColor(Ui.MUTED);
-            done.setText("I'm signed in");
+            done.setText(Tr.t("I'm signed in"));
         }
     }
 
@@ -361,33 +361,33 @@ public final class LoginActivity extends Screen {
     }
 
     private void googleRefused() {
-        Sheet s = new Sheet(this).title("Google won't allow this sign-in")
-                .message("Google often refuses sign-ins from inside other apps. The other way is to export a cookies.txt file "
-                        + "from a browser where you're already signed in, and open it here.");
-        s.button("Use a cookies.txt file", 0, Btn.PRIMARY, this::explainImport);
-        s.button("Keep trying", 0, Btn.TONAL, null);
+        Sheet s = new Sheet(this).title(Tr.t("Google won't allow this sign-in"))
+                .message(Tr.t("Google often refuses sign-ins from inside other apps. The other way is to export a cookies.txt file ")
+                        + Tr.t("from a browser where you're already signed in, and open it here."));
+        s.button(Tr.t("Use a cookies.txt file"), 0, Btn.PRIMARY, this::explainImport);
+        s.button(Tr.t("Keep trying"), 0, Btn.TONAL, null);
         s.show();
     }
 
     private void save(boolean force) {
         if (!force && Boolean.FALSE.equals(Accounts.webViewSignedIn(site))) {
-            Sheet s = new Sheet(this).title("Not signed in yet?")
-                    .message("The page doesn't look signed in to " + site.name + ". Finish signing in first, including any code it asks for.");
-            s.button("Continue signing in", 0, Btn.PRIMARY, null);
-            if (site.key.equals("instagram.com")) s.button("Not now", 0, Btn.TONAL, this::finish);      // without its session cookie there is nothing useful to save
-            else s.button("Save anyway", 0, Btn.TONAL, () -> save(true));
+            Sheet s = new Sheet(this).title(Tr.t("Not signed in yet?"))
+                    .message(Tr.t("The page doesn't look signed in to ") + site.name + Tr.t(". Finish signing in first, including any code it asks for."));
+            s.button(Tr.t("Continue signing in"), 0, Btn.PRIMARY, null);
+            if (site.key.equals("instagram.com")) s.button(Tr.t("Not now"), 0, Btn.TONAL, this::finish);      // without its session cookie there is nothing useful to save
+            else s.button(Tr.t("Save anyway"), 0, Btn.TONAL, () -> save(true));
             s.show();
             return;
         }
         try {
             int n = Accounts.saveFromWebView(this, site, web.getUrl());
             if (n == 0) {
-                Snack.show(this, "Nothing to save yet. Sign in first.");
+                Snack.show(this, Tr.t("Nothing to save yet. Sign in first."));
                 return;
             }
             succeed();
         } catch (Exception e) {
-            Snack.show(this, "Couldn't save the login: " + e.getMessage());
+            Snack.show(this, Tr.t("Couldn't save the login: ") + e.getMessage());
         }
     }
 
@@ -399,20 +399,20 @@ public final class LoginActivity extends Screen {
 
     // ───────────────────────────────────────────── cookies.txt
     private void explainImport() {
-        Sheet s = new Sheet(this).title("Use a cookies.txt file")
-                .message("1. On a computer, open " + site.name + " in a browser where you're signed in.\n\n"
-                        + "2. Export its cookies with an extension that saves the Netscape cookies.txt format.\n\n"
-                        + "3. Send the file to this phone and choose it here.\n\n"
-                        + "Anyone with that file can use your account, so delete it afterwards. Only the " + site.name + " part is kept in the app.");
-        s.button("Choose file", R.drawable.ic_file_text, Btn.PRIMARY, () -> {
+        Sheet s = new Sheet(this).title(Tr.t("Use a cookies.txt file"))
+                .message(Tr.t("1. On a computer, open ") + site.name + Tr.t(" in a browser where you're signed in.\n\n")
+                        + Tr.t("2. Export its cookies with an extension that saves the Netscape cookies.txt format.\n\n")
+                        + Tr.t("3. Send the file to this phone and choose it here.\n\n")
+                        + Tr.t("Anyone with that file can use your account, so delete it afterwards. Only the ") + site.name + Tr.t(" part is kept in the app."));
+        s.button(Tr.t("Choose file"), R.drawable.ic_file_text, Btn.PRIMARY, () -> {
             try {
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_FILE);
             } catch (ActivityNotFoundException e) {
-                Snack.show(this, "This phone has no file picker");
+                Snack.show(this, Tr.t("This phone has no file picker"));
                 closeIfImport();
             }
         });
-        s.button("Cancel", 0, Btn.TONAL, null);
+        s.button(Tr.t("Cancel"), 0, Btn.TONAL, null);
         s.onCancel(this::closeIfImport).show();
     }
 
@@ -436,13 +436,13 @@ public final class LoginActivity extends Screen {
                 succeed();
                 return;
             }
-            err = "That file has no " + site.name + " cookies in it. Make sure you were signed in when exporting, and that it's in Netscape cookies.txt format.";
+            err = Tr.t("That file has no ") + site.name + Tr.t(" cookies in it. Make sure you were signed in when exporting, and that it's in Netscape cookies.txt format.");
         } catch (Exception e) {
-            err = "Couldn't read that file: " + e.getMessage();
+            err = Tr.t("Couldn't read that file: ") + e.getMessage();
         }
-        Sheet s = new Sheet(this).title("Couldn't use that file").message(err);
-        s.button("Choose another", 0, Btn.PRIMARY, this::explainImport);
-        s.button("Close", 0, Btn.TONAL, null);
+        Sheet s = new Sheet(this).title(Tr.t("Couldn't use that file")).message(err);
+        s.button(Tr.t("Choose another"), 0, Btn.PRIMARY, this::explainImport);
+        s.button(Tr.t("Close"), 0, Btn.TONAL, null);
         s.onCancel(this::closeIfImport).show();
     }
 

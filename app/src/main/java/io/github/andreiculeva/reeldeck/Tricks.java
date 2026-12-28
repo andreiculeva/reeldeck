@@ -93,7 +93,7 @@ final class Tricks {
     /** Saves the picture at a moment of the file. */
     static File still(Context c, String path, long at, int h, File dir) throws Exception {
         byte[] png = EditEngine.frame(c, path, at / 1e6, h);
-        if (png.length == 0) throw new IOException("That moment couldn't be captured.");
+        if (png.length == 0) throw new IOException(Tr.t("That moment couldn't be captured."));
         File f = new File(dir, Project.newId() + ".png");
         try (FileOutputStream os = new FileOutputStream(f)) {
             os.write(png);

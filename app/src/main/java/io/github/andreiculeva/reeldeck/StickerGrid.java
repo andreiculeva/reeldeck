@@ -49,7 +49,7 @@ final class StickerGrid extends ViewGroup {
                 z.setMargins(0, 0, Ui.dp(a, 6), Ui.dp(a, 6));
                 f.addView(q, z);
             }
-            f.setContentDescription("Sticker " + (i + 1) + (s.text.isEmpty() ? "" : ", " + s.text) + (s.sound.isEmpty() ? "" : ", with sound"));
+            f.setContentDescription("Sticker " + (i + 1) + (s.text.isEmpty() ? "" : ", " + s.text) + (s.sound.isEmpty() ? "" : Tr.t(", with sound")));
             f.setOnTouchListener(new Drag(s.id));
             f.setOnClickListener(x -> tap.accept(s.id));
             addView(f);

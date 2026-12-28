@@ -59,7 +59,7 @@ final class TimelineView extends View {
         thumbs.clear();
         thumbTimes.clear();
         peaks = null;
-        message = dur > 0 ? "" : "Length unknown";
+        message = dur > 0 ? "" : Tr.t("Length unknown");
         invalidate();
     }
 
@@ -212,7 +212,7 @@ final class TimelineView extends View {
 
     private void wave(Canvas c, float l, float R, float y0, float y1, float d) {
         if (peaks == null || peaks.length == 0) {
-            if (!hasVideo) c.drawText(hasAudio ? "Reading the sound" : "No sound", (l + R) / 2, (y0 + y1) / 2 + 4 * d, text);
+            if (!hasVideo) c.drawText(hasAudio ? Tr.t("Reading the sound") : Tr.t("No sound"), (l + R) / 2, (y0 + y1) / 2 + 4 * d, text);
             return;
         }
         if (hasVideo) {

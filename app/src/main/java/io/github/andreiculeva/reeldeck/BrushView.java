@@ -109,7 +109,7 @@ final class BrushView extends View {
         ghost.setAlpha(70);
         ring.setStyle(Paint.Style.STROKE);
         Ui.ownEdges(this);
-        setContentDescription("Picture");
+        setContentDescription(Tr.t("Picture"));
     }
 
     /** Some phones pad the rows of these bitmaps. */
@@ -749,9 +749,9 @@ final class BrushView extends View {
                     mark[y * w + x] = (mask.a[my * mask.w + mx] & 255) > 24;
                 }
                 if (Heal.fill(q, w, h, mark, () -> false)) px = q;
-                else bad = "There's too little left around it to fill the gap. Mark a smaller part.";
+                else bad = Tr.t("There's too little left around it to fill the gap. Mark a smaller part.");
             } catch (OutOfMemoryError e) {
-                bad = "The phone ran out of memory. Mark a smaller part.";
+                bad = Tr.t("The phone ran out of memory. Mark a smaller part.");
             }
             int[] r = px;
             String b = bad;

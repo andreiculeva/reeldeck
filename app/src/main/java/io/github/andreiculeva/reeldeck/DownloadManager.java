@@ -136,7 +136,7 @@ final class DownloadManager {
                 ytdlpVersion = v == null ? "bundled" : shortVersion(v);
                 engineReady = true;
             } catch (Throwable t) {
-                engineError = "The download engine didn't start. Tap to try again. " + (t.getMessage() == null ? "" : t.getMessage());
+                engineError = Tr.t("The download engine didn't start. Tap to try again. ") + (t.getMessage() == null ? "" : t.getMessage());
             }
             main.post(() -> {
                 changed();
@@ -156,11 +156,11 @@ final class DownloadManager {
                 YoutubeDL.UpdateStatus st = YoutubeDL.getInstance().updateYoutubeDL(app, YoutubeDL.UpdateChannel._STABLE);
                 String v = YoutubeDL.getInstance().versionName(app);
                 if (v != null) ytdlpVersion = shortVersion(v);
-                msg = st == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE ? "yt-dlp is already up to date (" + ytdlpVersion + ")"
-                        : "yt-dlp updated to " + ytdlpVersion;
+                msg = st == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE ? Tr.t("yt-dlp is already up to date (") + ytdlpVersion + ")"
+                        : Tr.t("yt-dlp updated to ") + ytdlpVersion;
             } catch (Throwable t) {
                 // Usually GitHub's hourly limit per network, or no connection
-                msg = "Couldn't update yt-dlp. Check your connection; GitHub also limits how often it can be asked, so try again in an hour.";
+                msg = Tr.t("Couldn't update yt-dlp. Check your connection; GitHub also limits how often it can be asked, so try again in an hour.");
             }
             String m = msg;
             main.post(() -> {
@@ -406,7 +406,7 @@ final class DownloadManager {
 
     private void stop(Job j, Job.St reason) {
         j.cancelReason = reason;
-        j.stage = "Stopping";
+        j.stage = Tr.t("Stopping");
         pool.execute(() -> YoutubeDL.getInstance().destroyProcessById(j.id));
         changed();
     }
@@ -431,7 +431,7 @@ final class DownloadManager {
                     }
                     j.resetForRun();
                     j.status = Job.St.STARTING;
-                    j.stage = "Starting";
+                    j.stage = Tr.t("Starting");
                     toStart.add(j);
                     running++;
                 }
@@ -530,7 +530,7 @@ final class DownloadManager {
         j.cmd = ArgsBuilder.join(shown);
         j.log("");
         j.log("$ " + j.cmd);
-        j.stage = "Reading the link";
+        j.stage = Tr.t("Reading the link");
         changed();
 
         boolean ok = false;
@@ -587,7 +587,7 @@ final class DownloadManager {
 
         // ── success: copy only the final file(s) to the user's folder, then delete the work folder
         j.status = Job.St.SAVING;
-        j.stage = "Saving to " + Storage.label(destUri);
+        j.stage = Tr.t("Saving to ") + Storage.label(destUri);
         changed();
         Set<File> keep = new LinkedHashSet<>();
         for (String line : readLines(printFile)) {
@@ -622,10 +622,10 @@ final class DownloadManager {
             j.status = Job.St.ERROR;
         } else if (keep.isEmpty()) {
             j.status = Job.St.DONE;
-            j.stage = "Already downloaded earlier";
+            j.stage = Tr.t("Already downloaded earlier");
         } else if (saveErr != null && j.outputs.isEmpty()) {
             j.status = Job.St.ERROR;
-            j.error = "Saving failed: " + saveErr;
+            j.error = Tr.t("Saving failed: ") + saveErr;
         } else if (saveErr != null || !j.error.isEmpty()) {
             j.status = Job.St.PARTIAL;
         } else {
@@ -647,7 +647,7 @@ final class DownloadManager {
     }
 
     private static String firstLine(String s) {
-        if (s == null || s.trim().isEmpty()) return "yt-dlp failed";
+        if (s == null || s.trim().isEmpty()) return Tr.t("yt-dlp failed");
         for (String l : s.split("\n")) {
             String t = l.trim();
             if (t.startsWith("ERROR:")) return t.substring(6).trim();
@@ -725,7 +725,7 @@ final class DownloadManager {
             String tag = m.group(1);
             if (STAGES.containsKey(tag)) {
                 j.status = Job.St.PROCESSING;
-                j.stage = STAGES.get(tag);
+                j.stage = Tr.t(STAGES.get(tag));
                 j.speed = 0;
                 j.speedTxt = "";
                 j.eta = "";
@@ -741,11 +741,11 @@ final class DownloadManager {
                         j.title = dot > 0 ? name.substring(0, dot) : name;
                     }
                 } else if (line.contains("has already been downloaded")) {
-                    j.stage = "Already downloaded";
+                    j.stage = Tr.t("Already downloaded");
                     j.progress = 100;
                 }
             } else if (j.status == Job.St.STARTING) {
-                j.stage = "Reading the link";
+                j.stage = Tr.t("Reading the link");
             }
         }
         if (line.startsWith("ERROR:")) j.error = line.substring(6).trim();

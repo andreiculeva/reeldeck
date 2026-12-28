@@ -63,7 +63,7 @@ final class Player {
                     comp.set(project);
                 }
             } catch (Exception e) {
-                main.post(() -> listener.onTrouble("This phone's graphics can't show the preview: " + e.getMessage()));
+                main.post(() -> listener.onTrouble(Tr.t("This phone's graphics can't show the preview: ") + e.getMessage()));
                 return;
             }
             winW = w;
@@ -236,7 +236,7 @@ final class Player {
             return ok;
         } catch (RuntimeException e) {
             String m = String.valueOf(e.getMessage());
-            main.post(() -> listener.onTrouble("The preview had a problem: " + m));
+            main.post(() -> listener.onTrouble(Tr.t("The preview had a problem: ") + m));
             return true;
         }
     }
@@ -321,7 +321,7 @@ final class Player {
                 main.post(() -> {
                     if (!stop) {
                         pause();
-                        listener.onTrouble("Sound couldn't be played: " + e.getMessage());
+                        listener.onTrouble(Tr.t("Sound couldn't be played: ") + e.getMessage());
                     }
                 });
             } finally {

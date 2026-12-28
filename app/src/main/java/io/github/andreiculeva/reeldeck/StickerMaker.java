@@ -87,16 +87,16 @@ final class StickerMaker {
     }
 
     private Made make(StickerSource src, File dir) throws Exception {
-        if (dir.getUsableSpace() < src.n * 4_000_000L + 50_000_000L) throw new IOException("There isn't enough free space on the phone to make this sticker.");
+        if (dir.getUsableSpace() < src.n * 4_000_000L + 50_000_000L) throw new IOException(Tr.t("There isn't enough free space on the phone to make this sticker."));
         Made m = new Made();
         m.note = src.note;
         // 1. Every picture, cut out if asked, kept on disk. Where is there anything to see?
         int n = src.n, w = 0, h = 0;
         int[] box = null;
-        say.accept(o.cut ? "Finding the subject" : n > 1 ? "Reading the pictures" : "Drawing");
+        say.accept(o.cut ? Tr.t("Finding the subject") : n > 1 ? Tr.t("Reading the pictures") : Tr.t("Drawing"));
         try (RandomAccessFile raw = new RandomAccessFile(new File(dir, "a"), "rw"); Cutter.Many cut = o.cut ? Cutter.Many.open(c, say, stop) : null) {
             FileChannel ch = raw.getChannel();
-            if (o.cut && cut == null) m.note = "This phone lacks the Google services that recognise subjects, so only a plain background was removed.";
+            if (o.cut && cut == null) m.note = Tr.t("This phone lacks the Google services that recognise subjects, so only a plain background was removed.");
             int[] px = null;
             ByteBuffer buf = null;
             boolean found = !o.cut || cut == null;
@@ -134,11 +134,11 @@ final class StickerMaker {
                 b.recycle();
                 progress.accept((n > 1 ? .45 : .6) * (i + 1) / n);
             }
-            if (!found) m.note = "No clear subject was found, so the whole picture was kept.";
-            if (box == null) throw new IOException("There is nothing to see in this sticker. Is everything see-through or hidden?");
+            if (!found) m.note = Tr.t("No clear subject was found, so the whole picture was kept.");
+            if (box == null) throw new IOException(Tr.t("There is nothing to see in this sticker. Is everything see-through or hidden?"));
 
             // 2. The finished look, at 512 x 512
-            say.accept("Drawing");
+            say.accept(Tr.t("Drawing"));
             try (RandomAccessFile fin = new RandomAccessFile(new File(dir, "b"), "rw")) {
                 FileChannel out = fin.getChannel();
                 Look look = new Look(box, w, h);
@@ -158,7 +158,7 @@ final class StickerMaker {
                     if (n > 1) progress.accept(.45 + .1 * (i + 1) / n);
                 }
                 // 3. As good as fits
-                say.accept("Shrinking it to WhatsApp's size");
+                say.accept(Tr.t("Shrinking it to WhatsApp's size"));
                 m.webp = new File(c.getCacheDir(), Project.newId() + ".webp");
                 List<Part> parts = parts(out, src, 1);
                 if (parts.size() < 2) still(out, m);
@@ -194,7 +194,7 @@ final class StickerMaker {
         b.clear();
         while (b.hasRemaining()) {
             int k = c.read(b, at);
-            if (k < 0) throw new IOException("A working file is damaged");
+            if (k < 0) throw new IOException(Tr.t("A working file is damaged"));
             at += k;
         }
         b.rewind();
@@ -308,7 +308,7 @@ final class StickerMaker {
     @SuppressWarnings("deprecation")
     private static byte[] press(Bitmap b, int q) throws IOException {
         ByteArrayOutputStream os = new ByteArrayOutputStream(16384);
-        if (!b.compress(Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP, q, os)) throw new IOException("The phone couldn't compress the sticker.");
+        if (!b.compress(Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP, q, os)) throw new IOException(Tr.t("The phone couldn't compress the sticker."));
         return os.toByteArray();
     }
 
@@ -337,7 +337,7 @@ final class StickerMaker {
                 lo = q + 1;
             } else hi = q - 1;
         }
-        if (best == null) throw new IOException("This picture is too detailed for a sticker. Try a simpler one.");
+        if (best == null) throw new IOException(Tr.t("This picture is too detailed for a sticker. Try a simpler one."));
         m.frames = 1;
         Stickers.write(m.webp, best);
     }
@@ -374,7 +374,7 @@ final class StickerMaker {
                 }
                 if (q <= 3) {
                     List<Part> less = parts(f, src, step *= 1.5);
-                    if (less.size() < 2 || round > 14) throw new IOException("This is too much movement for WhatsApp's 500 KB. Make it shorter.");
+                    if (less.size() < 2 || round > 14) throw new IOException(Tr.t("This is too much movement for WhatsApp's 500 KB. Make it shorter."));
                     parts = less;
                     q = 12;
                 } else q = Math.max(2, Math.min(q - 2, (int) (q * Math.pow(limit / (double) d.length, 1.3))));
@@ -431,7 +431,7 @@ final class StickerMaker {
     static Made of(Context c, Project p, long start, long len, Options o, DoubleConsumer progress, BooleanSupplier stop, Consumer<String> say) throws Exception {
         boolean photo = p.kind.equals("photo");
         len = photo ? 0 : Math.min(len, Math.min(Stickers.LONGEST_MS * 1000L, p.total() - start));
-        if (!photo && len < 100_000) throw new IOException("There's nothing to make a sticker of yet.");
+        if (!photo && len < 100_000) throw new IOException(Tr.t("There's nothing to make a sticker of yet."));
         Made m;
         try (StickerSource.Scene s = new StickerSource.Scene(c, p, start, len, StickerSource.rate(len / 1e6, o.feel), photo ? 1024 : 640, stop)) {
             m = new StickerMaker(c, o, x -> progress.accept(x * .94), stop, say).make(s);
@@ -498,7 +498,7 @@ final class StickerMaker {
         });
         watch.interrupt();
         if (stop.getAsBoolean()) err = "Stopped";
-        if (err == null && Stickers.soundProblem(out) != null) err = "The sound couldn't be prepared for WhatsApp.";
+        if (err == null && Stickers.soundProblem(out) != null) err = Tr.t("The sound couldn't be prepared for WhatsApp.");
         if (err == null) return out;
         Storage.deleteTree(out);
         if (stop.getAsBoolean()) throw new Exporter.Stopped();
@@ -513,7 +513,7 @@ final class StickerMaker {
         try {
             byte[] head = new byte[32];
             try (java.io.InputStream s = c.getContentResolver().openInputStream(u)) {
-                if (s == null) throw new IOException("The file can't be opened.");
+                if (s == null) throw new IOException(Tr.t("The file can't be opened."));
                 int k, got = 0;
                 while (got < head.length && (k = s.read(head, got, head.length - got)) > 0) got += k;
             }
@@ -524,7 +524,7 @@ final class StickerMaker {
                     int k;
                     long all = 0;
                     while ((k = s.read(b)) > 0) {
-                        if ((all += k) > 60_000_000) throw new IOException("This file is too big for a sticker.");
+                        if ((all += k) > 60_000_000) throw new IOException(Tr.t("This file is too big for a sticker."));
                         os.write(b, 0, k);
                     }
                 }
@@ -560,7 +560,7 @@ final class StickerMaker {
             if (m.image) try (StickerSource s = new StickerSource.Still(PhotoTools.open(m.path, false))) {
                 return new StickerMaker(c, o, x -> progress.accept(.2 + x * .8), stop, say).make(s);
             }
-            if (!m.video) throw new IOException("A sticker needs a picture or a video. You can add a sound to a sticker afterwards.");
+            if (!m.video) throw new IOException(Tr.t("A sticker needs a picture or a video. You can add a sound to a sticker afterwards."));
             p.clear = true;
             p.clips.add(Projects.clip(m));
             return of(c, p, 0, p.total(), o, x -> progress.accept(.2 + x * .8), stop, say);

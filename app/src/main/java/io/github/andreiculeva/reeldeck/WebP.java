@@ -111,13 +111,13 @@ final class WebP {
             at = d + n + (n & 1);
         }
         if (!f.animated) {
-            if (one.w == 0) throw new IOException("This WebP picture is damaged");
+            if (one.w == 0) throw new IOException(Tr.t("This WebP picture is damaged"));
             one.data = pic.toByteArray();
             f.frames.add(one);
             f.w = one.w;
             f.h = one.h;
         }
-        if (f.frames.isEmpty()) throw new IOException("This WebP picture is damaged");
+        if (f.frames.isEmpty()) throw new IOException(Tr.t("This WebP picture is damaged"));
         return f;
     }
 

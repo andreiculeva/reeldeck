@@ -37,7 +37,7 @@ final class Segmented extends FrameLayout {
                 ((LinearLayout.LayoutParams) ic.getLayoutParams()).setMarginEnd(Ui.dp(c, 7));
                 cell.addView(ic);
             }
-            TextView t = Ui.text(c, labels[i], 14, Ui.MUTED, true);
+            TextView t = Ui.text(c, Tr.t(labels[i]), 14, Ui.MUTED, true);
             t.setSingleLine(true);
             cell.addView(t);
             cell.setOnClickListener(v -> {

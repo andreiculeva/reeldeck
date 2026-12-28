@@ -142,9 +142,9 @@ final class EditEngine {
         try {
             for (String p : s.split(":")) t = t * 60 + Double.parseDouble(p);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid time '" + s + "' — use seconds or [hh:]mm:ss");
+            throw new IllegalArgumentException(Tr.f("Invalid time '%s'. Use seconds or hours:minutes:seconds.", s));
         }
-        if (t < 0) throw new IllegalArgumentException("Invalid time '" + s + "'");
+        if (t < 0) throw new IllegalArgumentException(Tr.f("Invalid time '%s'. Use seconds or hours:minutes:seconds.", s));
         return t;
     }
 
@@ -187,14 +187,14 @@ final class EditEngine {
         double s = e.start.trim().isEmpty() ? 0.0 : parseTime(e.start);
         Double en = parseTime(e.end);
         if (duration != null && en != null && en >= duration) en = null;
-        if (duration != null && s >= duration) throw new IllegalArgumentException("Start is after the end of the file");
-        if (en != null && en <= s) throw new IllegalArgumentException("End must be after start");
+        if (duration != null && s >= duration) throw new IllegalArgumentException(Tr.t("Start is after the end of the file"));
+        if (en != null && en <= s) throw new IllegalArgumentException(Tr.t("End must be after start"));
         List<Double[]> segs = new ArrayList<>();
         segs.add(new Double[]{s, en});
         Double a = parseTime(e.cutFrom), b = parseTime(e.cutTo);
-        if ((a == null) != (b == null)) throw new IllegalArgumentException("Fill in both 'cut from' and 'cut to' (or neither)");
+        if ((a == null) != (b == null)) throw new IllegalArgumentException(Tr.t("Fill in both 'cut from' and 'cut to' (or neither)"));
         if (a != null) {
-            if (b <= a) throw new IllegalArgumentException("'Cut to' must be after 'cut from'");
+            if (b <= a) throw new IllegalArgumentException(Tr.t("'Cut to' must be after 'cut from'"));
             List<Double[]> out = new ArrayList<>();
             for (Double[] seg : segs) {
                 double x = seg[0];
@@ -210,7 +210,7 @@ final class EditEngine {
             segs = new ArrayList<>();
             for (Double[] seg : out) if (seg[1] == null || seg[1] - seg[0] > 0.01) segs.add(seg);
         }
-        if (segs.isEmpty()) throw new IllegalArgumentException("Nothing is left after trimming/cutting");
+        if (segs.isEmpty()) throw new IllegalArgumentException(Tr.t("Nothing is left after trimming/cutting"));
         return segs;
     }
 
@@ -271,9 +271,9 @@ final class EditEngine {
         double speed = Math.min(4.0, Math.max(0.25, sp));
         Double kept = keptDuration(segs, dur);
         Double outDur = kept != null && kept > 0 ? kept / speed : null;
-        if (audioOut && !info.hasAudio) throw new IllegalArgumentException("This file has no audio track to convert");
-        if (!info.hasAudio && !info.hasVideo) throw new IllegalArgumentException("No audio or video stream found");
-        if (key.equals("gif") && !info.hasVideo) throw new IllegalArgumentException("A GIF needs a video — this file has no picture");
+        if (audioOut && !info.hasAudio) throw new IllegalArgumentException(Tr.t("This file has no audio track to convert"));
+        if (!info.hasAudio && !info.hasVideo) throw new IllegalArgumentException(Tr.t("No audio or video stream found"));
+        if (key.equals("gif") && !info.hasVideo) throw new IllegalArgumentException(Tr.t("A GIF needs a video — this file has no picture"));
         List<String> a = new ArrayList<>(Arrays.asList("-hide_banner", "-nostdin", "-y", "-v", "error", "-progress", "pipe:1", "-nostats"));
         List<String> meta = new ArrayList<>();
         add(meta, "-map_metadata", e.keepMeta ? "0" : "-1");
@@ -284,8 +284,8 @@ final class EditEngine {
         boolean coverCapable = key.equals("mp3") || key.equals("m4a") || key.equals("alac") || key.equals("flac");
 
         boolean cropped = info.hasVideo && !audioOut && (!CropMath.isFull(e.crop) || e.outW > 0);
-        if (cropped && e.fastCopy) notes.add("Fast cut can't crop, so the video was re-encoded.");
-        if (audioOut && e.crop != null && info.hasVideo) notes.add("Crop ignored: the output is audio only.");
+        if (cropped && e.fastCopy) notes.add(Tr.t("Fast cut can't crop, so the video was re-encoded."));
+        if (audioOut && e.crop != null && info.hasVideo) notes.add(Tr.t("Crop ignored: the output is audio only."));
 
         // ── fast lossless cut
         if (e.fastCopy && !cropped) {
@@ -308,9 +308,9 @@ final class EditEngine {
                 a.addAll(meta);
                 if (key.equals("mp4") || key.equals("mov") || key.equals("m4a")) add(a, "-movflags", "+faststart");
                 a.add(dst);
-                return new Result(a, kept, Collections.singletonList("Fast cut: streams copied, cut points snap to keyframes; other edits ignored."));
+                return new Result(a, kept, Collections.singletonList(Tr.t("Fast cut: cuts land on the nearest key frame, and other edits are left out.")));
             }
-            notes.add("Fast cut can't remove a middle section — re-encoding instead.");
+            notes.add(Tr.t("Fast cut can't remove a middle section, so the file was re-encoded."));
         }
 
         boolean single = segs.size() == 1;
@@ -409,13 +409,13 @@ final class EditEngine {
                 fc.add(vsrc + (vf.isEmpty() ? "null" : join(vf, ",")) + "[vout]");
             }
         }
-        if (fo > 0 && outDur == null) notes.add("Fade-out skipped: the length of the file is unknown.");
+        if (fo > 0 && outDur == null) notes.add(Tr.t("Fade-out skipped: the length of the file is unknown."));
 
         if (!fc.isEmpty()) add(a, "-filter_complex", join(fc, ";"));
         if (vOk) {
             if (copyVideo) {
                 add(a, "-map", "0:v:0", "-c:v", "copy");
-                notes.add("Video stream copied without re-encoding (nothing changes it).");
+                notes.add(Tr.t("The picture was copied without losing quality."));
             } else add(a, "-map", "[vout]");
         }
         if (aOk) add(a, "-map", "[aout]");
@@ -568,7 +568,7 @@ final class EditEngine {
         p.waitFor();
         String out = sb.toString();
         int brace = out.indexOf('{');
-        if (brace < 0) throw new Exception(out.trim().isEmpty() ? "ffprobe could not read the file" : out.trim());
+        if (brace < 0) throw new Exception(out.trim().isEmpty() ? Tr.t("ffprobe could not read the file") : out.trim());
         JSONObject d = new JSONObject(out.substring(brace));
         MediaInfo info = new MediaInfo();
         JSONObject fmt = d.optJSONObject("format");

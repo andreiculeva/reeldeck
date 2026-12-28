@@ -230,7 +230,7 @@ final class TrackView extends View {
             icon(c, note, tx + 7 * d, t + soundH() * d / 2, 15);
             text.setColor(Ui.MUTED);
             text.setTextSize(13 * d);
-            c.drawText("Add music", tx + 22 * d, t + soundH() * d / 2 + 4.5f * d, text);
+            c.drawText(Tr.t("Add music"), tx + 22 * d, t + soundH() * d / 2 + 4.5f * d, text);
             text.setTextSize(11.5f * d);
         }
         selected(c, p);
@@ -368,7 +368,7 @@ final class TrackView extends View {
         }
         text.setColor(Ui.FG);
         text.setTextSize(12.5f * d);
-        String s = l.kind.equals("text") ? l.text.replace('\n', ' ') : l.kind.equals("shape") ? "" : l.kind.equals("video") ? "Video" : "Picture";
+        String s = l.kind.equals("text") ? l.text.replace('\n', ' ') : l.kind.equals("shape") ? "" : l.kind.equals("video") ? "Video" : Tr.t("Picture");
         c.drawText(s, tx, y + h / 2 + 4.5f * d, text);
         text.setTextSize(11.5f * d);
         c.restore();

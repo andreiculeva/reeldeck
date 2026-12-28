@@ -46,7 +46,7 @@ final class Cutter {
                     process(s, b, done, over);
                     return;
                 }
-                status.accept("Getting the cut-out tool from Google. This happens only once.");
+                status.accept(Tr.t("Getting the cut-out tool from Google. This happens only once."));
                 m.installModules(ModuleInstallRequest.newBuilder().addApi(s).build())
                         .addOnSuccessListener(x -> await(main, m, s, b, 45, done, over))
                         .addOnFailureListener(e -> over.accept(null));
@@ -59,7 +59,7 @@ final class Cutter {
     private static void await(Handler main, ModuleInstallClient m, SubjectSegmenter s, Bitmap b, int tries, Found done, Consumer<String> fail) {
         m.areModulesAvailable(s).addOnSuccessListener(r -> {
             if (r.areModulesAvailable()) process(s, b, done, fail);
-            else if (tries == 0) fail.accept("The cut-out tool is still downloading. Check the connection and try again in a minute.");
+            else if (tries == 0) fail.accept(Tr.t("The cut-out tool is still downloading. Check the connection and try again in a minute."));
             else main.postDelayed(() -> await(main, m, s, b, tries - 1, done, fail), 1500);
         }).addOnFailureListener(e -> fail.accept(null));
     }
@@ -68,14 +68,14 @@ final class Cutter {
         s.process(InputImage.fromBitmap(b, 0)).addOnSuccessListener(r -> {
             FloatBuffer f = r.getForegroundConfidenceMask();
             if (f == null || f.capacity() < b.getWidth() * b.getHeight()) {
-                fail.accept("No clear subject was found. Use the brush, the outline or the wand instead.");
+                fail.accept(Tr.t("No clear subject was found. Use the brush, the outline or the wand instead."));
                 return;
             }
             float most = 0;
             for (int i = 0; i < b.getWidth() * b.getHeight(); i += 7) most = Math.max(most, f.get(i));
-            if (most < .5f) fail.accept("No clear subject was found. Use the brush, the outline or the wand instead.");
+            if (most < .5f) fail.accept(Tr.t("No clear subject was found. Use the brush, the outline or the wand instead."));
             else done.mask(f, b.getWidth(), b.getHeight());
-        }).addOnFailureListener(e -> fail.accept("The subject couldn't be found: " + e.getMessage()));
+        }).addOnFailureListener(e -> fail.accept(Tr.t("The subject couldn't be found: ") + e.getMessage()));
     }
 
     /** For many pictures in a row, on a worker thread: waits for each answer. */
@@ -99,7 +99,7 @@ final class Cutter {
                     return null;
                 }
                 if (!there) {
-                    say.accept("Getting the cut-out tool from Google. This happens only once.");
+                    say.accept(Tr.t("Getting the cut-out tool from Google. This happens only once."));
                     m.installModules(ModuleInstallRequest.newBuilder().addApi(s).build());
                     for (int i = 0; i < 60 && !Boolean.TRUE.equals(there); i++) {
                         android.os.SystemClock.sleep(1500);
@@ -111,7 +111,7 @@ final class Cutter {
                     }
                     if (!Boolean.TRUE.equals(there)) {
                         s.close();
-                        throw new java.io.IOException("The cut-out tool is still downloading. Check the connection and try again in a minute, or make the sticker without cutting out the subject.");
+                        throw new java.io.IOException(Tr.t("The cut-out tool is still downloading. Check the connection and try again in a minute, or make the sticker without cutting out the subject."));
                     }
                 }
                 return new Many(s);

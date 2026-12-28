@@ -310,7 +310,7 @@ final class Sheet {
     static void confirm(Activity a, String title, String body, String action, Runnable r) {
         Sheet s = new Sheet(a).title(title).message(body);
         s.button(action, 0, Btn.DANGER, r);
-        s.button("Cancel", 0, Btn.GHOST, null);
+        s.button(Tr.t("Cancel"), 0, Btn.GHOST, null);
         s.show();
     }
 
@@ -345,7 +345,7 @@ final class Sheet {
         Sheet s = new Sheet(a).title(title);
         TextView t = code(a, text);
         s.add(t);
-        s.button("Copy", R.drawable.ic_copy, Btn.TONAL, () -> copy(a, text));
+        s.button(Tr.t("Copy"), R.drawable.ic_copy, Btn.TONAL, () -> copy(a, text));
         s.show();
     }
 
@@ -362,6 +362,6 @@ final class Sheet {
     static void copy(Activity a, String s) {
         ClipboardManager cm = a.getSystemService(ClipboardManager.class);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("text", s));
-        Snack.show(a, "Copied");
+        Snack.show(a, Tr.t("Copied"));
     }
 }
