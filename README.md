@@ -14,6 +14,8 @@ Download, edit, compress and create media on one Android phone. Everything runs 
 
 Files move between the sections: a download can be edited, made smaller, turned into a sticker or a music video from its menu, and so can everything in the library and every file shared from another app.
 
+Tablets and foldables get their own layout: sections along the left edge, and an editor whose options stay open next to the picture.
+
 Long jobs go on with the app closed. If the app is killed in the middle, it takes the video up again from the last finished part.
 
 ## How it is built
@@ -31,7 +33,7 @@ Long jobs go on with the app closed. If the app is killed in the middle, it take
 
 ## Tests
 
-Each push to `main` or `dev` builds the app and uses it on emulated phones with Android 10 to 16: downloads, all editors, stickers, compression and visuals with crashes and pauses in the middle, files going from section to section, and thousands of random taps. The exported files are measured. Pictures of the last run are on the `results-…` branches. `[test: together, studio]` in a commit message runs only those, `[test: none]` only builds.
+Each push to `main` or `dev` builds the app and uses it on emulated phones with Android 10 to 16: downloads, all editors, stickers, compression and visuals with crashes and pauses in the middle, files going from section to section, every screen on a tablet, a foldable and a phone on its side, and thousands of random taps. The exported files are measured. Pictures of the last run are on the `results-…` branches. `[test: together, studio]` in a commit message runs only those, `[test: none]` only builds.
 
 The signing key is in a draft release that only people with write access can see. Do not publish or delete it.
 

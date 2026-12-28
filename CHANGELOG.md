@@ -10,6 +10,7 @@ yt-dlp Studio and Dropframe in one app.
 - The video editor can export to a chosen file size and says what that does to the picture
 - Every file offers the same next steps: edit, make smaller, convert, sticker, music video
 - One entry in the share menu that asks what to do with the file
-- A strip above the sections shows what is being made
+- A strip at the bottom shows what is being made, whichever section is open
+- On tablets, foldables and phones on their side the sections are along the left edge, and pages use the room; turning the screen keeps typed links, choices and selections
 - Everything is saved in one folder, or in the one you choose
 - English and Italian
