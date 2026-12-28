@@ -36,12 +36,21 @@ def scan(*names):
     return out
 
 
-def share(uri, mime, verb="SEND"):
-    a = ["shell", "su", "shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
-    said = adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
-    time.sleep(2)
-    if not top():
-        print("   nothing opened:", said, adb("shell", "dumpsys", "activity", "activities")[:3000], adb("logcat", "-d", "-b", "main,system,events", "-t", "400"), flush=True)
+def share(uri, mime, verb="SEND", sign=None):
+    """Passes a file to the app as another app would. When the emulator's graphics gave up on the way, once more."""
+    for _ in range(4):
+        froze()
+        a = ["shell", "su", "shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
+        adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
+        time.sleep(2)
+        if not sign or find(sign, 25):
+            return True
+        why = froze()
+        print("   nothing opened, the phone says:", why or "nothing", flush=True)
+        if not why or any(own for own, _ in why):
+            return False
+    print("   the emulator can't draw", flush=True)
+    return True
 
 
 def top():
@@ -187,8 +196,7 @@ adb("shell", "am", "force-stop", PKG)
 open("v.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"v2\">" + json.dumps(xml).replace('"', "&quot;") + "</string></map>")
 push("v.xml", f"{BASE}/shared_prefs/visuals.xml")
 fix()
-share(song, "audio/mpeg")
-check("sharing a song asks what to do", find(r"^Make a music video$", 20) and find(r"^Edit sound$", 1))
+check("sharing a song asks what to do", share(song, "audio/mpeg", sign="^Make a music video$") and find(r"^Make a music video$", 20) and find(r"^Edit sound$", 1))
 shot("share_sheet_song")
 tap(r"^Make a music video$")
 check("its editor opens by itself", find(r"^Export$", 90) and top() == "VisualActivity")

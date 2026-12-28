@@ -90,6 +90,21 @@ def tap_below(pat, above, wait=10):
     return False
 
 
+def froze():
+    """What the phone wrote down each time it closed the app because it no longer answered: (by its own doing, the stack).
+    On an emulator the drawing thread can wait many seconds for the pretended graphics chip, and the main thread for the
+    drawing thread, without a single line of the app being involved. The notes are thrown away once read."""
+    out = []
+    for f in adb("shell", "ls", "/data/anr").split():
+        x = adb("shell", "cat", f"/data/anr/{f}")
+        if f"Cmd line: {PKG}" in x:
+            x = x[x.find(f"Cmd line: {PKG}"):]
+            part = lambda t: x[x.find(f'"{t}" '):][:6000].split("\n\n")[0] if f'"{t}" ' in x else ""
+            out.append(("at " + PKG in part("main") or "qemu_pipe" not in part("RenderThread"), part("main") + "\n\n" + part("RenderThread")))
+        adb("shell", "rm", "-f", f"/data/anr/{f}")
+    return out
+
+
 def check(name, ok):
     results.append((name, bool(ok)))
     print(("PASS " if ok else "FAIL ") + name, flush=True)

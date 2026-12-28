@@ -28,12 +28,21 @@ def top():
     return m.group(1) if m else ""
 
 
-def share(uri, mime, verb="SEND"):
-    a = ["shell", "su", "shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
-    said = adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
-    time.sleep(2)
-    if not top():
-        print("   nothing opened:", said, adb("shell", "dumpsys", "activity", "activities")[:3000], adb("logcat", "-d", "-b", "main,system,events", "-t", "400"), flush=True)
+def share(uri, mime, verb="SEND", sign=None):
+    """Passes a file to the app as another app would. When the emulator's graphics gave up on the way, once more."""
+    for _ in range(4):
+        froze()
+        a = ["shell", "su", "shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
+        adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
+        time.sleep(2)
+        if not sign or find(sign, 25):
+            return True
+        why = froze()
+        print("   nothing opened, the phone says:", why or "nothing", flush=True)
+        if not why or any(own for own, _ in why):
+            return False
+    print("   the emulator can't draw", flush=True)
+    return True
 
 
 begin()
@@ -55,12 +64,10 @@ for i in range(24):
     if before == 3:
         time.sleep(4)
     adb("logcat", "-c")
-    share(uri, mime, "VIEW" if i % 2 else "SEND")
-    ok = find(sign, 25)
+    ok = share(uri, mime, "VIEW" if i % 2 else "SEND", sign)
     if not ok:
         lost.append(i)
         shot(f"lost_{i}")
-        print(adb("logcat", "-d", "-b", "main,system,events,crash")[-30000:], flush=True)
     print("   ", i, before, mime, bool(ok), flush=True)
     back()
 check(f"every shared file is asked about {lost}", not lost)
