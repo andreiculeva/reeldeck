@@ -323,9 +323,12 @@ def crashed():
     finished(); log = adb("logcat", "-d", "-s", "Reeldeck:V", check=False); tell(log)
     if "Going on after part 0" in log: raise RuntimeError("it began from the start again")
     sh("input keyevent 224; wm dismiss-keyguard"); library(); time.sleep(6); shot("crashed")
-    if find("Reeldeck was closed") is None: raise RuntimeError("the app does not say that it crashed")
+    # Before Android 11 a phone does not say why an app ended, and the app does not guess
+    if int(sh("getprop ro.build.version.sdk")) >= 30:
+        if find("Reeldeck was closed") is None: raise RuntimeError("the app does not say that it crashed")
+        tap("OK"); time.sleep(2)
     whole(fetch(before, "crashed.mp4"), "ci/clip.mp4")
-    tap("OK"); time.sleep(2); tap("Close"); time.sleep(2)
+    tap("Close"); time.sleep(2)
 
 def stopped():
     """Stop, continue later, and save only what is there."""
