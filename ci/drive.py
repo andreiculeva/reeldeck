@@ -8,7 +8,11 @@ results, n = [], 0
 
 
 def adb(*a, binary=False, timeout=90):
-    r = subprocess.run(["adb", *a], capture_output=True, timeout=timeout)
+    try:
+        r = subprocess.run(["adb", *a], capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:                   # a long export can leave the emulator no time to answer
+        print("   no answer:", " ".join(a)[:80], flush=True)
+        return b"" if binary else ""
     return r.stdout if binary else r.stdout.decode("utf-8", "replace")
 
 

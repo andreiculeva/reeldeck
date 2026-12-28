@@ -130,7 +130,7 @@ if find(r"^Plays anywhere", 1):
 tap(r"^720p$|^480p$", 2)
 shot("compress_smaller_picture")
 was = files()
-check("compressing starts and the library shows it", tap(r"^Compress$") and find(r"^Compressing|^Video saved$", 20))
+check("compressing starts and the library shows it", tap(r"^Compress$") and find(r"^Compressing|^Video saved$", 60))
 shot("compressing")
 check("compressing finishes", wait_saved())
 shot("compressed")
