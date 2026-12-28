@@ -30,6 +30,8 @@ final class PartDialog implements Player.Listener, PartView.Host {
     private final FrameLayout stage;
     private final LinearLayout root, low;
     private final Runnable cancel;
+    /** One of the little pictures, until the video itself is there. */
+    private ImageView still;
     private Player player;
     /** Should be playing, whatever the player does right now; the last jump back hasn't arrived yet. */
     private boolean on = true, jumped, over;
@@ -114,6 +116,9 @@ final class PartDialog implements Player.Listener, PartView.Host {
                 }
             });
             stage.addView(view, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
+            still = new ImageView(a);
+            still.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            stage.addView(still, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         }
         stage.addView(play, new FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER));
         stage.setOnClickListener(v -> toggle());
@@ -221,6 +226,18 @@ final class PartDialog implements Player.Listener, PartView.Host {
 
     private void redraw() {
         part.invalidate();
+        if (still == null || p.clips.isEmpty()) return;
+        Project.Clip k = p.clips.get(0);
+        Bitmap b = strips.near(k.path, k.srcAt(part.start));
+        if (b != null) still.setImageBitmap(b);
+    }
+
+    @Override
+    public void onPicture() {
+        if (still == null) return;
+        ImageView v = still;
+        still = null;
+        v.animate().alpha(0).setDuration(120).withEndAction(() -> stage.removeView(v));
     }
 
     // ───────────────────────────────────────────── playing

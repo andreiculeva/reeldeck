@@ -12,7 +12,7 @@ fix()
 
 
 def busy(name):
-    print(name, adb("shell", "top", "-H", "-b", "-n", "1", "-m", "14", "-o", "PID,%CPU,THREAD,CMDLINE"), flush=True)
+    print(name, adb("shell", "top", "-H", "-b", "-n", "1", "-m", "14"), flush=True)
 
 
 def part(name):
@@ -27,9 +27,11 @@ def part(name):
         if c and max(c) > 60:
             seen = time.time() - t0
             break
-        busy(name)
-        time.sleep(1)
-    print(adb("logcat", "-d", "-s", "Studio", "AndroidRuntime", "CCodec", "MediaCodec"), flush=True)
+    time.sleep(12)
+    shot(name + "_later")
+    im = Image.open(f"shots/{drive.n:02d}_{name}_later.png").convert("RGB")
+    check(f"{name}: and it stays", max(im.getpixel((im.width // 2, im.height // 4))) > 60)
+    print(adb("logcat", "-d", "-s", "Studio", "AndroidRuntime"), flush=True)
     check(f"{name}: the first picture is there soon ({seen})", seen and seen < 12)
     back()
     back()

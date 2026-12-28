@@ -22,6 +22,10 @@ final class Player {
         void onPlaying(boolean on);
 
         void onTrouble(String what);
+
+        /** The first picture is on screen. */
+        default void onPicture() {
+        }
     }
 
     private final Context c;
@@ -42,7 +46,7 @@ final class Player {
     /** Loudness of what was just mixed, 0..1. */
     volatile float left, right;
     private volatile Sound sound;
-    private boolean drawing;
+    private boolean drawing, seen;
     private int tries;
 
     Player(Context ctx, Listener l) {
@@ -233,6 +237,10 @@ final class Player {
             boolean ok = comp.draw(t, winW, winH, budget, false, stop);
             comp.show(winW, winH);
             egl.swap();
+            if (!seen && !comp.hole) {
+                seen = true;
+                main.post(listener::onPicture);
+            }
             return ok;
         } catch (RuntimeException e) {
             String m = String.valueOf(e.getMessage());

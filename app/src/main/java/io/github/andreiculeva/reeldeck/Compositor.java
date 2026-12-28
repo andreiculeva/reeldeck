@@ -49,6 +49,8 @@ final class Compositor {
     private final Set<String> using = new HashSet<>();
     private Project p = new Project();
     private boolean complete;
+    /** The last moment drawn has a clip in it that has nothing to show yet. */
+    boolean hole;
     private long budgetEnd;
     private boolean exact;
     private BooleanSupplier stop;
@@ -81,6 +83,7 @@ final class Compositor {
      */
     boolean draw(long t, int W, int H, long budget, boolean export, BooleanSupplier giveUp) {
         complete = true;
+        hole = false;
         exact = export;
         stop = giveUp;
         budgetEnd = SystemClock.uptimeMillis() + budget;
@@ -207,6 +210,7 @@ final class Compositor {
             boolean ok = v.show(src, budget(), stop);
             complete &= ok || v.failed();
             if (!v.pictured()) {                                 // nothing decoded yet
+                hole = !v.failed();
                 to.target();
                 background();
                 return;

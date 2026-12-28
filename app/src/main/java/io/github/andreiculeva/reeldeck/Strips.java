@@ -65,7 +65,7 @@ final class Strips {
     }
 
     /** What's shown until the right picture is there: the one closest in time, never one from the other end of the video. */
-    private Bitmap near(String path, long at) {
+    Bitmap near(String path, long at) {
         synchronized (made) {
             TreeSet<Long> all = made.get(path);
             while (all != null && !all.isEmpty()) {
