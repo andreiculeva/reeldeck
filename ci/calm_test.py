@@ -11,8 +11,8 @@ for i in range(14):
     t0 = time.time()
     ok = find(r"^Paste link$", 20)
     print("   ", i, bool(ok), f"{time.time() - t0:.1f} s", flush=True)
-    for mine, stack in froze():
-        print("   it stopped answering,", "by its own doing:" if mine else "waiting for the emulator's graphics:", stack, flush=True)
+    for mine, notes in froze():
+        print("   it stopped answering,", "by its own doing:" if mine else "waiting for the emulator's graphics:", notes, flush=True)
         own.append(mine)
     if not ok:
         shot(f"gone_{i}")

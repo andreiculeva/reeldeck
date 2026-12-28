@@ -118,6 +118,7 @@ final class PartDialog implements Player.Listener, PartView.Host {
             stage.addView(view, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
             still = new ImageView(a);
             still.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            still.setBackgroundColor(Ui.BG);                     // a window that hasn't been drawn in yet is black
             stage.addView(still, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         }
         stage.addView(play, new FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER));

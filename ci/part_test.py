@@ -18,12 +18,13 @@ def busy(name):
 def part(name):
     adb("logcat", "-c")
     adb("shell", "am", "start", "-n", f"{PKG}/.PackActivity", "--esal", "uris", f"file://{BASE}/cache/t/holiday.mp4")
-    seen, t0 = None, time.time()
+    seen, black, t0 = None, False, time.time()
     while time.time() - t0 < 45:
         shot(name)
         im = Image.open(f"shots/{drive.n:02d}_{name}.png").convert("RGB")
         c = im.getpixel((im.width // 2, im.height // 4))
         print(f"   {time.time() - t0:.1f} s: {c}", flush=True)
+        black |= c == (0, 0, 0)
         if c and max(c) > 60:
             seen = time.time() - t0
             break
@@ -32,7 +33,8 @@ def part(name):
     im = Image.open(f"shots/{drive.n:02d}_{name}_later.png").convert("RGB")
     check(f"{name}: and it stays", max(im.getpixel((im.width // 2, im.height // 4))) > 60)
     print(adb("logcat", "-d", "-s", "Studio", "AndroidRuntime"), flush=True)
-    check(f"{name}: the first picture is there soon ({seen})", seen and seen < 12)
+    check(f"{name}: the first picture is there soon ({seen})", seen and seen < 25)
+    check(f"{name}: never a black box", not black)
     back()
     back()
 

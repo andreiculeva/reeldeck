@@ -90,17 +90,27 @@ def tap_below(pat, above, wait=10):
     return False
 
 
+def stack(notes, thread):
+    """One thread's part of what the phone wrote down when it closed an app that no longer answered."""
+    return notes[notes.find(f'"{thread}" '):][:6000].split("\n\n")[0] if f'"{thread}" ' in notes else ""
+
+
+def own_doing(notes):
+    """Whether the app itself kept the main thread busy. Under load an emulator's pretended graphics chip takes many
+    seconds, and then the main thread waits for Android's drawing thread (libhwui), or sits idle while the system can't
+    get its window on screen (nativePollOnce), without a single line of the app being involved."""
+    main = stack(notes, "main")
+    return "at " + PKG in main or not ("libhwui.so" in main or "nativePollOnce" in main)
+
+
 def froze():
-    """What the phone wrote down each time it closed the app because it no longer answered: (by its own doing, the stack).
-    On an emulator the drawing thread can wait many seconds for the pretended graphics chip, and the main thread for the
-    drawing thread, without a single line of the app being involved. The notes are thrown away once read."""
+    """Each time the phone closed the app because it no longer answered: (by its own doing, the stacks). Notes are thrown away once read."""
     out = []
     for f in adb("shell", "ls", "/data/anr").split():
         x = adb("shell", "cat", f"/data/anr/{f}")
         if f"Cmd line: {PKG}" in x:
             x = x[x.find(f"Cmd line: {PKG}"):]
-            part = lambda t: x[x.find(f'"{t}" '):][:6000].split("\n\n")[0] if f'"{t}" ' in x else ""
-            out.append(("at " + PKG in part("main") or "qemu_pipe" not in part("RenderThread"), part("main") + "\n\n" + part("RenderThread")))
+            out.append((own_doing(x), stack(x, "main") + "\n\n" + stack(x, "RenderThread")))
             if not out[-1][0]:
                 open("shots/gave_up", "w").close()          # see run.sh
         adb("shell", "rm", "-f", f"/data/anr/{f}")
@@ -113,8 +123,8 @@ def check(name, ok):
     if not ok:
         shot("FAIL_" + re.sub(r"\W+", "_", name)[:40])
         print("   on screen:", [t for t, _, _ in nodes() if t][:40], flush=True)
-        for own, stack in froze():
-            print("   it stopped answering,", "by its own doing:" if own else "waiting for the emulator's graphics:", stack[:9000], flush=True)
+        for own, notes in froze():
+            print("   it stopped answering,", "by its own doing:" if own else "waiting for the emulator's graphics:", notes[:9000], flush=True)
     return ok
 
 

@@ -15,12 +15,8 @@ time.sleep(15)
 
 
 def ours(out):
-    """Whether the app froze by its own doing. On an emulator the drawing thread can wait seconds for the pretended
-    graphics chip, and the main thread for the drawing thread, without a single line of the app being involved."""
-    if "NOT RESPONDING: " + PKG not in out:
-        return False
-    part = lambda t: out[out.find(f'"{t}" '):][:6000].split("\n\n")[0] if f'"{t}" ' in out else ""
-    return "at " + PKG in part("main") or "qemu_pipe" not in part("RenderThread")
+    """Whether the app froze by its own doing, going by the notes in monkey's report."""
+    return "NOT RESPONDING: " + PKG in out and own_doing(out)
 
 
 starts = [("main", []), ("editor", ["studio"]), ("converter", ["convert"]), ("visuals", ["visuals"]), ("stickers", ["stickers"]), ("library", ["library"])]
