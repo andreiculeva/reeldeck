@@ -1,5 +1,5 @@
 """Taps, looks and checks: shared by the emulator tests."""
-import os, re, subprocess, sys, time
+import atexit, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 PKG = "io.github.andreiculeva.reeldeck"
@@ -14,6 +14,15 @@ def adb(*a, binary=False, timeout=90):
         print("   no answer:", " ".join(a)[:80], flush=True)
         return b"" if binary else ""
     return r.stdout if binary else r.stdout.decode("utf-8", "replace")
+
+
+@atexit.register
+def last_words():
+    """However a test ends, what the phone had to say about it is kept."""
+    try:
+        open("shots/end.txt", "w").write(adb("logcat", "-d", "-b", "crash")[-100000:] + "\n\n" + adb("logcat", "-d", "-b", "main,system")[-1500000:])
+    except OSError:
+        pass
 
 
 def shot(name):
