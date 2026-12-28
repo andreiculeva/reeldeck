@@ -1,0 +1,44 @@
+"""Thousands of random taps, swipes, turns and back presses. The app may neither crash nor freeze."""
+from media import *
+
+ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=6", *tone(440, 6), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "media/clip.mp4")
+ff(*tone(330, 8), "media/song.mp3")
+begin()
+# Something in every section, so that there is something to press
+for n in ("clip.mp4", "song.mp3"):
+    adb("shell", f"mkdir -p /sdcard/Download/Reeldeck; cp {BASE}/cache/t/{n} /sdcard/Download/Reeldeck/{n}")
+adb("shell", "am", "start", "-a", f"{PKG}.VISUALS", "--es", "uri", f"file://{BASE}/cache/t/song.mp3", "-n", f"{PKG}/.MainActivity")
+time.sleep(15)
+starts = [("main", []), ("editor", ["studio"]), ("converter", ["convert"]), ("visuals", ["visuals"]), ("stickers", ["stickers"]), ("library", ["library"])]
+for k, (name, how) in enumerate(starts * 2):
+    adb("logcat", "-c")
+    adb("shell", "am", "force-stop", PKG) if k % 3 == 2 else None
+    f = f"file://{BASE}/cache/t/clip.mp4"
+    if how == ["studio"]:
+        studio("clip.mp4")
+    elif how == ["convert"]:
+        adb("shell", "am", "start", "-n", f"{PKG}/.EditorActivity", "--esal", "uris", f)
+    elif how == ["visuals"]:
+        adb("shell", "am", "start", "-a", f"{PKG}.VISUALS", "--es", "uri", f"file://{BASE}/cache/t/song.mp3", "-n", f"{PKG}/.MainActivity")
+        time.sleep(12)
+    else:
+        adb("shell", "am", "start", "-a", f"{PKG}.OPEN", "--es", "tab", how[0] if how else "download", "-n", f"{PKG}/.MainActivity")
+    time.sleep(4)
+    out = adb("shell", "monkey", "-p", PKG, "-s", str(100 + k), "--throttle", "90", "--pct-syskeys", "0", "--pct-touch", "55", "--pct-motion", "20", "--pct-nav", "0", "--pct-majornav", "3",
+              "--pct-rotation", "3", "--pct-appswitch", "4", "--pct-anyevent", "0", "--pct-trackball", "0", "--pct-flip", "0", "--pct-pinchzoom", "5", "--ignore-security-exceptions", "-v", "1500", timeout=600)
+    done = "Monkey finished" in out
+    crash = adb("logcat", "-d", "-b", "crash")
+    mine = PKG in crash and "FATAL" in crash
+    frozen = "NOT RESPONDING: " + PKG in out
+    check(f"wild {name} {k}: {'crashed' if mine else 'frozen' if frozen else 'fine'}", done and not mine and not frozen)
+    if not done or mine or frozen:
+        i = out.find("// CRASH") if "// CRASH" in out else out.find("NOT RESPONDING")
+        print(out[i:i + 3500] if i >= 0 else out[-1500:], flush=True)
+        open(f"shots/wild_{k}.txt", "w").write(out[-60000:] + "\n\n" + crash + "\n\n" + adb("logcat", "-d")[-200000:])
+        adb("logcat", "-b", "crash", "-c")
+    shot(f"wild_{name}_{k}")
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    adb("shell", "input", "keyevent", "HOME")
+bad = [r for r in results if not r[1]]
+print(f"\n{len(results) - len(bad)}/{len(results)} passed")
+sys.exit(1 if bad else 0)

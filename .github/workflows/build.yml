@@ -1,0 +1,121 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      suites: ${{ steps.pick.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The key is made once, by the first run, and kept in a draft release that only people with write
+      # access can see. Every later build uses it, so new versions install over old ones.
+      - name: Signing key
+        run: ci/signing_key.sh "$RUNNER_TEMP"
+
+      - name: Test and build
+        run: |
+          export REELDECK_KEYSTORE="$RUNNER_TEMP/reeldeck.jks"
+          export REELDECK_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/reeldeck.pass")"
+          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+
+      - name: Name the APKs
+        run: |
+          v=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          mkdir dist
+          for f in app/build/outputs/apk/release/app-*-release.apk; do
+            a=$(basename "$f" | sed 's/^app-//; s/-release.apk$//')
+            cp "$f" "dist/Reeldeck-$v-$a.apk"
+          done
+          ls -la dist
+          "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs dist/*arm64*.apk | grep SHA-256
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: dist/*.apk }
+      - name: Reports, if something was wrong
+        if: failure()
+        run: mkdir -p out && cp -r app/build/reports out/ 2>/dev/null; ci/push_results.sh out results-build
+
+      - name: Offer the test build
+        if: github.ref == 'refs/heads/dev'
+        run: |
+          gh release delete preview --yes --cleanup-tag 2>/dev/null || true
+          gh release create preview dist/*.apk --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "Built before the emulator tests have run. Most phones need the arm64-v8a file."
+
+      # A commit message can name the suites it wants, as in [test: together, studio]
+      - name: Which tests
+        id: pick
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: python3 ci/suites.py >> "$GITHUB_OUTPUT"
+
+  phone:
+    needs: build
+    if: needs.build.outputs.suites != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJson(needs.build.outputs.suites) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: Make room for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg > /dev/null
+          pip install -q pillow
+          sh ci/standin/build.sh
+          mkdir -p shots out media
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.suite.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: ${{ matrix.suite.still }}
+          script: ci/run.sh ${{ matrix.suite.name }}
+      - name: Keep the pictures
+        if: always()
+        run: ci/push_results.sh shots "results-${{ matrix.suite.name }}-${{ matrix.suite.api }}"
+
+  release:
+    needs: [build, phone]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: Publish the version if it is new
+        run: |
+          v=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already out"; exit 0; fi
+          awk -v v="$v" '$0=="## "v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          gh release create "v$v" Reeldeck-*.apk --target "$GITHUB_SHA" --title "Reeldeck $v" --notes-file notes.md
