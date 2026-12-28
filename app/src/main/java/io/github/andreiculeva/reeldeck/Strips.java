@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -33,6 +34,7 @@ final class Strips {
             return b.getByteCount();
         }
     };
+    private final Map<String, TreeSet<Long>> made = new HashMap<>();
     private final Map<String, float[]> peaks = new HashMap<>();
     private final Set<String> asked = new HashSet<>();
     private volatile boolean closed;
@@ -59,7 +61,22 @@ final class Strips {
             while (wanted.size() > 80) wanted.remove(wanted.keySet().iterator().next());
             wanted.notify();
         }
-        return image ? null : cache.get(path + "@any");
+        return image ? null : near(path, at);
+    }
+
+    /** What's shown until the right picture is there: the one closest in time, never one from the other end of the video. */
+    private Bitmap near(String path, long at) {
+        synchronized (made) {
+            TreeSet<Long> all = made.get(path);
+            while (all != null && !all.isEmpty()) {
+                Long before = all.floor(at), after = all.ceiling(at);
+                long best = before == null || after != null && after - at < at - before ? after : before;
+                Bitmap b = cache.get(path + "@" + best);
+                if (b != null) return b;
+                all.remove(best);        // it had to make room
+            }
+        }
+        return null;
     }
 
     float[] wave(String path, long dur) {
@@ -130,7 +147,9 @@ final class Strips {
             }
             if (b == null) b = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);        // don't ask again
             cache.put(k, b);
-            if (b.getWidth() > 2 && cache.get(path + "@any") == null) cache.put(path + "@any", b);
+            if (b.getWidth() > 2) synchronized (made) {
+                made.computeIfAbsent(path, x -> new TreeSet<>()).add((Long) w[2]);
+            }
             synchronized (this) {
                 if (told) continue;
                 told = true;

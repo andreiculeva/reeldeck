@@ -86,6 +86,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
+        if (!resized(c)) return;
         Shell was = shell;
         String url = urlBox.getText().toString();
         boolean typing = urlBox.hasFocus();

@@ -163,7 +163,7 @@ class VisualActivity : Screen() {
 
     override fun onConfigurationChanged(c: Configuration) {
         super.onConfigurationChanged(c)
-        if (::track.isInitialized) { arrange(c); showPanel() }
+        if (resized(c) && ::track.isInitialized) { arrange(c); showPanel() }
     }
 
     @Deprecated("Platform callback")

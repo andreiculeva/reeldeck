@@ -354,6 +354,7 @@ public final class EditorActivity extends Screen {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        if (!resized(c)) return;
         arrange(c);
     }
 

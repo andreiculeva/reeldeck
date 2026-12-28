@@ -555,6 +555,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        if (!resized(c)) return;
         arrange();
         toolbar();
         // landscape phones lose the side panel in full screen, so it is rebuilt either way

@@ -112,6 +112,7 @@ public final class PackActivity extends Screen {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        if (!resized(c)) return;
         setContentView(build());
         if (p != null) fill();
     }
