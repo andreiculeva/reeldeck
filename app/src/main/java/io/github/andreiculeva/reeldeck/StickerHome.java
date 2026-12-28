@@ -49,7 +49,7 @@ final class StickerHome extends ScrollView {
         Btn b = new Btn(a, Tr.t("New sticker"), R.drawable.ic_plus, Btn.PRIMARY);
         b.setOnClickListener(v -> first(a));
         // On wide screens buttons keep the size of a button, and the third one fits next to them
-        boolean roomy = Ui.rail(a);
+        boolean roomy = Ui.pageWidth(a) >= 640;
         r.addView(b, Ui.margins(roomy ? Ui.lp(dp(180), dp(50)) : Ui.lp(0, dp(50), 1), a, 0, 0, 10, 0));
         Btn n = new Btn(a, Tr.t("New pack"), R.drawable.ic_folder_plus, Btn.TONAL);
         n.setOnClickListener(v -> StickerSheet.newPack(a, this::open));

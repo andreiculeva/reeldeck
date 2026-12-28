@@ -209,7 +209,9 @@ tour(True)
 go("download")
 tap(r"^Paste a link")
 adb("shell", "input", "text", "https://example.com/a-link-being-typed")
+find(r"a-link-being-typed$", 20)
 back()
+time.sleep(2)
 way = "upright"
 turn(True)
 check("a typed link survives turning", find(r"a-link-being-typed$", 8))
@@ -241,6 +243,7 @@ for way, size, dpi in (("phone_side", "2340x1080", "450"), ("fold", "2208x1768",
     pages()
 adb("shell", "wm", "size", "reset")
 adb("shell", "wm", "density", "reset")
+open("shots/log.txt", "w").write(adb("logcat", "-d")[-900000:])
 crash = adb("logcat", "-d", "-b", "crash")
 check("no crash", PKG not in crash)
 if PKG in crash:
