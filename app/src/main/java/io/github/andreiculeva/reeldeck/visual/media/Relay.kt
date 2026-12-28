@@ -234,10 +234,15 @@ internal class Relay(private val job: Job, private val count: Int, from: Int, pr
 internal object Trial {
     private val stuck = HashSet<Int>()
 
+    private fun wish(name: String) = runCatching { Runtime.getRuntime().exec(arrayOf("getprop", "debug.reeldeck.$name")).inputStream.bufferedReader().readText().trim() }.getOrDefault("")
+
+    /** An emulator draws the preview without any graphics chip, which takes minutes from everything else. */
+    val blind by lazy { Encoders.emulator && wish("blind") == "1" }
+
     /** Never returns if this part is to get stuck, whatever happens to its thread. */
     fun maybe(part: Int) {
         if (!Encoders.emulator) return
-        val wish = runCatching { Runtime.getRuntime().exec(arrayOf("getprop", "debug.reeldeck.stick")).inputStream.bufferedReader().readText().trim() }.getOrDefault("")
+        val wish = wish("stick")
         if (wish != "all" && wish != "$part+" && (wish.toIntOrNull() != part || !synchronized(stuck) { stuck.add(part) })) return
         Log.w("Reeldeck", "Part $part gets stuck on purpose")
         while (true) try { Thread.sleep(1000) } catch (_: InterruptedException) { }

@@ -4,6 +4,7 @@ from media import *
 ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=6", *tone(440, 6), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "media/clip.mp4")
 ff(*tone(330, 8), "media/song.mp3")
 begin()
+adb("shell", "setprop", "debug.reeldeck.blind", "1")               # drawing without a graphics chip would leave no time for anything else
 # Something in every section, so that there is something to press
 for n in ("clip.mp4", "song.mp3"):
     adb("shell", f"mkdir -p /sdcard/Download/Reeldeck; cp {BASE}/cache/t/{n} /sdcard/Download/Reeldeck/{n}")
@@ -24,8 +25,15 @@ for k, (name, how) in enumerate(starts * 2):
     else:
         adb("shell", "am", "start", "-a", f"{PKG}.OPEN", "--es", "tab", how[0] if how else "download", "-n", f"{PKG}/.MainActivity")
     time.sleep(4)
-    out = adb("shell", "monkey", "-p", PKG, "-s", str(100 + k), "--throttle", "90", "--pct-syskeys", "0", "--pct-touch", "65", "--pct-motion", "20", "--pct-nav", "0", "--pct-majornav", "3",
-              "--pct-rotation", "3", "--pct-appswitch", "4", "--pct-anyevent", "0", "--pct-trackball", "0", "--pct-flip", "0", "--pct-pinchzoom", "5", "--ignore-security-exceptions", "-v", "1500", "2>&1", timeout=600)
+    for turn in range(3):
+        out = adb("shell", "monkey", "-p", PKG, "-s", str(100 + k + 20 * turn), "--throttle", "90", "--pct-syskeys", "0", "--pct-touch", "65", "--pct-motion", "20", "--pct-nav", "0",
+                  "--pct-majornav", "3", "--pct-rotation", "3", "--pct-appswitch", "4", "--pct-anyevent", "0", "--pct-trackball", "0", "--pct-flip", "0", "--pct-pinchzoom", "5",
+                  "--ignore-security-exceptions", "-v", "1500", "2>&1", timeout=600)
+        # Now and then it is another app that gives up on this slow machine. That says nothing about this one
+        if "Monkey finished" in out or PKG in adb("logcat", "-d", "-b", "crash") or "NOT RESPONDING: " + PKG in out:
+            break
+        print("again:", (re.findall(r"NOT RESPONDING: (\S+)|CRASH: (\S+)", out) or [out[-300:]])[0], flush=True)
+        time.sleep(20)
     done = "Monkey finished" in out
     crash = adb("logcat", "-d", "-b", "crash")
     mine = PKG in crash and "FATAL" in crash

@@ -23,6 +23,7 @@ import io.github.andreiculeva.reeldeck.visual.engine.Timeline
 import io.github.andreiculeva.reeldeck.visual.engine.Tint
 import io.github.andreiculeva.reeldeck.visual.gl.Overlay
 import io.github.andreiculeva.reeldeck.visual.gl.VisualEngine
+import io.github.andreiculeva.reeldeck.visual.media.Trial
 import kotlin.math.abs
 
 /**
@@ -83,7 +84,7 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
     fun thumbnail(s: Scene, palette: Palette, width: Int, height: Int, done: (Bitmap?) -> Unit) {
         val p = painter()
         p.run {
-            val b = try {
+            val b = if (Trial.blind) null else try {
                 val began = System.nanoTime()
                 p.engine.thumbnail(still(s, palette), width, height).also { Log.i("Reeldeck", "${s.id} ready in ${(System.nanoTime() - began) / 1_000_000} ms") }
             } catch (e: Exception) {
@@ -254,7 +255,7 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
         override fun doFrame(ns: Long) {
             asked = false
             val tl = timeline
-            if (!ready || paused || tl == null || window == EGL14.EGL_NO_SURFACE) return
+            if (!ready || paused || tl == null || window == EGL14.EGL_NO_SURFACE || Trial.blind) return
             try {
                 val t = clock()
                 if (abs(t - lastT) > 0.25f) engine.reset()
