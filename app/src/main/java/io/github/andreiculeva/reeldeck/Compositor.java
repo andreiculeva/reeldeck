@@ -127,6 +127,11 @@ final class Compositor {
     void show(int w, int h) {
         Gl.window(w, h);
         GLES20.glDisable(GLES20.GL_BLEND);
+        if (p.clear && !exact && hole) {                         // still opening: not see-through, just not there yet
+            GLES20.glClearColor(((Ui.BG >> 16) & 255) / 255f, ((Ui.BG >> 8) & 255) / 255f, (Ui.BG & 255) / 255f, 1);
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+            return;
+        }
         if (p.clear && !exact) {                                 // the usual checks behind see-through parts, on screen only
             window.use();
             pic(window.u("uSrc"), 0, GLES20.GL_TEXTURE_2D, main.tex);
