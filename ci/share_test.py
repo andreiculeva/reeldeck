@@ -29,14 +29,19 @@ def top():
 
 
 def share(uri, mime, verb="SEND", sign=None):
-    """Passes a file to the app as another app would. When the emulator's graphics gave up on the way, once more."""
+    """Passes a file to the app as another app would. When the emulator or its graphics gave up on the way, once more."""
     for _ in range(4):
         froze()
+        system = adb("shell", "pidof", "system_server").strip()
         a = ["shell", "su", "shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
         adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
         time.sleep(2)
         if not sign or find(sign, 25):
             return True
+        if adb("shell", "pidof", "system_server").strip() != system:
+            print("   the emulated phone itself started over", flush=True)
+            time.sleep(60)
+            continue
         why = froze()
         print("   nothing opened, the phone says:", why or "nothing", flush=True)
         if not why or any(own for own, _ in why):

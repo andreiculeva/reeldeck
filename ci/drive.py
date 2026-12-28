@@ -126,6 +126,12 @@ def swipe_up(frm=.75, to=.3):
     time.sleep(1)
 
 
+def write(text):
+    """Typed in small helpings: Android throws away letters that have waited for a slow keyboard for ten seconds."""
+    for i in range(0, len(text), 6):
+        adb("shell", "input", "text", text[i:i + 6])
+
+
 def back():
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1.2)

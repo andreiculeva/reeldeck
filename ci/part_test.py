@@ -46,25 +46,6 @@ back()
 time.sleep(3)
 busy("after leaving")
 part("after visuals")
-# typing a link, with the keyboard still on its way, then again
-for i in range(4):
-    adb("logcat", "-c")
-    adb("shell", "am", "start", "-W", "-a", f"{PKG}.OPEN", "--es", "tab", "download", "-n", f"{PKG}/.MainActivity")
-    time.sleep(2)
-    tap(r"^Paste a link|^https:")
-    t0 = time.time()
-    adb("shell", "input", "text", "https://example.com/a-link-being-typed")
-    t1 = time.time()
-    ok = find(r"a-link-being-typed$", 25)
-    shot(f"typed_{i}")
-    check(f"typing {i} arrives whole", ok)
-    print(f"   typing took {t1 - t0:.1f} s, read after {time.time() - t1:.1f} s, now:", [t for t, _, _ in nodes() if t.startswith("http")], flush=True)
-    log = adb("logcat", "-d", "-b", "main,system,events")
-    for x in log.splitlines():
-        if re.search(r"InputDispatcher|InputReader|EventHub|onfig.*hang|wm_relaunch|input_focus|input_interaction|imf_|ImeTracker|InputMethodManager|am_anr|Skipped|InputTransport|stale|ropp(ed|ing)", x) and "CCodec" not in x and "IPCThread" not in x:
-            print("     ", x[:220], flush=True)
-    tap(r"^Clear$")
-    back()
 bad = [r for r in results if not r[1]]
 print(f"\n{len(results) - len(bad)}/{len(results)} passed")
 sys.exit(1 if bad else 0)

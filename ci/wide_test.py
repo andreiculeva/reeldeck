@@ -208,8 +208,8 @@ tour(True)
 # turning it over keeps everything where it was
 go("download")
 tap(r"^Paste a link")
-adb("shell", "input", "text", "https://example.com/a-link-being-typed")
-check("a keyboard being plugged in doesn't interrupt typing", find(r"a-link-being-typed$", 30))
+write("https://example.com/a-link-being-typed")
+check("a link can be typed", find(r"a-link-being-typed$", 30))
 back()
 time.sleep(4)
 way = "upright"
