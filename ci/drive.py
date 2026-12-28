@@ -64,6 +64,17 @@ def tap(pat, wait=20):
     return True
 
 
+def tap_below(pat, above, wait=10):
+    """Taps the first match that is further down than something else, as "Download" is also a title."""
+    a = find(above, wait)
+    for t, b, c in nodes():
+        if a and re.search(pat, t) and b[1] >= a[1][3] and b[3] > b[1]:
+            adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+            time.sleep(1.5)
+            return True
+    return False
+
+
 def check(name, ok):
     results.append((name, bool(ok)))
     print(("PASS " if ok else "FAIL ") + name, flush=True)
