@@ -111,6 +111,8 @@ def check(name, ok):
     if not ok:
         shot("FAIL_" + re.sub(r"\W+", "_", name)[:40])
         print("   on screen:", [t for t, _, _ in nodes() if t][:40], flush=True)
+        for own, stack in froze():
+            print("   it stopped answering,", "by its own doing:" if own else "waiting for the emulator's graphics:", stack[:9000], flush=True)
     return ok
 
 
