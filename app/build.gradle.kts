@@ -47,7 +47,8 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }   // Python and FFmpeg have to be unpacked to run
     androidResources { noCompress += listOf("ttf") }
 
-    lint { checkReleaseBuilds = false; abortOnError = true }
+    // The app does without AndroidX widgets
+    lint { checkReleaseBuilds = false; abortOnError = true; disable += "AppCompatCustomView" }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
