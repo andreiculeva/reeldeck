@@ -18,6 +18,7 @@ def busy(name):
 def part(name):
     adb("logcat", "-c")
     adb("shell", "am", "start", "-n", f"{PKG}/.PackActivity", "--esal", "uris", f"file://{BASE}/cache/t/holiday.mp4")
+    find(r"^Which part\?$", 30)
     seen, black, t0 = None, False, time.time()
     while time.time() - t0 < 45:
         shot(name)
@@ -48,6 +49,23 @@ back()
 time.sleep(3)
 busy("after leaving")
 part("after visuals")
+
+# the moving picture fills its card, also when the page comes back from behind another one
+for k in range(3):
+    adb("shell", "am", "start", "-W", "-a", f"{PKG}.OPEN", "--es", "tab", "visuals", "-n", f"{PKG}/.MainActivity")
+    time.sleep(9)
+    shot(f"card_{k}")
+    im = Image.open(f"shots/{drive.n:02d}_card_{k}.png").convert("RGB")
+    d = im.width / 1280                      # the picture on this tablet: from 112 to 754 across, from 90 to 451 down
+    part_of = lambda x0, y0, x1, y1: max(max(c) for c in im.crop([int(v * d) for v in (x0, y0, x1, y1)]).resize((40, 40)).getdata())
+    check(f"the picture fills its card {k}", part_of(130, 95, 740, 160) > 12 or part_of(660, 110, 748, 440) > 12)
+    adb("shell", "am", "start", "-n", f"{PKG}/.SettingsActivity")
+    time.sleep(4)
+    back()
+    time.sleep(4)
+    shot(f"card_back_{k}")
+    im = Image.open(f"shots/{drive.n:02d}_card_back_{k}.png").convert("RGB")
+    check(f"and after coming back {k}", part_of(130, 95, 740, 160) > 12 or part_of(660, 110, 748, 440) > 12)
 bad = [r for r in results if not r[1]]
 print(f"\n{len(results) - len(bad)}/{len(results)} passed")
 sys.exit(1 if bad else 0)

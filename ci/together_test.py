@@ -109,9 +109,12 @@ W, H = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
 
 # ───────────────────────────────────────────── every section opens, and Options is in all of them
 shot("download")
+tabs = {t.split()[0]: b for t, b, _ in nodes() if t.endswith(" tab")}
 for tab, sign in (("Edit", "^Edit video$"), ("Visuals", "^Turn a track into"), ("Stickers", "^Make your own stickers$"), ("Library", "^Nothing here yet$"), ("Download", "^Paste link$")):
-    check(f"section {tab}", tap(rf"^{tab} tab$") and find(sign, 15))
-    check(f"options in {tab}", box("Options"))
+    b = tabs[tab]                                    # known from the start: a moving page can keep a slow machine from reading the screen
+    touch((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+    check(f"section {tab}", find(sign, 40))
+    check(f"options in {tab}", find(r"^Options$", 40))
     shot("section_" + tab)
 tap(r"^Visuals tab$")
 time.sleep(12)

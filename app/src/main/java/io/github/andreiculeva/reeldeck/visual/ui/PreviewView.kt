@@ -8,6 +8,7 @@ import android.opengl.EGLConfig
 import android.opengl.EGLContext
 import android.opengl.EGLExt
 import android.opengl.EGLSurface
+import android.opengl.GLES30 as GL
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
@@ -45,7 +46,7 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
     @Volatile private var running = false
     @Volatile private var paused = false
     /** The shorter side of the picture. It follows what the phone can keep up with. */
-    @Volatile private var short = 540
+    private var short = 540
     private var painter: Painter? = null
 
     init {
@@ -145,10 +146,8 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
     private fun fit() {
         val t = surfaceTexture ?: return
         if (width == 0 || height == 0) return
-        val k = minOf(short, minOf(width, height)) / minOf(width, height).toFloat()
-        val w = (width * k).toInt().coerceAtLeast(2)
-        val h = (height * k).toInt().coerceAtLeast(2)
-        t.setDefaultBufferSize(w, h)
+        val w = width
+        val h = height
         val p = painter()
         p.run { p.attach(t, w, h) }
     }
@@ -171,8 +170,17 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
         private var idle: EGLSurface = EGL14.EGL_NO_SURFACE
         private var window: EGLSurface = EGL14.EGL_NO_SURFACE
         private val frame = Frame()
-        private var w = 1
-        private var h = 1
+        /** The size of the view. */
+        private var wide = 1
+        private var high = 1
+        /**
+         * The picture is drawn here first, as small as this phone needs it, and then stretched over the view. The view's
+         * own buffers have to keep the size of the view: Android sets it again, without a word, whenever the page comes back.
+         */
+        private val stage = IntArray(1)
+        private val stageTex = IntArray(1)
+        private var stageW = 0
+        private var stageH = 0
         private var ready = false
         private var asked = false
         private var lastT = -1f
@@ -233,8 +241,8 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
             }
             // Frames are timed by the screen, below. Waiting for one to be shown could take forever on a hidden page
             EGL14.eglSwapInterval(display, 0)
-            w = width
-            h = height
+            wide = width
+            high = height
             ask()
         }
 
@@ -261,7 +269,7 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
                 if (abs(t - lastT) > 0.25f) engine.reset()
                 lastT = t
                 tl.fill(t, frame)
-                engine.draw(frame, w, h)
+                draw(frame)
             } catch (e: Exception) {
                 broken(e)
                 return
@@ -275,6 +283,29 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
             if (running) { pace(); ask() }
         }
 
+        private fun draw(f: Frame) {
+            val side = minOf(wide, high)
+            val k = minOf(short, side) / side.toFloat()
+            val w = (wide * k).toInt().coerceAtLeast(2)
+            val h = (high * k).toInt().coerceAtLeast(2)
+            if (w != stageW || h != stageH) {
+                if (stage[0] != 0) { GL.glDeleteFramebuffers(1, stage, 0); GL.glDeleteTextures(1, stageTex, 0) }
+                GL.glGenTextures(1, stageTex, 0)
+                GL.glBindTexture(GL.GL_TEXTURE_2D, stageTex[0])
+                GL.glTexStorage2D(GL.GL_TEXTURE_2D, 1, GL.GL_RGBA8, w, h)
+                GL.glGenFramebuffers(1, stage, 0)
+                GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, stage[0])
+                GL.glFramebufferTexture2D(GL.GL_FRAMEBUFFER, GL.GL_COLOR_ATTACHMENT0, GL.GL_TEXTURE_2D, stageTex[0], 0)
+                stageW = w
+                stageH = h
+            }
+            engine.draw(f, w, h, stage[0])
+            GL.glBindFramebuffer(GL.GL_READ_FRAMEBUFFER, stage[0])
+            GL.glBindFramebuffer(GL.GL_DRAW_FRAMEBUFFER, 0)
+            GL.glBlitFramebuffer(0, 0, w, h, 0, 0, wide, high, GL.GL_COLOR_BUFFER_BIT, GL.GL_LINEAR)
+            GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
+        }
+
         /** Lowers the preview size, never the export size, when frames come too slowly. */
         private fun pace() {
             val now = System.nanoTime()
@@ -284,10 +315,7 @@ class PreviewView(context: Context) : TextureView(context), TextureView.SurfaceT
             counted++
             if (gap > 27_000_000L) slow++
             if (counted < 60) return
-            if (slow > 30 && short > 240) {
-                short = short * 3 / 4
-                this@PreviewView.post { fit() }
-            }
+            if (slow > 30 && short > 240) short = short * 3 / 4
             slow = 0
             counted = 0
         }
