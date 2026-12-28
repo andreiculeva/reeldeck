@@ -88,6 +88,7 @@ def held():
 
 
 begin()
+adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 W, H = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
 
 # ───────────────────────────────────────────── every section opens, and Options is in all of them
@@ -276,6 +277,7 @@ back()
 check("leaving the share sheet leaves the app alone", top() != "OpenActivity")
 
 # ───────────────────────────────────────────── hasty fingers
+adb("shell", "setprop", "debug.reeldeck.blind", "1")               # from here on without the preview, which this machine draws without a graphics chip
 adb("shell", "am", "force-stop", PKG)
 go("edit")
 time.sleep(4)
