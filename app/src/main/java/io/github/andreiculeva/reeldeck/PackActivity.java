@@ -162,8 +162,9 @@ public final class PackActivity extends Screen {
         page.setPadding(dp(16), dp(8), dp(16), dp(24));
         s.addView(page);
         root.addView(s, Ui.lp(Ui.MATCH, 0, 1));
-        LinearLayout low = Ui.column(this);
-        low.setBackgroundColor(Ui.SURFACE);
+        LinearLayout foot = Ui.narrow(this, 640), low = Ui.column(this);
+        foot.setBackgroundColor(Ui.SURFACE);
+        foot.addView(low);
         low.setPadding(dp(16), dp(12), dp(16), dp(14));
         state = Ui.text(this, "", 13.5f, Ui.MUTED, false);
         state.setLineSpacing(0, 1.25f);
@@ -176,7 +177,7 @@ public final class PackActivity extends Screen {
         send.setOnClickListener(v -> toWhatsApp());
         r.addView(send, Ui.lp(0, dp(50), 1.25f));
         low.addView(r);
-        root.addView(low);
+        root.addView(foot);
         return root;
     }
 
@@ -185,14 +186,16 @@ public final class PackActivity extends Screen {
         long b = 0;
         for (Stickers.Sticker s : p.stickers) b += s.bytes;
         int n = p.stickers.size();
-        sub.setText(n == 0 ? Tr.t("Empty") : n + (n == 1 ? " sticker, " : Tr.t(" stickers, ")) + (p.moves() ? Tr.t("moving, ") : "") + Fmt.size(b));
+        sub.setText(n == 0 ? Tr.t("Empty") : n + (n == 1 ? Tr.t(" sticker, ") : Tr.t(" stickers, ")) + (p.moves() ? Tr.t("moving, ") : "") + Fmt.size(b));
         page.removeAllViews();
         if (n == 0) {
             LinearLayout e = Ui.empty(this, R.drawable.ic_sticker, Tr.t("No stickers yet"), Tr.t("Make them from photos, videos, GIFs or words. Videos can keep their sound."));
             Btn add = new Btn(this, Tr.t("Make the first one"), R.drawable.ic_plus, Btn.PRIMARY);
             add.setOnClickListener(v -> addSheet());
             e.addView(add, Ui.margins(Ui.lp(Ui.WRAP, dp(50)), this, 0, 22, 0, 0));
-            page.addView(e, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 60, 0, 0));
+            LinearLayout.LayoutParams m = Ui.lp(Ui.MATCH, Ui.WRAP);
+            m.topMargin = Ui.drop(this);
+            page.addView(e, m);
         } else {
             page.addView(new StickerGrid(this, p, this::open, (from, to) -> {
                 p.stickers.add(to, p.stickers.remove(from));

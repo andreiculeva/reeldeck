@@ -126,13 +126,15 @@ final class PartDialog implements Player.Listener, PartView.Host {
         length = Ui.text(a, "", 16, Ui.FG, true);
         steps.addView(step(Tr.t("Starts at"), from, Tr.t("Start earlier"), Tr.t("Start later"), (by, end) -> nudge(by, 0, end)), Ui.lp(0, Ui.WRAP, 1));
         steps.addView(step(Tr.t("Length"), length, Tr.t("Shorter"), Tr.t("Longer"), (by, end) -> nudge(0, by, end)), Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 10, 0, 0, 0));
-        low.addView(steps, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 16, 14, 16, 0));
+        LinearLayout keys = Ui.narrow(a, 560);
+        keys.addView(steps, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 16, 14, 16, 0));
         note = Ui.text(a, sound ? Tr.t("WhatsApp allows 10 seconds at most.") : Tr.t("WhatsApp allows 10 seconds at most. Shorter stickers look sharper."), 13, Ui.MUTED, false);
         note.setGravity(Gravity.CENTER);
-        low.addView(note, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 20, 14, 20, 0));
+        keys.addView(note, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 20, 14, 20, 0));
         Btn go = new Btn(a, ok, 0, Btn.PRIMARY);
         go.setOnClickListener(v -> finish(done, sound));
-        low.addView(go, Ui.margins(Ui.lp(Ui.MATCH, dp(50)), a, 16, 14, 16, 0));
+        keys.addView(go, Ui.margins(Ui.lp(Ui.MATCH, dp(50)), a, 16, 14, 16, 0));
+        low.addView(keys, Ui.lp(Ui.MATCH, Ui.WRAP));
         root.addView(stage);
         root.addView(low);
         arrange();

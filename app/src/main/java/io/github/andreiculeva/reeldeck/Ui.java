@@ -153,6 +153,20 @@ public final class Ui {
         return l;
     }
 
+    /** A column in the middle that never gets wider than max, whatever the screen: nobody needs a button as wide as a tablet. */
+    static LinearLayout narrow(Context c, int max) {
+        LinearLayout l = new LinearLayout(c) {
+            @Override
+            protected void onMeasure(int w, int h) {
+                int p = Math.max(0, (MeasureSpec.getSize(w) - dp(getContext(), max)) / 2);
+                if (p != getPaddingLeft()) setPadding(p, getPaddingTop(), p, getPaddingBottom());
+                super.onMeasure(w, h);
+            }
+        };
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
     static View line(Context c) {
         View v = new View(c);
         v.setBackgroundColor(LINE);

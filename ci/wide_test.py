@@ -24,10 +24,35 @@ def go(tab):
 def look(name):
     """A picture, and a word about anything that is cut off at the edge of the screen."""
     shot(way + "_" + name)
-    w = 1600 if way == "upright" else 2560
+    w = {"upright": 1600, "phone_side": 2340, "fold": 2208, "fold_upright": 1768}.get(way, 2560)
     out = [t for t, b, _ in nodes() if t and (b[0] < 0 or b[2] > w) and b[3] > b[1]]
     if out:
         print(f"   {way} {name}: over the edge: {out[:6]}", flush=True)
+
+
+def pages():
+    """The sections and one screen of each kind, for the sizes in between."""
+    for tab in ("download", "edit", "visuals", "stickers", "library"):
+        go(tab)
+        if tab == "visuals":
+            time.sleep(8)
+        look(tab)
+    tap(r"^holiday", 5)
+    look("item")
+    tap(r"^Make it smaller$", 4)
+    look("compress")
+    back()
+    studio("holiday.mp4", "upright.mp4")
+    time.sleep(6)
+    look("video")
+    if tool("Filters", 2):
+        look("video_filters")
+    back()
+    back()
+    adb("shell", "am", "start", "-n", f"{PKG}/.SettingsActivity")
+    time.sleep(2)
+    look("options")
+    back()
 
 
 def tour(first):
@@ -39,7 +64,7 @@ def tour(first):
     tap(r"^Quality$")
     look("choice")
     back()
-    tap(r"^mov_bbb$|^holiday$", 3)
+    tap(r"^mov_bbb$", 3)
     look("download_item")
     back()
     adb("shell", "am", "start", "-n", f"{PKG}/.SettingsActivity")
@@ -60,7 +85,7 @@ def tour(first):
     look("stickers")
     go("library")
     look("library")
-    tap(r"^holiday$", 5)
+    tap(r"^holiday \(small\)$", 5)
     look("library_item")
     tap(r"^Make it smaller$")
     time.sleep(2)
@@ -171,12 +196,51 @@ for f, fmt in (("holiday.mp4", None), ("upright.mp4", None), ("beat.mp3", None))
     tap(r"^Convert$|^Save$|^Convert 1 file$", 8)
     find(r"^Saved as", 150)
     back()
+adb("shell", "am", "start", "-a", f"{PKG}.COMPRESS", "--esal", "uris", f"file://{BASE}/cache/t/holiday.mp4", "-n", f"{PKG}/.MainActivity")
+find(r"^New size$", 40)
+tap(r"^Compress$")
+check("a video for the library", find(r"^Video saved$", 300))
 way = "side"
+look("finished")
+tap(r"^Close$")
 turn(False)
 tour(True)
+# turning it over keeps everything where it was
+go("download")
+tap(r"^Paste a link")
+adb("shell", "input", "text", "https://example.com/a-link-being-typed")
+back()
 way = "upright"
 turn(True)
+check("a typed link survives turning", find(r"a-link-being-typed$", 8))
+tap(r"^Quality$")
+turn(False)
+way = "side"
+check("an open choice survives turning", find(r"^1440p$", 6) and find(r"a-link-being-typed$|^Highest quality$", 3))
+look("turned_choice")
+back()
+go("library")
+b = find(r"^holiday \(small\)$", 8)
+if b:
+    x, y = (b[1][0] + b[1][2]) // 2, (b[1][1] + b[1][3]) // 2
+    adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "900")
+    look("chosen")
+way = "upright"
+turn(True)
+check("a selection survives turning", find(r"^1 selected$", 6))
+look("chosen")
+tap(r"^Clear the selection$")
+go("download")
+tap(r"^Clear$")
 tour(False)
+turn(False)
+for way, size, dpi in (("phone_side", "2340x1080", "450"), ("fold", "2208x1768", "420"), ("fold_upright", "1768x2208", "420")):
+    adb("shell", "wm", "size", size)
+    adb("shell", "wm", "density", dpi)
+    time.sleep(6)
+    pages()
+adb("shell", "wm", "size", "reset")
+adb("shell", "wm", "density", "reset")
 crash = adb("logcat", "-d", "-b", "crash")
 check("no crash", PKG not in crash)
 if PKG in crash:

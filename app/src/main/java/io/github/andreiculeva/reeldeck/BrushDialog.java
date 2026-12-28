@@ -60,7 +60,7 @@ final class BrushDialog {
         top.addView(ok, Ui.margins(Ui.lp(Ui.WRAP, dp(40)), a, 8, 0, 0, 0));
         root.addView(top);
         root.addView(view, Ui.lp(Ui.MATCH, 0, 1));
-        LinearLayout low = Ui.column(a);
+        LinearLayout low = Ui.narrow(a, 720);
         low.setPadding(0, dp(12), 0, dp(12));
         if (mode == BrushView.CUT) {
             LinearLayout quick = Ui.row(a);

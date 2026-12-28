@@ -28,6 +28,12 @@ public abstract class Screen extends Activity {
         super.onPause();
     }
 
+    @Override
+    protected void onDestroy() {
+        Sheet.gone(this);
+        super.onDestroy();
+    }
+
     private boolean leaving() {
         return left > 0 && SystemClock.uptimeMillis() - left < 1000;
     }

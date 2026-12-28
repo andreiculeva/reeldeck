@@ -77,20 +77,44 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         accentShown = Ui.ACCENT;
         setContentView(shell(buildUi()));
         tab(b == null ? 0 : b.getInt("tab"));
+        if (b != null) urlBox.setText(b.getString("url", ""));
         askPermissions();
         if (b == null) handleIntent(getIntent());
     }
 
+    /** Turned, unfolded, or its window made larger: everything is laid out anew, and whoever is using it stays where they were. */
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        Shell was = shell;
+        String url = urlBox.getText().toString();
+        boolean typing = urlBox.hasFocus();
+        int at = tab;
+        Snack.flush();
+        if (resumed) was.pause();
+        was.destroy();
+        setContentView(shell(buildUi()));
+        shell.getLibrary().like(was.getLibrary());
+        tab(at);
+        urlBox.setText(url);
+        urlBox.setSelection(url.length());
+        if (typing) urlBox.requestFocus();
+        syncControls();
+        onChanged();
+        if (resumed) shell.resume();
+    }
 
     @Override
     protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         b.putInt("tab", tab);
+        b.putString("url", urlBox.getText().toString());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent.getAction() != null && !intent.getAction().equals(Intent.ACTION_MAIN)) Sheet.closeAll(this);
         handleIntent(intent);
     }
 

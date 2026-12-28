@@ -37,6 +37,8 @@ final class Sheet {
     private final ColorDrawable scrim = new ColorDrawable(0xB30C0E10);
     private final ScrollView scroll;
     private Runnable onCancel;
+    /** Everything that is open, so that it can make way when something else is asked for from outside. */
+    private static final java.util.List<Sheet> all = new java.util.ArrayList<>();
     private boolean closing, early;
     private long shownAt;
     private int delay;
@@ -66,7 +68,8 @@ final class Sheet {
             @Override
             protected void onMeasure(int w, int h) {
                 int max = (int) (MeasureSpec.getSize(h) * (card ? .86f : .9f));
-                super.onMeasure(w, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
+                // Worked out anew each time, as the phone can be turned while this is open
+                super.onMeasure(MeasureSpec.makeMeasureSpec(Math.min(MeasureSpec.getSize(w), dp(card ? 480 : 560)), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
             }
         };
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -99,7 +102,7 @@ final class Sheet {
         foot.setPadding(dp(20), 0, dp(20), dp(14));
         foot.setVisibility(View.GONE);
         panel.addView(foot);
-        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(Math.min(a.getResources().getDisplayMetrics().widthPixels, dp(card ? 480 : 560)), Ui.WRAP, card ? Gravity.CENTER : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP, card ? Gravity.CENTER : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         root.addView(panel, pp);
         root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         root.setOnApplyWindowInsetsListener((v, in) -> {
@@ -214,6 +217,8 @@ final class Sheet {
     Sheet show() {
         if (a.isFinishing() || a.isDestroyed()) return this;
         dlg.show();
+        all.add(this);
+        dlg.setOnDismissListener(d -> all.remove(this));
         shownAt = android.os.SystemClock.uptimeMillis();
         dlg.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         dlg.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -258,6 +263,19 @@ final class Sheet {
 
     void close() {
         close(null);
+    }
+
+    /** Its screen is going for good. */
+    static void gone(Activity a) {
+        for (Sheet s : new java.util.ArrayList<>(all)) if (s.a == a) {
+            all.remove(s);
+            s.closing = true;
+            s.dlg.dismiss();
+        }
+    }
+
+    static void closeAll(Activity a) {
+        for (Sheet s : new java.util.ArrayList<>(all)) if (s.a == a) s.close();
     }
 
     void close(Runnable then) {

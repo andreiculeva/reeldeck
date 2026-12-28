@@ -99,7 +99,7 @@ final class CropDialog {
         view.setSize(W, H);
         root.addView(view, Ui.lp(Ui.MATCH, 0, 1));
 
-        LinearLayout bottom = Ui.column(a);
+        LinearLayout bottom = Ui.narrow(a, 760);
         bottom.setPadding(0, dp(8), 0, dp(14));
         LinearLayout row = Ui.row(a);
         row.setPadding(dp(14), 0, dp(14), 0);
@@ -116,6 +116,8 @@ final class CropDialog {
         }
         HorizontalScrollView hs = new HorizontalScrollView(a);
         hs.setHorizontalScrollBarEnabled(false);
+        hs.setFillViewport(true);
+        row.setGravity(Gravity.CENTER);
         hs.addView(row);
         bottom.addView(hs);
 

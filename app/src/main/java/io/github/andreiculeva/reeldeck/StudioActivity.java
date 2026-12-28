@@ -1388,10 +1388,11 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         }
         LinearLayout amount = Ui.column(this);
         form(amount).slider(Tr.t("Strength"), 0, 100, 1, "%", 100, true, () -> String.valueOf(Math.round(k.filterAmt * 100)), v -> set(() -> k.filterAmt = (float) EditEngine.num(v, 100) / 100));
-        amount.setVisibility(sel == 0 ? View.INVISIBLE : View.VISIBLE);
+        int none = large() ? View.GONE : View.INVISIBLE;         // a panel keeps its height, a card just gets smaller
+        amount.setVisibility(sel == 0 ? none : View.VISIBLE);
         box.addView(Chips.pictures(this, names, i -> R.drawable.ic_wand_sparkles, small == null ? null : art, sel, 64, 64, i -> {
             set(() -> k.filter = all.get(i).id);
-            amount.setVisibility(i == 0 ? View.INVISIBLE : View.VISIBLE);
+            amount.setVisibility(i == 0 ? none : View.VISIBLE);
             touched();
         }));
         box.addView(amount, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 8, 0, 0));

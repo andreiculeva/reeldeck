@@ -209,8 +209,9 @@ public final class LoginActivity extends Screen {
         stage.addView(web, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         root.addView(stage, Ui.lp(Ui.MATCH, 0, 1));
 
-        LinearLayout bottom = Ui.column(this);
-        bottom.setBackgroundColor(Ui.SURFACE);
+        LinearLayout foot = Ui.narrow(this, 640), bottom = Ui.column(this);
+        foot.setBackgroundColor(Ui.SURFACE);
+        foot.addView(bottom);
         bottom.setPadding(dp(16), dp(14), dp(16), dp(14));
         hint = Ui.text(this, "", 13.5f, Ui.MUTED, false);
         bottom.addView(hint);
@@ -226,7 +227,7 @@ public final class LoginActivity extends Screen {
         acts.addView(file, Ui.margins(Ui.lp(Ui.WRAP, dp(48)), this, 0, 0, 10, 0));
         acts.addView(done, Ui.lp(0, dp(48), 1));
         bottom.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 12, 0, 0));
-        root.addView(bottom);
+        root.addView(foot);
         refresh();
         return root;
     }

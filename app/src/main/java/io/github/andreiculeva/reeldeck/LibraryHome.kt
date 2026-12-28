@@ -106,7 +106,18 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
     /** True if Back was used up by this page. */
     fun back(): Boolean { if (chosen.isEmpty()) return false; chosen.clear(); chosenChanged(); return true }
 
-    fun top() { list.smoothScrollToPosition(0) }
+    /** Takes over what was chosen, and roughly the place, from the page this one replaces. */
+    fun like(o: LibraryHome) {
+        o.liveSheet?.close()
+        all = o.all
+        loaded = o.loaded
+        kind = o.kind
+        chosen.addAll(o.chosen)
+        paintFilters()
+        files()
+        chosenChanged()
+        list.setSelection((o.list.firstVisiblePosition - 1).coerceAtLeast(0) * o.across / across + if (o.list.firstVisiblePosition > 0) 1 else 0)
+    }
 
     // ---- the files -------------------------------------------------------------------------------
 
@@ -407,6 +418,8 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
             paint()
             s.show()
         }
+
+        fun close() { leave(); s.close {} }
 
         private fun leave() { if (liveSheet === this) liveSheet = null }
 
