@@ -43,8 +43,11 @@ for k, (name, how) in enumerate(starts * 2):
     check(f"wild {name} {k}: {'crashed' if mine else 'frozen' if frozen else 'fine'}", done and not mine and not frozen)
     if not done or mine or frozen:
         i = out.find("// CRASH") if "// CRASH" in out else out.find("NOT RESPONDING")
-        print(out[i:i + 3500] if i >= 0 else out[-1500:], flush=True)
-        open(f"shots/wild_{k}.txt", "w").write(out[-60000:] + "\n\n" + crash + "\n\n" + adb("logcat", "-d")[-200000:])
+        print(out[i:i + 1500] if i >= 0 else out[-1500:], flush=True)
+        for t in ("main", "RenderThread", "preview"):
+            j = out.find(f'"{t}" ')
+            print(out[j:j + 3500].split("\n\n")[0] if j >= 0 else f"no trace of {t}", flush=True)
+        open(f"shots/wild_{k}.txt", "w").write(out[-900000:] + "\n\n" + crash + "\n\n" + adb("logcat", "-d")[-200000:])
         adb("logcat", "-b", "crash", "-c")
     shot(f"wild_{name}_{k}")
     print("  ended on", " ".join(re.findall(r"mCurrentFocus=.*", adb("shell", "dumpsys", "window"))), [t for t, _, _ in nodes()][:8], flush=True)

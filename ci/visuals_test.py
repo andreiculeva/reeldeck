@@ -156,7 +156,9 @@ def export_first():
     print("exported in the background in %.0f s" % (time.time() - t0))
     log = adb("logcat", "-d", "-s", "Reeldeck:V", check=False)
     print("\n".join(l[l.find("Reeldeck") + 11:] for l in log.splitlines() if re.search("Exporting [0-9]+|Exported|Part|Paused|Attempt|stuck|answering|sound", l))[:2500])
-    if "stopped answering" not in log or "Attempt" in log: raise RuntimeError("the stuck part was not handled")
+    # A pause that comes at the right moment frees the stuck part before anyone has to notice it
+    handled = "stopped answering" in log or re.search(r"stuck on purpose.*Paused at", log, re.S)
+    if not handled or "Attempt" in log: raise RuntimeError("the stuck part was not handled")
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("ready"); sh("cmd statusbar collapse"); time.sleep(1)
     for _ in range(6):
         library(); time.sleep(5)
