@@ -416,7 +416,7 @@ tap(r"^Pack options$")
 shot("pack_menu")
 was = outputs()
 tap(r"^Save as a file$")
-check("saved as a file", find(r"^Saved to", 40))
+check("saved as a file", find(r"^Saved to", 40) or outputs() - was)             # the message may be gone by the time a slow machine looks
 new = sorted(outputs() - was)
 check(f"pack file {new}", new and new[-1].endswith(".wastickers"))
 if new:

@@ -206,7 +206,7 @@ final class Compositor {
             VideoSource v = claim("c" + k.id, k.path, src);
             boolean ok = v.show(src, budget(), stop);
             complete &= ok || v.failed();
-            if (v.at() == Long.MIN_VALUE) {                      // nothing decoded yet
+            if (!v.pictured()) {                                 // nothing decoded yet
                 to.target();
                 background();
                 return;
@@ -298,7 +298,7 @@ final class Compositor {
             VideoSource v = claim("l" + l.id, l.path, src);
             boolean ok = v.show(src, budget(), stop);
             complete &= ok || v.failed();
-            if (v.at() == Long.MIN_VALUE) return;
+            if (!v.pictured()) return;
             stack(l, video, GLES11Ext.GL_TEXTURE_EXTERNAL_OES, v.tex, at, Place.then(uv, Place.unturn(v.turns)), v.matrix, alpha, l.w, l.h, key, W, H);
             return;
         }

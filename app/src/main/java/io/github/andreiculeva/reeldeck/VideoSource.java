@@ -43,6 +43,12 @@ final class VideoSource {
     private boolean fresh = true, silent = true;
     private long jumpedAt;
     private long shown = Long.MIN_VALUE, heldAt, aim;
+    /** The texture holds some picture of this file, though not always the one asked for last. */
+    private boolean pictured;
+    /** Looks ahead in the file without disturbing what is being decoded. */
+    private MediaExtractor scout;
+    private long scouted = Long.MIN_VALUE;
+    private boolean shortcut;
     private int held = -1;
     private final MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
 
@@ -153,6 +159,35 @@ final class VideoSource {
         return shown;
     }
 
+    /** Whether there is anything to draw. Until the right picture arrives the one before stays, instead of a hole. */
+    boolean pictured() {
+        return pictured;
+    }
+
+    /**
+     * Whether jumping ahead to t would save anything. Videos can only be entered at their key frames, and some have few:
+     * jumping back to the same one over and over would never get anywhere on a slow phone.
+     */
+    private boolean shortcut(long t, long front) {
+        if (t < scouted) return shortcut;
+        scouted = t + 400_000;
+        shortcut = true;
+        try {
+            if (scout == null) {
+                MediaExtractor e = new MediaExtractor();
+                scout = e;
+                e.setDataSource(path);
+                e.selectTrack(track(e, "video/"));
+            }
+            scout.seekTo(t, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            long key = scout.getSampleTime();
+            shortcut = key < 0 || key > front;
+        } catch (Exception e) {
+            android.util.Log.w("Studio", "couldn't look ahead", e);
+        }
+        return shortcut;
+    }
+
     /**
      * Brings the picture for time t (microseconds in the file) into the texture.
      *
@@ -170,7 +205,7 @@ final class VideoSource {
             boolean blank = shown == Long.MIN_VALUE;
             long front = held >= 0 ? heldAt : blank ? aim : shown;
             // `aim` lets several short calls work towards one far-off moment without starting over each time
-            if (t < (blank ? aim : shown) - 500 || t > front + 1_200_000 && !gotAll) seek(t);
+            if (t < (blank ? aim : shown) - 500 || t > front + 1_200_000 && !gotAll && shortcut(t, front)) seek(t);
             else if (blank && silent && !fresh && SystemClock.uptimeMillis() - jumpedAt > 2500) {
                 android.util.Log.w("Studio", "the decoder is silent, starting it over");
                 seek(t);
@@ -214,6 +249,7 @@ final class VideoSource {
         shown = Long.MIN_VALUE;
         aim = t;
         silent = true;
+        scouted = Long.MIN_VALUE;
         jumpedAt = SystemClock.uptimeMillis();
     }
 
@@ -232,6 +268,7 @@ final class VideoSource {
         st.updateTexImage();
         st.getTransformMatrix(matrix);
         shown = at;
+        pictured = true;
     }
 
     /** Puts the next decoded picture in `held`. False when time runs out or the file ends. */
@@ -280,6 +317,7 @@ final class VideoSource {
         }
         if (codec != null) codec.release();
         if (ex != null) ex.release();
+        if (scout != null) scout.release();
         surface.release();
         st.release();
     }

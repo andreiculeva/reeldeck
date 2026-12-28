@@ -347,7 +347,7 @@ tap(r"^Save to$")
 check("back to the usual folder", tap(r"^Use the default folder$") and find(r"^Download/Reeldeck$", 5))
 
 # ───────────────────────────────────────────── the app goes down in the middle
-adb("shell", "setprop", "debug.reeldeck.stick", "2+")
+adb("shell", "setprop", "debug.reeldeck.stick", "all")
 adb("shell", "am", "start", "-a", f"{PKG}.COMPRESS", "--esal", "uris", f"file://{BASE}/cache/t/holiday.mp4", "-n", f"{PKG}/.MainActivity")
 find(r"^New size$", 30)
 tap(r"^Compress$")
