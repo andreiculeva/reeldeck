@@ -101,6 +101,8 @@ def froze():
             x = x[x.find(f"Cmd line: {PKG}"):]
             part = lambda t: x[x.find(f'"{t}" '):][:6000].split("\n\n")[0] if f'"{t}" ' in x else ""
             out.append(("at " + PKG in part("main") or "qemu_pipe" not in part("RenderThread"), part("main") + "\n\n" + part("RenderThread")))
+            if not out[-1][0]:
+                open("shots/gave_up", "w").close()          # see run.sh
         adb("shell", "rm", "-f", f"/data/anr/{f}")
     return out
 

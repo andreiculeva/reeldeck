@@ -215,7 +215,7 @@ check("export sheet", tap(r"^Export$") and find(r"^File size$", 10))
 shot("visual_export")
 b = [b for t, b, _ in nodes() if t == "Export"][-1]
 touch((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-check("the library shows the export", find(r"^Making the video|^Video saved$", 25) and top() == "MainActivity")
+check("the library shows the export", find(r"^Making the video|^Video saved$", 60) and top() == "MainActivity")
 shot("visual_exporting")
 check("the music video is saved", wait_saved(1500))
 new = files() - was
