@@ -13,4 +13,5 @@ yt-dlp Studio and Dropframe in one app.
 - A strip at the bottom shows what is being made, whichever section is open
 - On tablets, foldables and phones on their side the sections are along the left edge, and pages use the room; turning the screen keeps typed links, choices and selections
 - Everything is saved in one folder, or in the one you choose
+- Previews never start with an empty box, and film strips never show a moment from elsewhere in the video
 - English and Italian
