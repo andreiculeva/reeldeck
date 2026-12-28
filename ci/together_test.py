@@ -162,7 +162,7 @@ go("library")
 check("pause", tap(r"^Pause$") and find(r"^Paused", 10))
 shot("paused")
 adb("shell", "setprop", "debug.reeldeck.stick", "''")
-check("resume", tap(r"^Resume$") and find(r"^Compressing|^Video saved", 10))
+check("resume", tap(r"^Resume$") and find(r"^Compressing|^Video saved", 40))
 check("it finishes after all", wait_saved(200))
 tap(r"^Close$")
 

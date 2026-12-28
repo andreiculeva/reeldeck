@@ -24,8 +24,7 @@ def go(tab):
 def look(name):
     """A picture, and a word about anything that is cut off at the edge of the screen."""
     shot(way + "_" + name)
-    from PIL import Image
-    w, h = Image.open(sorted(f"shots/{f}" for f in os.listdir("shots") if f.endswith(".png"))[-1]).size
+    w = 1600 if way == "upright" else 2560
     out = [t for t, b, _ in nodes() if t and (b[0] < 0 or b[2] > w) and b[3] > b[1]]
     if out:
         print(f"   {way} {name}: over the edge: {out[:6]}", flush=True)

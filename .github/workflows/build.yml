@@ -98,7 +98,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 6000M
-          emulator-options: -no-window -gpu ${{ matrix.suite.still && 'swiftshader_indirect' || 'swangle_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.suite.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: ${{ matrix.suite.still }}
           script: ci/run.sh ${{ matrix.suite.name }}
       - name: Keep the pictures

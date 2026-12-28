@@ -131,7 +131,7 @@ internal object Compress {
                 plans = videos.map { Plan(it, cuts[k]) }
                 level = plans.map { it.usual() }.average().toFloat()
                 format(); slider(); paint()
-            })
+            }, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 4, 0, 0, 0))
         }
         format(); slider(); paint()
         s.body.addView(slot, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 20, 18, 20, 0))

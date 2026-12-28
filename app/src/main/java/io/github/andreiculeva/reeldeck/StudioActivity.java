@@ -491,7 +491,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
 
     /**
      * Phone: preview, timeline, tools; a tool's panel covers the timeline. Phone on its side: preview left, the rest right.
-     * Tablet: everything for the selected item stays open beside or below the timeline.
+     * Tablet: everything for the selected item stays open, in a column of its own on the right or below the timeline.
      */
     private void arrange() {
         Configuration c = getResources().getConfiguration();
@@ -504,15 +504,12 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
         area.setVisibility(full ? View.GONE : View.VISIBLE);
         header.setVisibility(full ? View.GONE : View.VISIBLE);
         if (l && w) {                                   // tablet on its side
-            body.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout top = Ui.row(this);
-            top.setGravity(Gravity.FILL_VERTICAL);
+            body.setOrientation(LinearLayout.HORIZONTAL);
             side.addView(stageBox, Ui.lp(Ui.MATCH, 0, 1));
             side.addView(transport);
-            top.addView(side, Ui.lp(0, Ui.MATCH, 1));
-            top.addView(inspector, Ui.lp(dp(Math.min(420, c.screenWidthDp * .36f)), Ui.MATCH));
-            body.addView(top, Ui.lp(Ui.MATCH, 0, 1));
-            body.addView(area, Ui.lp(Ui.MATCH, dp(ph ? 142 : Math.max(210, Math.min(330, c.screenHeightDp * .36f)))));
+            side.addView(area, Ui.lp(Ui.MATCH, dp(ph ? 142 : audio() ? c.screenHeightDp * .5f : Math.max(210, Math.min(330, c.screenHeightDp * .34f)))));
+            body.addView(side, Ui.lp(0, Ui.MATCH, 1));
+            body.addView(inspector, Ui.lp(dp(Math.max(320, Math.min(400, c.screenWidthDp * .32f))), Ui.MATCH));
         } else if (w) {                                 // phone on its side
             body.setOrientation(LinearLayout.HORIZONTAL);
             side.addView(transport);
@@ -791,6 +788,8 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
     }
 
     private void toolbar() {
+        toolScroll.setFillViewport(large());                 // on a wide screen the few tools there are sit in the middle
+        tools.setGravity(large() ? Gravity.CENTER : Gravity.CENTER_VERTICAL);
         Project.Clip c = clip();
         Project.Layer l = layer();
         Project.Sound s = sound();
@@ -1149,7 +1148,7 @@ public final class StudioActivity extends Screen implements TrackView.Host, Stag
             c.addView(s, Ui.lp(Ui.MATCH, 0, 1));
         } else c.addView(v);
         if (allClips && p.clips.size() > 1) c.addView(toAll(name), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), this, 16, 4, 16, 12));
-        into.addView(c, across ? Ui.margins(Ui.lp(dp(330), Ui.MATCH), this, 0, 0, 10, 0) : Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 0, 0, 10));
+        into.addView(c, across ? Ui.margins(Ui.lp(dp(Math.max(330, (getResources().getConfiguration().screenWidthDp - 74) / 2f)), Ui.MATCH), this, 0, 0, 10, 0) : Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 0, 0, 10));
     }
 
     void inspect() {
