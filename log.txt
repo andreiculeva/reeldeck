@@ -1,0 +1,298 @@
+12-28 17:15:51.107 13182 13240 I Reeldeck: Heard 3 s of music in 1206 ms, found the beat in 94 ms
+12-28 17:15:54.596 13182 13271 I Reeldeck: speakers ready in 306 ms
+12-28 17:15:54.955 13182 13271 I Reeldeck: doodles ready in 313 ms
+12-28 17:15:55.173 13182 13271 I Reeldeck: lasers ready in 177 ms
+12-28 17:15:55.405 13182 13271 I Reeldeck: aurora ready in 190 ms
+12-28 17:15:55.617 13182 13271 I Reeldeck: vinyl ready in 167 ms
+12-28 17:15:55.980 13182 13271 I Reeldeck: skull ready in 321 ms
+12-28 17:15:56.449 13182 13271 I Reeldeck: crawler ready in 428 ms
+12-28 17:15:56.611 13182 13271 I Reeldeck: jelly ready in 121 ms
+12-28 17:15:56.776 13182 13271 I Reeldeck: swarm ready in 124 ms
+12-28 17:15:57.040 13182 13271 I Reeldeck: smoke ready in 222 ms
+12-28 17:15:57.268 13182 13271 I Reeldeck: arc ready in 186 ms
+12-28 17:15:57.418 13182 13271 I Reeldeck: coral ready in 110 ms
+12-28 17:15:57.575 13182 13271 I Reeldeck: shatter ready in 116 ms
+12-28 17:15:57.737 13182 13271 I Reeldeck: circuit ready in 121 ms
+12-28 17:15:57.939 13182 13271 I Reeldeck: helix ready in 161 ms
+12-28 17:15:58.159 13182 13271 I Reeldeck: planet ready in 178 ms
+12-28 17:15:58.288 13182 13271 I Reeldeck: warp ready in 89 ms
+12-28 17:15:58.438 13182 13271 I Reeldeck: stairs ready in 108 ms
+12-28 17:15:58.587 13182 13271 I Reeldeck: gears ready in 108 ms
+12-28 17:15:58.725 13182 13271 I Reeldeck: digits ready in 97 ms
+12-28 17:15:58.922 13182 13271 I Reeldeck: scope ready in 156 ms
+12-28 17:15:59.092 13182 13271 I Reeldeck: ribbons ready in 126 ms
+12-28 17:15:59.246 13182 13271 I Reeldeck: blobs ready in 113 ms
+12-28 17:15:59.408 13182 13271 I Reeldeck: fractal ready in 121 ms
+12-28 17:15:59.548 13182 13271 I Reeldeck: julia ready in 99 ms
+12-28 17:15:59.741 13182 13271 I Reeldeck: flower ready in 152 ms
+12-28 17:16:01.480 13182 13271 I Reeldeck: highway ready in 638 ms
+12-28 17:16:01.877 13182 13271 I Reeldeck: rain ready in 286 ms
+12-28 17:16:02.059 13182 13271 I Reeldeck: bounce ready in 141 ms
+12-28 17:16:02.216 13182 13271 I Reeldeck: facade ready in 116 ms
+12-28 17:16:02.372 13182 13271 I Reeldeck: eclipse ready in 116 ms
+12-28 17:16:02.521 13182 13271 I Reeldeck: scales ready in 108 ms
+12-28 17:16:02.675 13182 13271 I Reeldeck: inkblot ready in 113 ms
+12-28 17:16:02.871 13182 13271 I Reeldeck: terrain ready in 155 ms
+12-28 17:16:03.031 13182 13271 I Reeldeck: console ready in 118 ms
+12-28 17:16:03.187 13182 13271 I Reeldeck: code ready in 115 ms
+12-28 17:16:03.328 13182 13271 I Reeldeck: trails ready in 100 ms
+12-28 17:16:03.533 13182 13271 I Reeldeck: shrooms ready in 163 ms
+12-28 17:16:03.716 13182 13271 I Reeldeck: moth ready in 142 ms
+12-28 17:16:03.884 13182 13271 I Reeldeck: cubes ready in 127 ms
+12-28 17:16:04.187 13182 13271 I Reeldeck: cassette ready in 215 ms
+12-28 17:16:04.323 13182 13271 I Reeldeck: keys ready in 95 ms
+12-28 17:16:04.474 13182 13271 I Reeldeck: pendulum ready in 110 ms
+12-28 17:16:04.648 13182 13271 I Reeldeck: clock ready in 132 ms
+12-28 17:16:04.807 13182 13271 I Reeldeck: knot ready in 119 ms
+12-28 17:16:04.955 13182 13271 I Reeldeck: ocean ready in 108 ms
+12-28 17:16:05.256 13182 13271 I Reeldeck: pipes ready in 260 ms
+12-28 17:16:05.475 13182 13271 I Reeldeck: balloons ready in 163 ms
+12-28 17:16:05.621 13182 13271 I Reeldeck: confetti ready in 105 ms
+12-28 17:16:05.764 13182 13271 I Reeldeck: dominoes ready in 101 ms
+12-28 17:16:06.069 13182 13271 I Reeldeck: shapes ready in 265 ms
+12-28 17:16:06.266 13182 13271 I Reeldeck: blocks ready in 156 ms
+12-28 17:16:06.469 13182 13271 I Reeldeck: tunnel ready in 162 ms
+12-28 17:16:06.741 13182 13271 I Reeldeck: dots ready in 231 ms
+12-28 17:16:06.891 13182 13271 I Reeldeck: machine ready in 109 ms
+12-28 17:16:07.134 13182 13271 I Reeldeck: iris ready in 202 ms
+12-28 17:16:07.264 13182 13271 I Reeldeck: bars ready in 89 ms
+12-28 17:16:07.407 13182 13271 I Reeldeck: liquid ready in 102 ms
+12-28 17:16:07.594 13182 13271 I Reeldeck: orb ready in 147 ms
+12-28 17:16:07.814 13182 13271 I Reeldeck: corridor ready in 168 ms
+12-28 17:16:10.779  1500  7239 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Reeldeck/.pending-1799082970-Short - visuals.mp4. Uid: 10209
+12-28 17:16:10.783 13182 13399 I Reeldeck: Exporting 90 frames at 720 x 720 in 3 parts
+12-28 17:16:10.794 13182 13401 I Reeldeck: Speed hints are on
+12-28 17:16:10.976 13182 13401 I Reeldeck: Encoding with c2.android.avc.encoder at 2650 kbps, asking for 2650
+12-28 17:16:59.856 13182 13401 I Reeldeck: Encoding with c2.android.avc.encoder at 2650 kbps, asking for 2604
+12-28 17:17:00.486 13182 13399 I Reeldeck: Exported 30 of 90 frames
+12-28 17:17:46.192 13182 13399 I Reeldeck: Exported 60 of 90 frames
+12-28 17:17:46.242 13182 13401 I Reeldeck: Encoding with c2.android.avc.encoder at 2650 kbps, asking for 2575
+12-28 17:17:46.254 13182 13401 W Reeldeck: Part 2 gets stuck on purpose
+12-28 17:18:16.371 13182 13400 W Reeldeck: Part 2 stopped answering, starting it again
+12-28 17:18:16.371 13182 13400 W Reeldeck:   hand-0 (stuck) TIMED_WAITING: Thread.sleep < Thread.sleep < Thread.sleep < Trial.maybe < VideoExporter$Painter.make < Hand.run
+12-28 17:18:16.371 13182 13400 W Reeldeck:   encoder RUNNABLE: MessageQueue.nativePollOnce < MessageQueue.next < Looper.loopOnce < Looper.loop < HandlerThread.run
+12-28 17:18:16.372 13182 14204 I Reeldeck: Speed hints are on
+12-28 17:18:16.385 13182 14204 I Reeldeck: Encoding with c2.android.avc.encoder at 2650 kbps, asking for 2575
+12-28 17:18:20.561 13182 13399 I Reeldeck: Paused at part 2 of 3
+12-28 17:18:32.576 13182 14290 I Reeldeck: Speed hints are on
+12-28 17:18:32.659 13182 14290 I Reeldeck: Encoding with c2.android.avc.encoder at 2650 kbps, asking for 2575
+12-28 17:20:13.885 13182 13399 I Reeldeck: Exported 90 of 90 frames
+12-28 17:20:13.893  1500  7239 D MediaProvider: Moving /storage/emulated/0/Download/Reeldeck/.pending-1799082970-Short - visuals.mp4 to /storage/emulated/0/Download/Reeldeck/Short - visuals.mp4
+12-28 17:20:13.910  1500  7239 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Reeldeck/Short - visuals.mp4. Uid: 10209
+12-28 17:20:13.912 13182 13399 I Reeldeck: Finished Short - visuals.mp4, 1471 kB, in 230 s
+12-28 17:21:03.620 13182 14829 I Reeldeck: Heard 69 s of music in 4233 ms, found the beat in 40 ms
+12-28 17:21:05.363 13182 14854 I Reeldeck: speakers ready in 65 ms
+12-28 17:21:05.459 13182 14854 I Reeldeck: doodles ready in 55 ms
+12-28 17:21:05.529 13182 14854 I Reeldeck: lasers ready in 29 ms
+12-28 17:21:05.625 13182 14854 I Reeldeck: aurora ready in 54 ms
+12-28 17:21:05.710 13182 14854 I Reeldeck: vinyl ready in 44 ms
+12-28 17:21:05.864 13182 14854 I Reeldeck: skull ready in 114 ms
+12-28 17:21:06.047 13182 14854 I Reeldeck: crawler ready in 140 ms
+12-28 17:21:06.113 13182 14854 I Reeldeck: jelly ready in 25 ms
+12-28 17:21:06.183 13182 14854 I Reeldeck: swarm ready in 30 ms
+12-28 17:21:06.251 13182 14854 I Reeldeck: smoke ready in 27 ms
+12-28 17:21:06.329 13182 14854 I Reeldeck: arc ready in 37 ms
+12-28 17:21:06.393 13182 14854 I Reeldeck: coral ready in 22 ms
+12-28 17:21:06.465 13182 14854 I Reeldeck: shatter ready in 31 ms
+12-28 17:21:06.536 13182 14854 I Reeldeck: circuit ready in 31 ms
+12-28 17:21:06.609 13182 14854 I Reeldeck: helix ready in 31 ms
+12-28 17:21:06.683 13182 14854 I Reeldeck: planet ready in 34 ms
+12-28 17:21:06.745 13182 14854 I Reeldeck: warp ready in 21 ms
+12-28 17:21:06.807 13182 14854 I Reeldeck: stairs ready in 21 ms
+12-28 17:21:06.874 13182 14854 I Reeldeck: gears ready in 27 ms
+12-28 17:21:06.936 13182 14854 I Reeldeck: digits ready in 21 ms
+12-28 17:21:07.001 13182 14854 I Reeldeck: scope ready in 25 ms
+12-28 17:21:07.078 13182 14854 I Reeldeck: ribbons ready in 36 ms
+12-28 17:21:07.156 13182 14854 I Reeldeck: blobs ready in 37 ms
+12-28 17:21:07.224 13182 14854 I Reeldeck: fractal ready in 28 ms
+12-28 17:21:07.293 13182 14854 I Reeldeck: julia ready in 28 ms
+12-28 17:21:07.367 13182 14854 I Reeldeck: flower ready in 33 ms
+12-28 17:21:07.437 13182 14854 I Reeldeck: highway ready in 28 ms
+12-28 17:21:07.545 13182 14854 I Reeldeck: rain ready in 67 ms
+12-28 17:21:07.615 13182 14854 I Reeldeck: bounce ready in 29 ms
+12-28 17:21:07.680 13182 14854 I Reeldeck: facade ready in 24 ms
+12-28 17:21:07.748 13182 14854 I Reeldeck: eclipse ready in 27 ms
+12-28 17:21:07.815 13182 14854 I Reeldeck: scales ready in 27 ms
+12-28 17:21:07.882 13182 14854 I Reeldeck: inkblot ready in 26 ms
+12-28 17:21:07.976 13182 14854 I Reeldeck: terrain ready in 53 ms
+12-28 17:21:08.041 13182 14854 I Reeldeck: console ready in 23 ms
+12-28 17:21:08.103 13182 14854 I Reeldeck: code ready in 22 ms
+12-28 17:21:08.178 13182 14854 I Reeldeck: trails ready in 34 ms
+12-28 17:21:08.266 13182 14854 I Reeldeck: shrooms ready in 47 ms
+12-28 17:21:08.333 13182 14854 I Reeldeck: moth ready in 26 ms
+12-28 17:21:08.398 13182 14854 I Reeldeck: cubes ready in 24 ms
+12-28 17:21:08.466 13182 14854 I Reeldeck: cassette ready in 28 ms
+12-28 17:21:08.528 13182 14854 I Reeldeck: keys ready in 22 ms
+12-28 17:21:08.602 13182 14854 I Reeldeck: pendulum ready in 33 ms
+12-28 17:21:08.668 13182 14854 I Reeldeck: clock ready in 25 ms
+12-28 17:21:08.743 13182 14854 I Reeldeck: knot ready in 35 ms
+12-28 17:21:08.812 13182 14854 I Reeldeck: ocean ready in 28 ms
+12-28 17:21:08.923 13182 14854 I Reeldeck: pipes ready in 71 ms
+12-28 17:21:08.996 13182 14854 I Reeldeck: balloons ready in 31 ms
+12-28 17:21:09.066 13182 14854 I Reeldeck: confetti ready in 30 ms
+12-28 17:21:09.134 13182 14854 I Reeldeck: dominoes ready in 27 ms
+12-28 17:21:09.213 13182 14854 I Reeldeck: shapes ready in 38 ms
+12-28 17:21:09.294 13182 14854 I Reeldeck: blocks ready in 41 ms
+12-28 17:21:09.358 13182 14854 I Reeldeck: tunnel ready in 23 ms
+12-28 17:21:09.422 13182 14854 I Reeldeck: dots ready in 23 ms
+12-28 17:21:09.488 13182 14854 I Reeldeck: machine ready in 25 ms
+12-28 17:21:09.563 13182 14854 I Reeldeck: iris ready in 34 ms
+12-28 17:21:09.625 13182 14854 I Reeldeck: bars ready in 22 ms
+12-28 17:21:09.689 13182 14854 I Reeldeck: liquid ready in 23 ms
+12-28 17:21:09.763 13182 14854 I Reeldeck: orb ready in 32 ms
+12-28 17:21:09.829 13182 14854 I Reeldeck: corridor ready in 25 ms
+12-28 17:22:37.122 13182 14854 I Reeldeck: speakers ready in 108 ms
+12-28 17:22:37.187 13182 14854 I Reeldeck: doodles ready in 24 ms
+12-28 17:22:37.246 13182 14854 I Reeldeck: lasers ready in 18 ms
+12-28 17:22:37.318 13182 14854 I Reeldeck: aurora ready in 31 ms
+12-28 17:22:37.375 13182 14854 I Reeldeck: vinyl ready in 16 ms
+12-28 17:22:37.502 13182 14854 I Reeldeck: skull ready in 86 ms
+12-28 17:22:37.653 13182 14854 I Reeldeck: crawler ready in 111 ms
+12-28 17:22:37.714 13182 14854 I Reeldeck: jelly ready in 20 ms
+12-28 17:22:37.775 13182 14854 I Reeldeck: swarm ready in 21 ms
+12-28 17:22:37.837 13182 14854 I Reeldeck: smoke ready in 21 ms
+12-28 17:22:37.906 13182 14854 I Reeldeck: arc ready in 27 ms
+12-28 17:22:37.962 13182 14854 I Reeldeck: coral ready in 16 ms
+12-28 17:22:38.029 13182 14854 I Reeldeck: shatter ready in 26 ms
+12-28 17:22:38.085 13182 14854 I Reeldeck: circuit ready in 15 ms
+12-28 17:22:38.152 13182 14854 I Reeldeck: helix ready in 25 ms
+12-28 17:22:38.217 13182 14854 I Reeldeck: planet ready in 24 ms
+12-28 17:22:38.274 13182 14854 I Reeldeck: warp ready in 17 ms
+12-28 17:22:38.330 13182 14854 I Reeldeck: stairs ready in 15 ms
+12-28 17:22:38.390 13182 14854 I Reeldeck: gears ready in 19 ms
+12-28 17:22:38.448 13182 14854 I Reeldeck: digits ready in 16 ms
+12-28 17:22:38.506 13182 14854 I Reeldeck: scope ready in 17 ms
+12-28 17:22:38.573 13182 14854 I Reeldeck: ribbons ready in 27 ms
+12-28 17:22:38.637 13182 14854 I Reeldeck: blobs ready in 22 ms
+12-28 17:22:38.700 13182 14854 I Reeldeck: fractal ready in 21 ms
+12-28 17:22:38.756 13182 14854 I Reeldeck: julia ready in 15 ms
+12-28 17:22:38.820 13182 14854 I Reeldeck: flower ready in 23 ms
+12-28 17:22:38.880 13182 14854 I Reeldeck: highway ready in 18 ms
+12-28 17:22:38.985 13182 14854 I Reeldeck: rain ready in 64 ms
+12-28 17:22:39.050 13182 14854 I Reeldeck: bounce ready in 23 ms
+12-28 17:22:39.107 13182 14854 I Reeldeck: facade ready in 16 ms
+12-28 17:22:39.165 13182 14854 I Reeldeck: eclipse ready in 18 ms
+12-28 17:22:39.225 13182 14854 I Reeldeck: scales ready in 20 ms
+12-28 17:22:39.286 13182 14854 I Reeldeck: inkblot ready in 20 ms
+12-28 17:22:39.373 13182 14854 I Reeldeck: terrain ready in 46 ms
+12-28 17:22:39.432 13182 14854 I Reeldeck: console ready in 18 ms
+12-28 17:22:39.489 13182 14854 I Reeldeck: code ready in 16 ms
+12-28 17:22:39.558 13182 14854 I Reeldeck: trails ready in 28 ms
+12-28 17:22:39.635 13182 14854 I Reeldeck: shrooms ready in 36 ms
+12-28 17:22:39.697 13182 14854 I Reeldeck: moth ready in 21 ms
+12-28 17:22:39.753 13182 14854 I Reeldeck: cubes ready in 16 ms
+12-28 17:22:39.812 13182 14854 I Reeldeck: cassette ready in 19 ms
+12-28 17:22:39.868 13182 14854 I Reeldeck: keys ready in 15 ms
+12-28 17:22:39.937 13182 14854 I Reeldeck: pendulum ready in 28 ms
+12-28 17:22:39.998 13182 14854 I Reeldeck: clock ready in 20 ms
+12-28 17:22:40.060 13182 14854 I Reeldeck: knot ready in 22 ms
+12-28 17:22:40.121 13182 14854 I Reeldeck: ocean ready in 21 ms
+12-28 17:22:40.226 13182 14854 I Reeldeck: pipes ready in 63 ms
+12-28 17:22:40.289 13182 14854 I Reeldeck: balloons ready in 21 ms
+12-28 17:22:40.352 13182 14854 I Reeldeck: confetti ready in 22 ms
+12-28 17:22:40.410 13182 14854 I Reeldeck: dominoes ready in 18 ms
+12-28 17:22:40.478 13182 14854 I Reeldeck: shapes ready in 28 ms
+12-28 17:22:40.552 13182 14854 I Reeldeck: blocks ready in 32 ms
+12-28 17:22:40.607 13182 14854 I Reeldeck: tunnel ready in 14 ms
+12-28 17:22:40.670 13182 14854 I Reeldeck: dots ready in 23 ms
+12-28 17:22:40.735 13182 14854 I Reeldeck: machine ready in 23 ms
+12-28 17:22:40.806 13182 14854 I Reeldeck: iris ready in 30 ms
+12-28 17:22:40.866 13182 14854 I Reeldeck: bars ready in 17 ms
+12-28 17:22:40.925 13182 14854 I Reeldeck: liquid ready in 16 ms
+12-28 17:22:40.988 13182 14854 I Reeldeck: orb ready in 22 ms
+12-28 17:22:41.045 13182 14854 I Reeldeck: corridor ready in 16 ms
+12-28 17:23:34.443 13182 15703 I Reeldeck: speakers ready in 80 ms
+12-28 17:23:35.624 13182 15703 I Reeldeck: doodles ready in 154 ms
+12-28 17:23:35.712 13182 15703 I Reeldeck: lasers ready in 46 ms
+12-28 17:23:35.808 13182 15703 I Reeldeck: aurora ready in 54 ms
+12-28 17:23:35.876 13182 15703 I Reeldeck: vinyl ready in 27 ms
+12-28 17:23:36.001 13182 15703 I Reeldeck: skull ready in 83 ms
+12-28 17:23:36.160 13182 15703 I Reeldeck: crawler ready in 118 ms
+12-28 17:23:36.229 13182 15703 I Reeldeck: jelly ready in 28 ms
+12-28 17:23:36.298 13182 15703 I Reeldeck: swarm ready in 28 ms
+12-28 17:23:36.366 13182 15703 I Reeldeck: smoke ready in 28 ms
+12-28 17:23:36.441 13182 15703 I Reeldeck: arc ready in 34 ms
+12-28 17:23:36.506 13182 15703 I Reeldeck: coral ready in 24 ms
+12-28 17:23:36.580 13182 15703 I Reeldeck: shatter ready in 34 ms
+12-28 17:23:36.643 13182 15703 I Reeldeck: circuit ready in 22 ms
+12-28 17:23:36.716 13182 15703 I Reeldeck: helix ready in 33 ms
+12-28 17:23:36.787 13182 15703 I Reeldeck: planet ready in 31 ms
+12-28 17:23:36.858 13182 15703 I Reeldeck: warp ready in 29 ms
+12-28 17:23:36.932 13182 15703 I Reeldeck: stairs ready in 31 ms
+12-28 17:23:37.015 13182 15703 I Reeldeck: gears ready in 42 ms
+12-28 17:23:37.344 13182 15703 I Reeldeck: digits ready in 288 ms
+12-28 17:23:39.067 13182 15703 I Reeldeck: scope ready in 227 ms
+12-28 17:23:39.153 13182 15703 I Reeldeck: ribbons ready in 45 ms
+12-28 17:23:39.223 13182 15703 I Reeldeck: blobs ready in 30 ms
+12-28 17:23:39.294 13182 15703 I Reeldeck: fractal ready in 30 ms
+12-28 17:23:39.360 13182 15703 I Reeldeck: julia ready in 25 ms
+12-28 17:23:39.431 13182 15703 I Reeldeck: flower ready in 31 ms
+12-28 17:23:39.501 13182 15703 I Reeldeck: highway ready in 29 ms
+12-28 17:23:39.615 13182 15703 I Reeldeck: rain ready in 73 ms
+12-28 17:23:39.685 13182 15703 I Reeldeck: bounce ready in 30 ms
+12-28 17:23:39.750 13182 15703 I Reeldeck: facade ready in 24 ms
+12-28 17:23:39.817 13182 15703 I Reeldeck: eclipse ready in 26 ms
+12-28 17:23:39.885 13182 15703 I Reeldeck: scales ready in 28 ms
+12-28 17:23:39.951 13182 15703 I Reeldeck: inkblot ready in 24 ms
+12-28 17:23:40.047 13182 15703 I Reeldeck: terrain ready in 55 ms
+12-28 17:23:40.111 13182 15703 I Reeldeck: console ready in 24 ms
+12-28 17:23:40.177 13182 15703 I Reeldeck: code ready in 25 ms
+12-28 17:23:40.255 13182 15703 I Reeldeck: trails ready in 37 ms
+12-28 17:23:40.343 13182 15703 I Reeldeck: shrooms ready in 48 ms
+12-28 17:23:40.420 13182 15703 I Reeldeck: moth ready in 36 ms
+12-28 17:23:40.487 13182 15703 I Reeldeck: cubes ready in 25 ms
+12-28 17:23:40.556 13182 15703 I Reeldeck: cassette ready in 28 ms
+12-28 17:23:40.617 13182 15703 I Reeldeck: keys ready in 21 ms
+12-28 17:23:40.706 13182 15703 I Reeldeck: pendulum ready in 49 ms
+12-28 17:23:40.774 13182 15703 I Reeldeck: clock ready in 27 ms
+12-28 17:23:40.844 13182 15703 I Reeldeck: knot ready in 29 ms
+12-28 17:23:40.915 13182 15703 I Reeldeck: ocean ready in 30 ms
+12-28 17:23:41.019 13182 15703 I Reeldeck: pipes ready in 63 ms
+12-28 17:23:41.100 13182 15703 I Reeldeck: balloons ready in 40 ms
+12-28 17:23:41.171 13182 15703 I Reeldeck: confetti ready in 30 ms
+12-28 17:23:41.237 13182 15703 I Reeldeck: dominoes ready in 25 ms
+12-28 17:23:41.315 13182 15703 I Reeldeck: shapes ready in 37 ms
+12-28 17:23:41.397 13182 15703 I Reeldeck: blocks ready in 41 ms
+12-28 17:23:41.461 13182 15703 I Reeldeck: tunnel ready in 24 ms
+12-28 17:23:41.526 13182 15703 I Reeldeck: dots ready in 24 ms
+12-28 17:23:41.595 13182 15703 I Reeldeck: machine ready in 28 ms
+12-28 17:23:41.670 13182 15703 I Reeldeck: iris ready in 34 ms
+12-28 17:23:41.732 13182 15703 I Reeldeck: bars ready in 21 ms
+12-28 17:23:41.796 13182 15703 I Reeldeck: liquid ready in 23 ms
+12-28 17:23:41.865 13182 15703 I Reeldeck: orb ready in 28 ms
+12-28 17:23:41.928 13182 15703 I Reeldeck: corridor ready in 23 ms
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: FATAL EXCEPTION: UiAutomation
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: PID: 15801
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:586)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1229)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:671)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1202)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:914)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:296)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1173)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2980)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$BK9U4O9uTvtOrxe1k6nU74w4nWg(Unknown Source:0)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: Error reporting crash
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:586)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:441)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:428)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:175)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5692)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5689)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:44)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5680)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 17:24:00.730 15801 15813 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)

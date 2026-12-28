@@ -1,0 +1,44 @@
+--------- beginning of main
+12-28 17:06:40.574 I/Reeldeck( 4257): Compressing 6 parts, 3 at a time, reading directly
+12-28 17:06:40.589 I/Reeldeck( 4257): Speed hints are on
+12-28 17:06:40.599 I/Reeldeck( 4257): Speed hints are on
+12-28 17:06:40.614 I/Reeldeck( 4257): Speed hints are on
+12-28 17:06:40.889 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 969
+12-28 17:06:40.938 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 969
+12-28 17:06:40.973 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 969
+12-28 17:06:41.179 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:06:41.195 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:06:41.196 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:06:41.215 W/Reeldeck( 4257): Part 2 gets stuck on purpose
+12-28 17:06:41.227 W/Reeldeck( 4257): Part 0 gets stuck on purpose
+12-28 17:06:41.245 W/Reeldeck( 4257): Part 1 gets stuck on purpose
+12-28 17:07:41.605 I/Reeldeck( 4257): Compressing 6 parts, 3 at a time, reading directly
+12-28 17:07:41.606 I/Reeldeck( 4257): Speed hints are on
+12-28 17:07:41.606 I/Reeldeck( 4257): Speed hints are on
+12-28 17:07:41.606 I/Reeldeck( 4257): Speed hints are on
+12-28 17:07:41.729 I/Reeldeck( 4257): Encoding with c2.android.hevc.encoder at 969 kbps, asking for 969
+12-28 17:07:41.773 I/Reeldeck( 4257): Encoding with c2.android.hevc.encoder at 969 kbps, asking for 969
+12-28 17:07:41.819 I/Reeldeck( 4257): Encoding with c2.android.hevc.encoder at 969 kbps, asking for 969
+12-28 17:07:41.970 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:07:42.001 W/Reeldeck( 4257): Part 1 gets stuck on purpose
+12-28 17:07:42.111 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:07:42.118 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:07:42.126 W/Reeldeck( 4257): Part 0 gets stuck on purpose
+12-28 17:07:42.128 W/Reeldeck( 4257): Part 2 gets stuck on purpose
+12-28 17:08:46.090 I/Reeldeck( 4257): Compressing 6 parts, 3 at a time, reading directly
+12-28 17:08:46.091 I/Reeldeck( 4257): Speed hints are on
+12-28 17:08:46.129 I/Reeldeck( 4257): Speed hints are on
+12-28 17:08:46.138 I/Reeldeck( 4257): Speed hints are on
+12-28 17:08:46.331 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 969
+12-28 17:08:46.420 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 969
+12-28 17:08:46.426 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 969
+12-28 17:08:46.594 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:46.675 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:46.755 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:51.990 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 961
+12-28 17:08:52.152 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:52.163 W/Reeldeck( 4257): Part 3 gets stuck on purpose
+12-28 17:08:52.296 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 944
+12-28 17:08:52.346 I/Reeldeck( 4257): Encoding with c2.android.avc.encoder at 969 kbps, asking for 944
+12-28 17:08:52.520 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:52.541 I/Reeldeck( 4257): Decoding with c2.goldfish.h264.decoder at up to 480 frames a second
