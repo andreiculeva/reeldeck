@@ -25,8 +25,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Every option, in groups that open in place. A page of its own on phones; on large screens the main page shows it
- * beside the queue. Changes apply to downloads added afterwards.
+ * Every option, in groups that open in place. Changes apply to downloads added afterwards.
  */
 abstract class OptionsHost extends Screen {
     private static final int REQ_TREE = 21, REQ_COOKIES = 22, REQ_LOGIN = 23;
@@ -35,6 +34,8 @@ abstract class OptionsHost extends Screen {
     private Opts o;
     private ValueRow destRow, cookiesRow;
     private LinearLayout page, cluster;
+    private LinearLayout[] columns;
+    private int clusters;
     private ScrollView scroll;
     private Runnable refreshLogins = () -> {
     };
@@ -43,25 +44,8 @@ abstract class OptionsHost extends Screen {
 
     private final List<Group> groups = new ArrayList<>();
 
-    /** Something here was changed. */
-    void optionsChanged() {
-    }
-
     String openOptions() {
         return openGroup == null ? "" : openGroup.key;
-    }
-
-    /** Brings this page in line after the options were changed elsewhere. */
-    void syncOptions() {
-        for (Group g : groups) g.sub.setText(g.summary.get());
-        if (openGroup != null) openGroup.refill();
-    }
-
-    void showOptions(String key) {
-        for (Group g : groups) if (g.key.equals(key)) {
-            if (openGroup != g) g.toggle();
-            else scroll.smoothScrollTo(0, Math.max(0, g.top() - dp(8)));
-        }
     }
 
     private int dp(float v) {
@@ -110,7 +94,6 @@ abstract class OptionsHost extends Screen {
 
         void sync() {
             sub.setText(summary.get());
-            optionsChanged();
         }
 
         void refill() {
@@ -142,7 +125,7 @@ abstract class OptionsHost extends Screen {
         cluster = Ui.column(this);
         cluster.setBackground(Ui.round(this, Ui.SURFACE, 14));
         cluster.setClipToOutline(true);
-        page.addView(cluster, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 0, 0, 14));
+        columns[clusters++ % columns.length].addView(cluster, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 0, 0, 14));
     }
 
     private void group(String key, int icon, String title, Supplier<String> summary, Consumer<Form> fill) {
@@ -167,10 +150,16 @@ abstract class OptionsHost extends Screen {
         return Character.toUpperCase(sb.charAt(0)) + sb.substring(1);
     }
 
+    /** The space left and right of the options, in pixels: they stay a readable width in the middle. */
+    static int edge(Activity a) {
+        int w = a.getResources().getConfiguration().screenWidthDp;
+        return Ui.dp(a, Math.max(16, (w - (w >= 900 ? 1120 : 640)) / 2f));
+    }
+
     /** Back button and title used by the plain screens. */
     static LinearLayout topBar(Activity a, String title) {
         LinearLayout bar = Ui.row(a);
-        bar.setPadding(Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 8), Ui.dp(a, 6));
+        bar.setPadding(edge(a) - Ui.dp(a, 10), Ui.dp(a, 6), Ui.dp(a, 8), Ui.dp(a, 6));
         View back = Ui.iconButton(a, R.drawable.ic_chevron_left, Tr.t("Back"));
         back.setOnClickListener(v -> a.finish());
         bar.addView(back);
@@ -188,8 +177,15 @@ abstract class OptionsHost extends Screen {
         openGroup = null;
         scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
-        page = Ui.column(this);
-        page.setPadding(dp(16), dp(6), dp(16), dp(32));
+        // With enough room there are two columns, so that less has to be scrolled
+        boolean two = getResources().getConfiguration().screenWidthDp >= 900;
+        int side = edge(this);
+        page = Ui.row(this);
+        page.setGravity(Gravity.TOP);
+        page.setPadding(side, dp(6), side, dp(32));
+        columns = new LinearLayout[two ? 2 : 1];
+        for (int i = 0; i < columns.length; i++) page.addView(columns[i] = Ui.column(this), Ui.margins(Ui.lp(0, Ui.WRAP, 1), this, i * 14, 0, 0, 0));
+        clusters = 0;
         scroll.addView(page);
         String[] modeL = {"Video with sound", "Audio only", "Video without sound", "Custom format"}, modeV = {"video", "audio", "videoonly", "custom"};
         cluster();
@@ -472,7 +468,6 @@ abstract class OptionsHost extends Screen {
     private void setDest(String uri) {
         mgr.setDest(uri);
         if (destRow != null) destRow.set(Storage.label(uri));
-        optionsChanged();
         if (openGroup != null) openGroup.sync();
     }
 

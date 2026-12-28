@@ -30,7 +30,8 @@ final class EditorHome extends ScrollView {
         this.a = a;
         setVerticalScrollBarEnabled(false);
         LinearLayout c = Ui.column(a);
-        c.setPadding(dp(20), dp(8), dp(20), dp(28));
+        int side = Ui.side(a, MainActivity.WIDEST);
+        c.setPadding(side, dp(8), side, dp(28));
         View[] all = {
                 start(R.drawable.ic_clapperboard, Tr.t("Edit video"), Tr.t("Cut, join, music, effects"), Ui.ACCENT, Ui.ON_ACCENT, () -> studio("video", false)),
                 start(R.drawable.ic_shrink, Tr.t("Compress"), Tr.t("Make videos smaller"), Ui.SURFACE, Ui.FG, this::compress),
@@ -38,7 +39,7 @@ final class EditorHome extends ScrollView {
                 start(R.drawable.ic_audio_lines, Tr.t("Edit sound"), Tr.t("Trim, fade, mix, record"), Ui.SURFACE, Ui.FG, () -> studio("audio", false)),
                 start(R.drawable.ic_image_play, Tr.t("Video to GIF"), Tr.t("Loop the best moment"), Ui.SURFACE, Ui.FG, () -> studio("video", true)),
                 start(R.drawable.ic_refresh_cw, Tr.t("Convert files"), Tr.t("To MP3, MP4 and more"), Ui.SURFACE, Ui.FG, () -> a.startActivity(new Intent(a, EditorActivity.class)))};
-        int w = getResources().getConfiguration().screenWidthDp, n = w >= 1000 ? 6 : w >= 600 ? 3 : 2;
+        int w = Ui.pageWidth(a), n = w >= 1000 ? 6 : w >= 560 ? 3 : 2;
         LinearLayout row = null;
         for (int i = 0; i < all.length; i++) {
             if (i % n == 0) {
@@ -124,7 +125,7 @@ final class EditorHome extends ScrollView {
         all.removeIf(p -> hidden.contains(p.id));
         if (all.isEmpty()) return;
         list.addView(Ui.text(a, Tr.t("Projects"), 18, Ui.FG, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 0, 28, 0, 12));
-        int n = Math.max(2, getResources().getConfiguration().screenWidthDp / 190);
+        int n = Math.max(2, Math.min(MainActivity.WIDEST, Ui.pageWidth(a)) / 190);
         LinearLayout row = null;
         for (int i = 0; i < all.size() || i % n != 0; i++) {
             if (i % n == 0) {

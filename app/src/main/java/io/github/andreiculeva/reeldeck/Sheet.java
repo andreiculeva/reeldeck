@@ -65,7 +65,7 @@ final class Sheet {
         panel = new LinearLayout(a) {
             @Override
             protected void onMeasure(int w, int h) {
-                int max = (int) (MeasureSpec.getSize(h) * (card ? .8f : .9f));
+                int max = (int) (MeasureSpec.getSize(h) * (card ? .86f : .9f));
                 super.onMeasure(w, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
             }
         };
@@ -83,8 +83,11 @@ final class Sheet {
         LinearLayout.LayoutParams gp = Ui.lp(dp(36), dp(4));
         gp.gravity = Gravity.CENTER_HORIZONTAL;
         gp.setMargins(0, dp(10), 0, dp(12));
-        head.addView(grip, gp);
-        head.setOnTouchListener(new Drag());
+        if (card) head.setPadding(0, dp(20), 0, 0);              // nothing to pull down: it closes with a tap next to it
+        else {
+            head.addView(grip, gp);
+            head.setOnTouchListener(new Drag());
+        }
         panel.addView(head);
         scroll = new ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
@@ -96,7 +99,7 @@ final class Sheet {
         foot.setPadding(dp(20), 0, dp(20), dp(14));
         foot.setVisibility(View.GONE);
         panel.addView(foot);
-        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(Math.min(a.getResources().getDisplayMetrics().widthPixels, dp(560)), Ui.WRAP, card ? Gravity.CENTER : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(Math.min(a.getResources().getDisplayMetrics().widthPixels, dp(card ? 480 : 560)), Ui.WRAP, card ? Gravity.CENTER : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         root.addView(panel, pp);
         root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         root.setOnApplyWindowInsetsListener((v, in) -> {

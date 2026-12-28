@@ -5,7 +5,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
-/** The options as a page of their own, for phones. */
+/** The options as a page of their own. */
 public final class SettingsActivity extends OptionsHost {
     static final String EXTRA_GROUP = "group";
 

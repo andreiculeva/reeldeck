@@ -96,6 +96,33 @@ public final class Ui {
         return k.screenWidthDp >= 600 && k.screenHeightDp >= 480;          // a phone on its side is wide, but not tall enough
     }
 
+    // Wide screens have the sections along the left edge, and pages that keep a sensible width
+    private static final int RAIL = 92;
+
+    static boolean rail(Context c) {
+        return c.getResources().getConfiguration().screenWidthDp >= 600;
+    }
+
+    /** What the sections leave for a page, in dp. */
+    static int pageWidth(Context c) {
+        return c.getResources().getConfiguration().screenWidthDp - (rail(c) ? RAIL : 0);
+    }
+
+    /** On its side there is room for two things next to each other, on a tablet as well as on a phone. */
+    static boolean beside(Context c) {
+        return pageWidth(c) >= 640 && c.getResources().getConfiguration().screenWidthDp > c.getResources().getConfiguration().screenHeightDp;
+    }
+
+    /** The space left and right of a page that should not get wider than max, in pixels. */
+    static int side(Context c, int max) {
+        return dp(c, Math.max(20, (pageWidth(c) - max) / 2f));
+    }
+
+    /** How far down the page "nothing here yet" belongs, so that it sits near the middle, in pixels. */
+    static int drop(Context c) {
+        return dp(c, Math.max(16, (c.getResources().getConfiguration().screenHeightDp - 58 - (rail(c) ? 0 : 66) - 330) * .42f));
+    }
+
     static Drawable ripple(Context c, int color, float r) {
         return new RippleDrawable(ColorStateList.valueOf(0x2EFFFFFF), color == 0 ? null : round(c, color, r), round(c, 0xFFFFFFFF, r));
     }

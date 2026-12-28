@@ -48,15 +48,28 @@ internal class VisualsHome(private val a: Activity) : ScrollView(a) {
     init {
         isVerticalScrollBarEnabled = false
         val page = Ui.column(a)
-        page.setPadding(dp(20), dp(8), dp(20), dp(28))
         card.addView(veil, FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH))
         veil.background = Ui.round(a, Ui.SURFACE, 0f)
         card.foreground = Corners(dp(16).toFloat(), Ui.BG)
-        val width = minOf(resources.displayMetrics.widthPixels - dp(40), dp(620))
-        page.addView(card, LinearLayout.LayoutParams(width, width * 9 / 16))
-        page.addView(Ui.text(a, Tr.t("Turn a track into a video that moves with it"), 19f, Ui.FG, true), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 20, 0, 0))
-        page.addView(Ui.text(a, Tr.t("The app finds the beat, the bass and the drops and draws sixty scenes to them. Works without internet."), 14.5f, Ui.MUTED, false), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 8, 0, 0))
-        page.addView(below, Ui.lp(Ui.MATCH, Ui.WRAP))
+        // Upright the words are below the picture, on its side next to it
+        val beside = Ui.beside(a)
+        val side = Ui.side(a, if (beside) MainActivity.WIDEST else 720)
+        page.setPadding(side, dp(8), side, dp(28))
+        val room = dp(Ui.pageWidth(a)) - 2 * side
+        val width = if (beside) (room * 0.56f).toInt() else room
+        val words = Ui.column(a)
+        words.addView(Ui.text(a, Tr.t("Turn a track into a video that moves with it"), if (beside) 22f else 19f, Ui.FG, true))
+        words.addView(Ui.text(a, Tr.t("The app finds the beat, the bass and the drops and draws sixty scenes to them. Works without internet."), 14.5f, Ui.MUTED, false), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 8, 0, 0))
+        words.addView(below, Ui.lp(Ui.MATCH, Ui.WRAP))
+        if (beside) {
+            page.orientation = LinearLayout.HORIZONTAL
+            page.gravity = Gravity.TOP
+            page.addView(card, LinearLayout.LayoutParams(width, width * 9 / 16))
+            page.addView(words, Ui.margins(Ui.lp(0, Ui.WRAP, 1f), a, 28, 0, 0, 0))
+        } else {
+            page.addView(card, LinearLayout.LayoutParams(width, width * 9 / 16))
+            page.addView(words, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 20, 0, 0))
+        }
         addView(page)
     }
 

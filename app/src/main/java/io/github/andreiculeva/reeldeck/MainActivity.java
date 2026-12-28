@@ -75,26 +75,17 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         super.onCreate(b);
         mgr = DownloadManager.get(this);
         accentShown = Ui.ACCENT;
-        openAtStart = b == null ? "" : b.getString("open", "");
         setContentView(shell(buildUi()));
         tab(b == null ? 0 : b.getInt("tab"));
         askPermissions();
         if (b == null) handleIntent(getIntent());
     }
 
-    private String openAtStart = "";
-    private boolean panes;
 
     @Override
     protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
-        b.putString("open", openOptions());
         b.putInt("tab", tab);
-    }
-
-    @Override
-    void optionsChanged() {
-        if (panes) syncControls();
     }
 
     @Override
@@ -141,9 +132,12 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         pages[Shell.LIBRARY] = titled(Tr.t("Library"), shell.getLibrary());
         for (View v : pages) all.addView(v);
         LinearLayout nav = Ui.row(this);
+        boolean rail = Ui.rail(this);
         nav.setBackgroundColor(Ui.SURFACE);
-        nav.setGravity(Gravity.CENTER);
-        nav.setPadding(dp(6), dp(7), dp(6), dp(7));
+        if (rail) nav.setOrientation(LinearLayout.VERTICAL);
+        nav.setGravity(rail ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER);
+        if (rail) nav.setPadding(0, dp(8), 0, dp(8));
+        else nav.setPadding(dp(6), dp(7), dp(6), dp(7));
         String[] names = Tr.all("Download", Tr.t("Edit"), Tr.t("Visuals"), Tr.t("Stickers"), Tr.t("Library"));
         int[] icons = {R.drawable.ic_download, R.drawable.ic_scissors, R.drawable.ic_audio_waveform, R.drawable.ic_sticker, R.drawable.ic_library};
         for (int i = 0; i < 5; i++) {
@@ -162,9 +156,23 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
                 tab(n);
             });
             tabBtn[i] = t;
-            nav.addView(t, panes ? Ui.lp(dp(132), dp(50)) : Ui.lp(0, dp(50), 1));
+            nav.addView(t, rail ? Ui.margins(Ui.lp(dp(76), dp(58)), this, 0, 0, 0, getResources().getConfiguration().screenHeightDp < 480 ? 2 : 10) : Ui.lp(0, dp(50), 1));
         }
         LinearLayout root = Ui.column(this);
+        if (rail) {
+            root.setOrientation(LinearLayout.HORIZONTAL);
+            root.setBackgroundColor(Ui.BG);
+            android.widget.ScrollView side = new android.widget.ScrollView(this);
+            side.setBackgroundColor(Ui.SURFACE);
+            side.setVerticalScrollBarEnabled(false);
+            side.addView(nav);
+            root.addView(side, Ui.lp(dp(getResources().getConfiguration().screenWidthDp - Ui.pageWidth(this)), Ui.MATCH));
+            LinearLayout page = Ui.column(this);
+            page.addView(all, Ui.lp(Ui.MATCH, 0, 1));
+            page.addView(shell.strip(), Ui.lp(Ui.MATCH, Ui.WRAP));
+            root.addView(page, Ui.lp(0, Ui.MATCH, 1));
+            return root;
+        }
         root.setBackgroundColor(Ui.SURFACE);
         root.addView(all, Ui.lp(Ui.MATCH, 0, 1));
         LinearLayout foot = Ui.column(this);
@@ -180,17 +188,25 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         return root;
     }
 
+    /** How wide the content of a section may get. */
+    static final int WIDEST = 1240;
+
     private View titled(String name, View page) {
         LinearLayout e = Ui.column(this);
         e.setBackgroundColor(Ui.BG);
-        LinearLayout bar = Ui.row(this);
-        bar.setPadding(dp(20), dp(6), dp(8), dp(6));
-        bar.setMinimumHeight(dp(58));
-        bar.addView(Ui.text(this, Tr.t(name), 27, Ui.FG, true), Ui.lp(0, Ui.WRAP, 1));
-        bar.addView(optionsButton());
-        e.addView(bar);
+        e.addView(titleBar(name, WIDEST));
         e.addView(page, Ui.lp(Ui.MATCH, 0, 1));
         return e;
+    }
+
+    private View titleBar(String name, int widest) {
+        int side = Ui.side(this, widest);
+        LinearLayout bar = Ui.row(this);
+        bar.setPadding(side, dp(6), side - dp(12), dp(6));
+        bar.setMinimumHeight(dp(58));
+        bar.addView(Ui.text(this, name, 27, Ui.FG, true), Ui.lp(0, Ui.WRAP, 1));
+        bar.addView(optionsButton());
+        return bar;
     }
 
     /** The same button in the same place in every section. */
@@ -297,13 +313,9 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Ui.BG);
 
-        LinearLayout bar = Ui.row(this);
-        bar.setPadding(dp(20), dp(6), dp(8), dp(6));
-        bar.setMinimumHeight(dp(58));
-        bar.addView(Ui.text(this, Tr.t("Download"), 27, Ui.FG, true), Ui.lp(0, Ui.WRAP, 1));
-        panes = Ui.large(this);
-        if (!panes) bar.addView(optionsButton());
-        root.addView(bar);
+        boolean beside = Ui.beside(this);
+        int widest = beside ? WIDEST : 680, side = Ui.side(this, widest);
+        root.addView(titleBar(Tr.t("Download"), widest));
         headLine = Ui.line(this);
         headLine.setAlpha(0);
         root.addView(headLine);
@@ -312,17 +324,16 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         list.setDivider(null);
         list.setSelector(android.R.color.transparent);
         list.setClipToPadding(false);
-        list.setPadding(0, 0, 0, dp(28));
+        list.setPadding(beside ? 0 : side - dp(20), 0, side - dp(20), dp(28));
         list.setVerticalScrollBarEnabled(false);
-        boolean three = getResources().getConfiguration().screenWidthDp >= 1000;
         View controls = buildControls();
         LinearLayout head = Ui.column(this);
-        if (!three) head.addView(controls);
+        if (!beside) head.addView(controls);
         head.addView(buildQueueHead());
         list.addHeaderView(head, null, false);
         emptyView = Ui.empty(this, R.drawable.ic_download, Tr.t("Nothing downloaded yet"),
-                Tr.t("Paste a link above, or tap Share in YouTube, Instagram or your browser and pick Reeldeck."));
-        list.addFooterView(emptyView, null, false);
+                Tr.t(beside ? "Paste a link on the left, or tap Share in YouTube, Instagram or your browser and pick Reeldeck." : "Paste a link above, or tap Share in YouTube, Instagram or your browser and pick Reeldeck."));
+        if (!beside) list.addFooterView(emptyView, null, false);
         list.setAdapter(adapter);
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
@@ -336,21 +347,24 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
                 headLine.setAlpha(first > 0 || (c != null && c.getTop() < 0) ? 1 : 0);
             }
         });
-        if (!panes) {
+        if (!beside) {
             root.addView(list, Ui.lp(Ui.MATCH, 0, 1));
             return root;
         }
-        // Large screens: queue and options side by side; with even more room the link box gets its own column
+        // On its side: the link on the left, what is being downloaded on the right
         LinearLayout cols = Ui.row(this);
         cols.setGravity(Gravity.FILL_VERTICAL);
-        if (three) {
-            android.widget.ScrollView cs = new android.widget.ScrollView(this);
-            cs.setVerticalScrollBarEnabled(false);
-            cs.addView(controls);
-            cols.addView(cs, Ui.lp(dp(380), Ui.MATCH));
-        }
-        cols.addView(list, Ui.lp(0, Ui.MATCH, 1.2f));
-        cols.addView(optionsPage(openAtStart), Ui.lp(0, Ui.MATCH, 1));
+        android.widget.ScrollView left = new android.widget.ScrollView(this);
+        left.setVerticalScrollBarEnabled(false);
+        left.setClipToPadding(false);
+        controls.setPadding(side, dp(8), dp(20), dp(20));
+        left.addView(controls);
+        cols.addView(left, Ui.lp(side + dp(Math.max(300, Math.min(430, Ui.pageWidth(this) * .36f))), Ui.MATCH));
+        android.widget.FrameLayout right = new android.widget.FrameLayout(this);
+        right.addView(list);
+        emptyView.setPadding(dp(48), 0, dp(48), dp(76));
+        right.addView(emptyView, new android.widget.FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        cols.addView(right, Ui.lp(0, Ui.MATCH, 1));
         root.addView(cols, Ui.lp(Ui.MATCH, 0, 1));
         return root;
     }
@@ -407,7 +421,6 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             mgr.opts.mode = MODES[i];
             mgr.saveOpts();
             syncControls();
-            if (panes) syncOptions();
         });
         top.addView(modes, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), this, 0, 10, 0, 0));
 
@@ -432,7 +445,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
 
     private View buildQueueHead() {
         LinearLayout qh = Ui.row(this);
-        qh.setPadding(dp(20), dp(getResources().getConfiguration().screenWidthDp >= 1000 ? 6 : 24), dp(20), dp(4));
+        qh.setPadding(dp(20), dp(Ui.beside(this) ? 4 : 24), dp(20), dp(4));
         LinearLayout qt = Ui.column(this);
         queueTitle = Ui.text(this, Tr.t("Queue"), 18, Ui.FG, true);
         qt.addView(queueTitle);
@@ -487,8 +500,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
     }
 
     private void options(String group) {
-        if (panes) showOptions(group);
-        else startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_GROUP, group));
+        startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_GROUP, group));
     }
 
     private void pickQuality() {
@@ -505,7 +517,6 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
                     else o.quality = v[i];
                     mgr.saveOpts();
                     syncControls();
-                    if (panes) syncOptions();
                 });
     }
 
@@ -515,7 +526,6 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         if (!mgr.destUri.isEmpty()) s.item(R.drawable.ic_undo_2, Tr.t("Use the default folder"), "Download/" + Storage.DEFAULT_SUBDIR, () -> {
             mgr.setDest("");
             syncControls();
-            if (panes) syncOptions();
         });
         s.show();
     }
@@ -526,7 +536,6 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         Sheet.choose(this, Tr.t("Downloads at the same time"), n, null, mgr.maxParallel - 1, i -> {
             mgr.setMaxParallel(i + 1);
             syncControls();
-            if (panes) syncOptions();
         });
     }
 
@@ -900,7 +909,6 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
             }
             mgr.setDest(uri.toString());
             syncControls();
-            if (panes) syncOptions();
             say(Tr.t("Saving to ") + Storage.label(uri.toString()));
         }
     }

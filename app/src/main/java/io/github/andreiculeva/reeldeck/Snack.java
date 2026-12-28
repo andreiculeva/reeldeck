@@ -52,9 +52,10 @@ final class Snack {
             });
             v.addView(b);
         }
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM);
+        boolean wide = a.getResources().getConfiguration().screenWidthDp >= 600;
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(wide ? Ui.dp(a, 440) : Ui.MATCH, Ui.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         int m = Ui.dp(a, 14);
-        p.setMargins(m, m, m, m + (a instanceof EditorActivity || a instanceof MainActivity ? Ui.dp(a, 66) : a instanceof StudioActivity ? Ui.dp(a, 70) : 0));
+        p.setMargins(m, m, m, m + (a instanceof EditorActivity || a instanceof MainActivity && !Ui.rail(a) ? Ui.dp(a, 66) : a instanceof StudioActivity ? Ui.dp(a, 70) : 0));
         host.addView(v, p);
         current = v;
         v.setTranslationY(Ui.dp(a, 90));

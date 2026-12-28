@@ -35,6 +35,12 @@ import java.util.Date
 @SuppressLint("ViewConstructor")
 internal class LibraryHome(private val a: MainActivity, private val shell: Shell) : FrameLayout(a) {
     private val main = Handler(Looper.getMainLooper())
+    /** Files next to each other, as many as fit. */
+    private val across = (minOf(MainActivity.WIDEST, Ui.pageWidth(a)) / 320).coerceIn(1, 4)
+    /** What the page has on both sides beyond the 20 every row brings along. */
+    private val edge = Ui.side(a, MainActivity.WIDEST) - dp(20)
+    /** One file's width, so that everything on the page lines up. */
+    private val cell = if (across == 1) Ui.MATCH else (dp(Ui.pageWidth(a)) - 2 * edge - dp(24)) / across
     private val works = Ui.column(a)
     private val filters = FrameLayout(a)
     private val empty = FrameLayout(a)
@@ -63,7 +69,7 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
         list.divider = null
         list.setSelector(android.R.color.transparent)
         list.clipToPadding = false
-        list.setPadding(0, 0, 0, dp(28))
+        list.setPadding(edge, 0, edge, dp(28))
         list.isVerticalScrollBarEnabled = false
         list.addHeaderView(head, null, false)
         list.addFooterView(empty, null, false)
@@ -137,7 +143,7 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
     private fun paintEmpty() {
         empty.removeAllViews()
         if (!loaded || all.isNotEmpty()) return
-        empty.addView(Ui.empty(a, R.drawable.ic_library, Tr.t("Nothing here yet"), Tr.t("Everything you download, edit, compress or create in Reeldeck shows up here.")), LayoutParams(Ui.MATCH, Ui.WRAP).apply { topMargin = dp(48) })
+        empty.addView(Ui.empty(a, R.drawable.ic_library, Tr.t("Nothing here yet"), Tr.t("Everything you download, edit, compress or create in Reeldeck shows up here.")), LayoutParams(Ui.MATCH, Ui.WRAP).apply { topMargin = if (Ui.rail(a)) Ui.drop(a) else dp(48) })
     }
 
     private fun chosenChanged() {
@@ -149,20 +155,35 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
         }
         if (on && bar.visibility != VISIBLE) { bar.visibility = VISIBLE; bar.alpha = 0f; bar.animate().alpha(1f).setDuration(140).start() }
         if (!on) bar.visibility = GONE
-        list.setPadding(0, 0, 0, dp(if (on) 90 else 28))
+        list.setPadding(edge, 0, edge, dp(if (on) 90 else 28))
     }
 
     private inner class Files : BaseAdapter() {
         private var items: List<Media> = emptyList()
         fun show(l: List<Media>) { items = l; notifyDataSetChanged() }
-        override fun getCount() = items.size
-        override fun getItem(i: Int) = items[i]
-        override fun getItemId(i: Int) = items[i].uri.hashCode().toLong()
+        override fun getCount() = (items.size + across - 1) / across
+        override fun getItem(i: Int) = items[i * across]
+        override fun getItemId(i: Int) = items[i * across].uri.hashCode().toLong()
         override fun hasStableIds() = true
         override fun getView(i: Int, old: View?, parent: ViewGroup): View {
-            val r = old?.tag as? Row ?: Row()
-            r.bind(items[i])
-            return r.view
+            if (across == 1) {
+                val r = old?.tag as? Row ?: Row()
+                r.bind(items[i])
+                return r.view
+            }
+            @Suppress("UNCHECKED_CAST") val cells = old?.tag as? List<Row> ?: List(across) { Row() }
+            val line = old ?: Ui.row(a).also { l ->
+                l.gravity = Gravity.TOP
+                l.setPadding(dp(8), 0, dp(8), 0)
+                for (c in cells) l.addView(c.view, Ui.margins(Ui.lp(0, Ui.WRAP, 1f), a, 0, 2, 0, 2))
+                l.tag = cells
+            }
+            for ((k, c) in cells.withIndex()) {
+                val m = items.getOrNull(i * across + k)
+                c.view.visibility = if (m == null) INVISIBLE else VISIBLE
+                if (m != null) c.bind(m)
+            }
+            return line
         }
     }
 
@@ -175,7 +196,7 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
         val view: LinearLayout = Ui.row(a)
 
         init {
-            view.setPadding(dp(20), dp(9), dp(8), dp(9))
+            if (across == 1) view.setPadding(dp(20), dp(9), dp(8), dp(9)) else view.setPadding(dp(12), dp(10), dp(2), dp(10))
             view.addView(thumb, Ui.lp(dp(112), dp(64)))
             title.maxLines = 2
             title.ellipsize = TextUtils.TruncateAt.END
@@ -207,7 +228,7 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
             thumb.setArt(art(x), Go.glyph(x))
             val on = x.uri in chosen
             view.isSelected = on
-            view.background = Ui.ripple(a, if (on) Ui.RAISED else 0, 0f)
+            view.background = Ui.ripple(a, if (on) Ui.RAISED else 0, if (across == 1) 0f else 14f)
             if (chosen.isEmpty()) { Ui.setIcon(open, if (x.image) R.drawable.ic_image else R.drawable.ic_square_play, Ui.FG); Ui.describe(open, Tr.t("Open")) }
             else { Ui.setIcon(open, if (on) R.drawable.ic_square_check else R.drawable.ic_square, if (on) Ui.ACCENT else Ui.DIM); Ui.describe(open, Tr.t("Select")) }
         }
@@ -242,7 +263,7 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
         if (items.isEmpty()) return
         works.addView(Ui.text(a, Tr.t("In progress"), 18f, Ui.FG, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 20, 8, 20, 6))
         for (i in items) row(i, if (now?.item === i) now else null)
-        if (now != null && !now.paused && !allowed()) works.addView(nudge(), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 20, 6, 20, 8))
+        if (now != null && !now.paused && !allowed()) works.addView(nudge(), Ui.margins(Ui.lp(if (across == 1) Ui.MATCH else wide(), Ui.WRAP), a, 20, 6, 20, 8))
         works.addView(Ui.line(a), Ui.margins(Ui.lp(Ui.MATCH, dp(1).coerceAtLeast(1)), a, 20, 10, 20, 6))
     }
 
@@ -289,8 +310,11 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
             }
         }
         r.setOnClickListener { if (Exports.running?.item === i) { liveSheet = JobSheet(i) } else if (i.state == Shelf.State.STOPPED) stopped(i) }
-        works.addView(r)
+        works.addView(r, Ui.lp(if (across == 1) Ui.MATCH else wide() + dp(28), Ui.WRAP))
     }
+
+    /** Whatever is above the files takes the width of one or two of them. */
+    private fun wide() = if (across < 3) dp(Ui.pageWidth(a)) - 2 * edge - dp(40) else cell * 2 - dp(24)
 
     private fun paint(r: Exports.Running) {
         val busy = r.progress <= 0f && !r.paused
@@ -343,7 +367,7 @@ internal class LibraryHome(private val a: MainActivity, private val shell: Shell
         if (old != null && r.bytes < r.before) c.addView(Btn(a, Tr.t("Delete the original"), R.drawable.ic_trash_2, Btn.GHOST).onClick {
             Go.delete(a, listOf(Media(old, d.item.title, "video/mp4", r.before, 0f, 0, 0, 0))) { Exports.done = null; update(); reload() }
         }, Ui.margins(Ui.lp(Ui.MATCH, dp(44)), a, 0, 8, 8, 0))
-        works.addView(c, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 20, 4, 20, 14))
+        works.addView(c, Ui.margins(Ui.lp(if (across == 1) Ui.MATCH else wide(), Ui.WRAP), a, 20, 4, 20, 14))
     }
 
     /** An interrupted one: go on, keep what is there, or give up. */

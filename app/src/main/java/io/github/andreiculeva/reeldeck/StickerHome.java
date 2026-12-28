@@ -22,7 +22,8 @@ final class StickerHome extends ScrollView {
         this.a = a;
         setVerticalScrollBarEnabled(false);
         page = Ui.column(a);
-        page.setPadding(dp(20), dp(8), dp(20), dp(28));
+        int side = Ui.side(a, MainActivity.WIDEST);
+        page.setPadding(side, dp(8), side, dp(28));
         addView(page);
     }
 
@@ -41,32 +42,41 @@ final class StickerHome extends ScrollView {
             Btn i = new Btn(a, Tr.t("Open a pack file"), R.drawable.ic_folder_open, Btn.GHOST);
             i.setOnClickListener(v -> bring());
             e.addView(i, Ui.margins(Ui.lp(Ui.WRAP, dp(46)), a, 0, 8, 0, 0));
-            page.addView(e, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 70, 0, 0));
+            page.addView(e, top(Ui.lp(Ui.MATCH, Ui.WRAP), Ui.drop(a)));
             return;
         }
         LinearLayout r = Ui.row(a);
         Btn b = new Btn(a, Tr.t("New sticker"), R.drawable.ic_plus, Btn.PRIMARY);
         b.setOnClickListener(v -> first(a));
-        r.addView(b, Ui.margins(Ui.lp(0, dp(50), 1), a, 0, 0, 10, 0));
+        // On wide screens buttons keep the size of a button, and the third one fits next to them
+        boolean roomy = Ui.rail(a);
+        r.addView(b, Ui.margins(roomy ? Ui.lp(dp(180), dp(50)) : Ui.lp(0, dp(50), 1), a, 0, 0, 10, 0));
         Btn n = new Btn(a, Tr.t("New pack"), R.drawable.ic_folder_plus, Btn.TONAL);
         n.setOnClickListener(v -> StickerSheet.newPack(a, this::open));
-        r.addView(n, Ui.lp(0, dp(50), 1));
+        r.addView(n, roomy ? Ui.lp(dp(180), dp(50)) : Ui.lp(0, dp(50), 1));
+        Btn i = new Btn(a, Tr.t("Open a pack file"), R.drawable.ic_folder_open, Btn.GHOST);
+        i.setOnClickListener(v -> bring());
+        if (roomy) r.addView(i, Ui.margins(Ui.lp(Ui.WRAP, dp(50)), a, 6, 0, 0, 0));
         page.addView(r, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 0, 0, 18));
-        boolean wide = getResources().getConfiguration().screenWidthDp >= 840;
+        int across = Ui.pageWidth(a) >= 1100 ? 3 : Ui.pageWidth(a) >= 640 ? 2 : 1;
         LinearLayout row = null;
-        for (int i = 0; i < l.size() || wide && i % 2 != 0; i++) {
-            if (!wide || i % 2 == 0) {
+        for (int k = 0; k < l.size() || k % across != 0; k++) {
+            if (k % across == 0) {
                 row = Ui.row(a);
                 row.setGravity(Gravity.TOP);
                 page.addView(row, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), a, 0, 0, 0, 12));
             }
-            row.addView(i < l.size() ? card(l.get(i)) : new View(a), Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 0, 0, wide && i % 2 == 0 ? 12 : 0, 0));
+            row.addView(k < l.size() ? card(l.get(k)) : new View(a), Ui.margins(Ui.lp(0, Ui.WRAP, 1), a, 0, 0, k % across < across - 1 ? 12 : 0, 0));
         }
-        Btn i = new Btn(a, Tr.t("Open a pack file"), R.drawable.ic_folder_open, Btn.GHOST).small();
-        i.setOnClickListener(v -> bring());
-        LinearLayout.LayoutParams g = Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), a, 0, 6, 0, 0);
+        if (roomy) return;
+        LinearLayout.LayoutParams g = Ui.margins(Ui.lp(Ui.WRAP, dp(44)), a, 0, 6, 0, 0);
         g.gravity = Gravity.CENTER_HORIZONTAL;
         page.addView(i, g);
+    }
+
+    private static LinearLayout.LayoutParams top(LinearLayout.LayoutParams p, int by) {
+        p.topMargin = by;
+        return p;
     }
 
     private View card(Stickers.Pack p) {
@@ -81,8 +91,8 @@ final class StickerHome extends ScrollView {
         int k = p.stickers.size(), loud = 0;
         for (Stickers.Sticker s : p.stickers) if (!s.sound.isEmpty()) loud++;
         int count = k, sound = loud;
-        java.util.function.Function<Boolean, String> say = in -> (count == 0 ? Tr.t("Empty") : count + (count == 1 ? " sticker" : Tr.t(" stickers"))) + (sound > 0 ? ", " + sound + Tr.t(" with sound") : "")
-                + (in ? ", in WhatsApp" : count > 0 && count < Stickers.LEAST ? ", " + (Stickers.LEAST - count) + Tr.t(" more to go") : "");
+        java.util.function.Function<Boolean, String> say = in -> (count == 0 ? Tr.t("Empty") : count + (count == 1 ? Tr.t(" sticker") : Tr.t(" stickers"))) + (sound > 0 ? ", " + sound + Tr.t(" with sound") : "")
+                + (in ? Tr.t(", in WhatsApp") : count > 0 && count < Stickers.LEAST ? ", " + (Stickers.LEAST - count) + Tr.t(" more to go") : "");
         TextView s = Ui.text(a, say.apply(false), 13, Ui.MUTED, false);
         new Thread(() -> {
             if (WhatsApp.has(a, p.id)) a.runOnUiThread(() -> {
