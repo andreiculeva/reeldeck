@@ -13,6 +13,8 @@ def adb(*a, binary=False, timeout=90):
     except subprocess.TimeoutExpired:                   # a long export can leave the emulator no time to answer
         print("   no answer:", " ".join(a)[:80], flush=True)
         return b"" if binary else ""
+    if b"Exception" in r.stderr or b"Error" in r.stderr:
+        print("   the phone says:", r.stderr.decode("utf-8", "replace")[:600], flush=True)
     return r.stdout if binary else r.stdout.decode("utf-8", "replace")
 
 

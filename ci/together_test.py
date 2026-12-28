@@ -38,8 +38,10 @@ def scan(*names):
 
 def share(uri, mime, verb="SEND"):
     a = ["shell", "su", "shell", "am", "start", "-a", f"android.intent.action.{verb}", "-t", mime, "--grant-read-uri-permission", "-n", f"{PKG}/.OpenActivity"]
-    adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
+    said = adb(*a, "-d", uri, *(["--eu", "android.intent.extra.STREAM", uri] if verb == "SEND" else []))       # the shell can only pass on the right to read what is in -d, and root none at all
     time.sleep(2)
+    if not top():
+        print("   nothing opened:", said, adb("shell", "dumpsys", "activity", "activities")[:3000], adb("logcat", "-d", "-b", "main,system,events", "-t", "400"), flush=True)
 
 
 def top():
