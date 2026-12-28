@@ -39,6 +39,7 @@ final class Sheet {
     private Runnable onCancel;
     private boolean closing, early;
     private long shownAt;
+    private int delay;
     /** Large screens show a card in the middle instead of a panel at the bottom. */
     private final boolean card;
 
@@ -201,6 +202,12 @@ final class Sheet {
     }
 
     // ───────────────────────────────────────────── showing
+    /** Stays unseen for a moment, though nothing behind it can be pressed. Whatever is over by then never flashes by. */
+    Sheet patient() {
+        delay = 220;
+        return this;
+    }
+
     Sheet show() {
         if (a.isFinishing() || a.isDestroyed()) return this;
         dlg.show();
@@ -214,21 +221,27 @@ final class Sheet {
             @Override
             public boolean onPreDraw() {
                 panel.getViewTreeObserver().removeOnPreDrawListener(this);
-                panel.setVisibility(View.VISIBLE);
-                if (card) {
-                    panel.setAlpha(0);
-                    panel.setScaleX(.94f);
-                    panel.setScaleY(.94f);
-                    panel.animate().alpha(1).scaleX(1).scaleY(1).setDuration(200).setInterpolator(new DecelerateInterpolator(2f)).setUpdateListener(x -> scrim.setAlpha((int) (0xB3 * panel.getAlpha()))).start();
-                    return true;
-                }
-                panel.setTranslationY(panel.getHeight());
-                panel.animate().translationY(0).setDuration(300).setInterpolator(new DecelerateInterpolator(2.2f))
-                        .setUpdateListener(x -> dim()).start();
+                if (delay > 0) root.postDelayed(Sheet.this::rise, delay);
+                else rise();
                 return true;
             }
         });
         return this;
+    }
+
+    private void rise() {
+        if (closing) return;          // closed again before it could appear
+        panel.setVisibility(View.VISIBLE);
+        if (card) {
+            panel.setAlpha(0);
+            panel.setScaleX(.94f);
+            panel.setScaleY(.94f);
+            panel.animate().alpha(1).scaleX(1).scaleY(1).setDuration(200).setInterpolator(new DecelerateInterpolator(2f)).setUpdateListener(x -> scrim.setAlpha((int) (0xB3 * panel.getAlpha()))).start();
+            return;
+        }
+        panel.setTranslationY(panel.getHeight());
+        panel.animate().translationY(0).setDuration(300).setInterpolator(new DecelerateInterpolator(2.2f))
+                .setUpdateListener(x -> dim()).start();
     }
 
     private void dim() {
@@ -247,20 +260,35 @@ final class Sheet {
     void close(Runnable then) {
         if (closing) return;
         closing = true;
+        Runnable[] end = new Runnable[1];
+        end[0] = () -> {
+            if (end[0] == null) return;
+            end[0] = null;
+            try {
+                dlg.dismiss();
+            } catch (IllegalArgumentException ignored) {
+                // its screen is already gone
+            }
+            if (then != null) then.run();
+            else if (onCancel != null) onCancel.run();
+        };
+        Runnable finish = () -> {
+            if (end[0] != null) end[0].run();
+        };
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        if (!dlg.isShowing() || panel.getVisibility() != View.VISIBLE) {          // nothing to be seen yet
+            main.post(finish);
+            return;
+        }
+        int time = card ? 130 : 180;
         if (card) panel.animate().alpha(0);
-        panel.animate().translationY(card ? panel.getTranslationY() : panel.getHeight()).setDuration(card ? 130 : 180).setInterpolator(new AccelerateInterpolator())
+        panel.animate().translationY(card ? panel.getTranslationY() : panel.getHeight()).setDuration(time).setInterpolator(new AccelerateInterpolator())
                 .setUpdateListener(x -> {
                     if (card) scrim.setAlpha((int) (0xB3 * panel.getAlpha()));
                     else dim();
-                }).withEndAction(() -> {
-                    try {
-                        dlg.dismiss();
-                    } catch (IllegalArgumentException ignored) {
-                        // its screen is already gone
-                    }
-                    if (then != null) then.run();
-                    else if (onCancel != null) onCancel.run();
-                }).start();
+                }).withEndAction(finish).start();
+        // An animation that gets lost must not leave the sheet standing there
+        main.postDelayed(finish, time + 700);
     }
 
     private final class Drag implements View.OnTouchListener {
@@ -269,6 +297,7 @@ final class Sheet {
 
         @Override
         public boolean onTouch(View v, MotionEvent e) {
+            if (closing) return true;
             float y = e.getRawY();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:

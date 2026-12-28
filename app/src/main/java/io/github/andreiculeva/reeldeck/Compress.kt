@@ -68,17 +68,14 @@ internal object Compress {
         val wait = Sheet(a).title(if (uris.size == 1) Tr.t("Make it smaller") else Tr.t("Make them smaller")).message(Tr.t("Reading the video"))
         wait.onCancel { gone = true }
         // Most files are read at once; only a slow one gets a sheet that says so
-        var shown = false
-        val late = Runnable { if (!gone) { shown = true; wait.show() } }
-        main.postDelayed(late, 350)
+        wait.patient().show()
         Thread {
             val read = uris.map { VideoFile.read(a.applicationContext, it) }
             main.post {
-                main.removeCallbacks(late)
                 if (gone || a.isDestroyed || a.isFinishing) return@post
                 val good = read.filterNotNull()
                 val next = { if (good.isEmpty()) refuse(a, if (uris.size == 1) "This video can't be made smaller" else "These videos can't be made smaller", "The phone can't read it. Convert it to MP4 first, then try again.") else choose(a, good, uris.size - good.size) }
-                if (shown) wait.close { next() } else next()
+                wait.close { next() }
             }
         }.start()
     }

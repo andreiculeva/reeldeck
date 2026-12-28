@@ -53,7 +53,7 @@ final class Work {
             stop[0] = true;
             if (end != null) end.run();
         });
-        s.show();
+        s.patient().show();
         new Thread(() -> {
             T r = null;
             String err = null;
@@ -76,13 +76,13 @@ final class Work {
             T ok = r;
             String bad = err;
             main.post(() -> {
-                if (a.isDestroyed() || stop[0]) return;
+                if (a.isDestroyed() || stop[0] || !s.isShowing()) return;          // cancelled at the last moment
                 if (end != null) end.run();
                 s.close(() -> {
                     if (bad == null) done.accept(ok);
                     else if (!bad.isEmpty()) {
                         Sheet q = new Sheet(a).title(Tr.t("That didn't work")).message(bad);
-                        q.button("OK", 0, Btn.PRIMARY, null);
+                        q.button(Tr.t("OK"), 0, Btn.PRIMARY, null);
                         q.show();
                     }
                 });
