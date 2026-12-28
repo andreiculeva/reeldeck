@@ -96,11 +96,6 @@ abstract class OptionsHost extends Screen {
             sub.setText(summary.get());
         }
 
-        void refill() {
-            body.removeAllViews();
-            fill.accept(new Form(OptionsHost.this, body, this::sync));
-        }
-
         int top() {
             return box.getTop() + ((View) box.getParent()).getTop();
         }
