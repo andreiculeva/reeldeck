@@ -47,7 +47,10 @@ public abstract class Screen extends Activity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
-        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) swallow = !here || leaving();
+        // A panel is open on top of this screen: whatever still arrives here was meant for what is no longer there
+        boolean late = leaving() || Sheet.over(this);
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) swallow = !here || late;
+        else if (e.getActionMasked() == MotionEvent.ACTION_UP && late) e.setAction(MotionEvent.ACTION_CANCEL);
         return swallow || super.dispatchTouchEvent(e);
     }
 }

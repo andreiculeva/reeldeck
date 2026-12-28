@@ -265,6 +265,12 @@ final class Sheet {
         close(null);
     }
 
+    /** Whether one is open on this screen. */
+    static boolean over(Activity a) {
+        for (Sheet s : all) if (s.a == a && s.isShowing()) return true;
+        return false;
+    }
+
     /** Its screen is going for good. */
     static void gone(Activity a) {
         for (Sheet s : new java.util.ArrayList<>(all)) if (s.a == a) {

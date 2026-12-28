@@ -179,7 +179,7 @@ check("a broken track is refused in plain words", find(r"^Choose another track$"
 shot("broken_track")
 
 # ───────────────────────────────────────────── a song becomes a music video
-xml = dict(scenes=["bars", "dots"], palette="clash", custom=[328966, 16734774, 3659222, 16777215], colorMode="FIXED", cutRate="NORMAL", blend="QUICK", variety=0.0, chaos=0.0, lights=0.0,
+xml = dict(scenes=["bars", "dots"], palette="clash", custom=[328966, 16734774, 3659222, 16777215], colorMode="FIXED", cutRate="NORMAL", blend="SHORT", variety=0.0, chaos=0.0, lights=0.0,
            contrast=0.75, fx=[0.0] * 6, timecode=False, text="", textPlace="BACK", seed=3, shape="SQUARE", quality=720, fps=30, part="WHOLE")
 adb("shell", "am", "force-stop", PKG)
 open("v.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"v2\">" + json.dumps(xml).replace('"', "&quot;") + "</string></map>")
