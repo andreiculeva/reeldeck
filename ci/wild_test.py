@@ -24,7 +24,7 @@ for k, (name, how) in enumerate(starts * 2):
     else:
         adb("shell", "am", "start", "-a", f"{PKG}.OPEN", "--es", "tab", how[0] if how else "download", "-n", f"{PKG}/.MainActivity")
     time.sleep(4)
-    out = adb("shell", "monkey", "-p", PKG, "-s", str(100 + k), "--throttle", "90", "--pct-syskeys", "0", "--pct-touch", "55", "--pct-motion", "20", "--pct-nav", "0", "--pct-majornav", "3",
+    out = adb("shell", "monkey", "-p", PKG, "-s", str(100 + k), "--throttle", "90", "--pct-syskeys", "0", "--pct-touch", "65", "--pct-motion", "20", "--pct-nav", "0", "--pct-majornav", "3",
               "--pct-rotation", "3", "--pct-appswitch", "4", "--pct-anyevent", "0", "--pct-trackball", "0", "--pct-flip", "0", "--pct-pinchzoom", "5", "--ignore-security-exceptions", "-v", "1500", timeout=600)
     done = "Monkey finished" in out
     crash = adb("logcat", "-d", "-b", "crash")

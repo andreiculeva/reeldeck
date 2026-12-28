@@ -237,7 +237,8 @@ def job(what, then):
     for _ in range(12):
         if any(find(x, exact=False) is not None for x in then.split("|")): return
         n = find(what)
-        if n is None: n = find("Compressing", exact=False) or find("Making the video", exact=False)
+        for other in ("Compressing", "Making the video"):
+            if n is None: n = find(other, exact=False)
         if n is not None: sh("input tap %d %d" % centre(n))
         time.sleep(3)
     shot("missing"); raise RuntimeError(f"'{what}' did not lead to '{then}'")
