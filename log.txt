@@ -1,0 +1,167 @@
+12-28 17:15:33.153 15422 15502 I Reeldeck: Heard 3 s of music in 2251 ms, found the beat in 167 ms
+12-28 17:15:38.700 15422 15534 I Reeldeck: speakers ready in 436 ms
+12-28 17:15:39.360 15422 15534 I Reeldeck: doodles ready in 616 ms
+12-28 17:15:39.745 15422 15534 I Reeldeck: lasers ready in 337 ms
+12-28 17:15:40.215 15422 15534 I Reeldeck: aurora ready in 424 ms
+12-28 17:15:40.664 15422 15534 I Reeldeck: vinyl ready in 404 ms
+12-28 17:15:41.191 15422 15534 I Reeldeck: skull ready in 476 ms
+12-28 17:15:41.976 15422 15534 I Reeldeck: crawler ready in 735 ms
+12-28 17:15:42.411 15422 15534 I Reeldeck: jelly ready in 386 ms
+12-28 17:15:44.784 15422 15534 I Reeldeck: swarm ready in 902 ms
+12-28 17:15:45.235 15422 15534 I Reeldeck: smoke ready in 334 ms
+12-28 17:15:45.640 15422 15534 I Reeldeck: arc ready in 363 ms
+12-28 17:15:45.966 15422 15534 I Reeldeck: coral ready in 282 ms
+12-28 17:15:46.281 15422 15534 I Reeldeck: shatter ready in 273 ms
+12-28 17:15:46.725 15422 15534 I Reeldeck: circuit ready in 401 ms
+12-28 17:15:47.079 15422 15534 I Reeldeck: helix ready in 283 ms
+12-28 17:15:47.499 15422 15534 I Reeldeck: planet ready in 379 ms
+12-28 17:15:47.932 15422 15534 I Reeldeck: warp ready in 385 ms
+12-28 17:15:48.538 15422 15534 I Reeldeck: stairs ready in 563 ms
+12-28 17:15:48.975 15422 15534 I Reeldeck: gears ready in 393 ms
+12-28 17:15:49.396 15422 15534 I Reeldeck: digits ready in 379 ms
+12-28 17:15:50.017 15422 15534 I Reeldeck: scope ready in 572 ms
+12-28 17:15:50.394 15422 15534 I Reeldeck: ribbons ready in 336 ms
+12-28 17:15:51.175 15422 15534 I Reeldeck: blobs ready in 737 ms
+12-28 17:15:51.520 15422 15534 I Reeldeck: fractal ready in 303 ms
+12-28 17:15:51.855 15422 15534 I Reeldeck: julia ready in 293 ms
+12-28 17:15:52.343 15422 15534 I Reeldeck: flower ready in 437 ms
+12-28 17:15:52.777 15422 15678 I Reeldeck: Exporting 90 frames at 720 x 720 in 3 parts
+12-28 17:15:52.808 15422 15680 I Reeldeck: No speed hints here
+12-28 17:15:53.296 15422 15534 I Reeldeck: highway ready in 579 ms
+12-28 17:15:53.440 15422 15680 I Reeldeck: Encoding with OMX.google.h264.encoder at 2650 kbps, asking for 2650
+12-28 17:17:15.446 15422 15680 I Reeldeck: Encoding with OMX.google.h264.encoder at 2650 kbps, asking for 2606
+12-28 17:17:16.555 15422 15678 I Reeldeck: Exported 30 of 90 frames
+12-28 17:17:29.508 15422 15678 I Reeldeck: Paused at part 1 of 3
+12-28 17:17:37.638 15422 16335 I Reeldeck: No speed hints here
+12-28 17:17:37.965 15422 16335 I Reeldeck: Encoding with OMX.google.h264.encoder at 2650 kbps, asking for 2606
+12-28 17:20:09.275 15422 15678 I Reeldeck: Exported 60 of 90 frames
+12-28 17:20:09.289 15422 16335 I Reeldeck: Encoding with OMX.google.h264.encoder at 2650 kbps, asking for 2582
+12-28 17:20:09.293 15422 16335 W Reeldeck: Part 2 gets stuck on purpose
+12-28 17:20:39.292 15422 15679 W Reeldeck: Part 2 stopped answering, starting it again
+12-28 17:20:39.293 15422 15679 W Reeldeck:   encoder RUNNABLE: MessageQueue.nativePollOnce < MessageQueue.next < Looper.loop < HandlerThread.run
+12-28 17:20:39.293 15422 15679 W Reeldeck:   hand-1 (stuck) TIMED_WAITING: Thread.sleep < Thread.sleep < Thread.sleep < Trial.maybe < VideoExporter$Painter.make < Hand.run
+12-28 17:20:39.296 15422 16883 I Reeldeck: No speed hints here
+12-28 17:20:39.312 15422 16883 I Reeldeck: Encoding with OMX.google.h264.encoder at 2650 kbps, asking for 2582
+12-28 17:23:27.614 15422 15678 I Reeldeck: Exported 90 of 90 frames
+12-28 17:23:27.683 15422 15678 I Reeldeck: Finished Short - visuals.mp4, 1437 kB, in 446 s
+12-28 17:24:36.773 15422 17616 I Reeldeck: Heard 69 s of music in 25782 ms, found the beat in 294 ms
+12-28 17:24:40.663 15422 17680 I Reeldeck: speakers ready in 150 ms
+12-28 17:24:40.886 15422 17680 I Reeldeck: doodles ready in 181 ms
+12-28 17:24:41.022 15422 17680 I Reeldeck: lasers ready in 94 ms
+12-28 17:24:41.170 15422 17680 I Reeldeck: aurora ready in 107 ms
+12-28 17:24:41.297 15422 17680 I Reeldeck: vinyl ready in 84 ms
+12-28 17:24:41.556 15422 17680 I Reeldeck: skull ready in 215 ms
+12-28 17:24:41.910 15422 17680 I Reeldeck: crawler ready in 312 ms
+12-28 17:24:42.034 15422 17680 I Reeldeck: jelly ready in 82 ms
+12-28 17:24:42.167 15422 17680 I Reeldeck: swarm ready in 90 ms
+12-28 17:24:42.304 15422 17680 I Reeldeck: smoke ready in 96 ms
+12-28 17:24:42.456 15422 17680 I Reeldeck: arc ready in 111 ms
+12-28 17:24:42.577 15422 17680 I Reeldeck: coral ready in 78 ms
+12-28 17:24:42.742 15422 17680 I Reeldeck: shatter ready in 124 ms
+12-28 17:24:42.866 15422 17680 I Reeldeck: circuit ready in 79 ms
+12-28 17:24:43.004 15422 17680 I Reeldeck: helix ready in 96 ms
+12-28 17:24:43.147 15422 17680 I Reeldeck: planet ready in 101 ms
+12-28 17:24:43.260 15422 17680 I Reeldeck: warp ready in 71 ms
+12-28 17:24:43.375 15422 17680 I Reeldeck: stairs ready in 74 ms
+12-28 17:24:43.496 15422 17680 I Reeldeck: gears ready in 77 ms
+12-28 17:24:43.643 15422 17680 I Reeldeck: digits ready in 103 ms
+12-28 17:24:43.769 15422 17680 I Reeldeck: scope ready in 82 ms
+12-28 17:24:43.918 15422 17680 I Reeldeck: ribbons ready in 108 ms
+12-28 17:24:44.068 15422 17680 I Reeldeck: blobs ready in 108 ms
+12-28 17:24:44.209 15422 17680 I Reeldeck: fractal ready in 98 ms
+12-28 17:24:44.325 15422 17680 I Reeldeck: julia ready in 75 ms
+12-28 17:24:44.457 15422 17680 I Reeldeck: flower ready in 88 ms
+12-28 17:24:44.582 15422 17680 I Reeldeck: highway ready in 84 ms
+12-28 17:24:44.999 15422 17680 I Reeldeck: rain ready in 374 ms
+12-28 17:24:45.344 15422 17680 I Reeldeck: bounce ready in 302 ms
+12-28 17:24:45.636 15422 17680 I Reeldeck: facade ready in 250 ms
+12-28 17:24:45.943 15422 17680 I Reeldeck: eclipse ready in 264 ms
+12-28 17:24:46.245 15422 17680 I Reeldeck: scales ready in 258 ms
+12-28 17:24:46.520 15422 17680 I Reeldeck: inkblot ready in 234 ms
+12-28 17:24:46.887 15422 17680 I Reeldeck: terrain ready in 326 ms
+12-28 17:24:47.260 15422 17680 I Reeldeck: console ready in 329 ms
+12-28 17:24:47.624 15422 17680 I Reeldeck: code ready in 316 ms
+12-28 17:24:48.003 15422 17680 I Reeldeck: trails ready in 337 ms
+12-28 17:24:48.418 15422 17680 I Reeldeck: shrooms ready in 367 ms
+12-28 17:24:48.840 15422 17680 I Reeldeck: moth ready in 380 ms
+12-28 17:24:49.263 15422 17680 I Reeldeck: cubes ready in 379 ms
+12-28 17:24:49.616 15422 17680 I Reeldeck: cassette ready in 312 ms
+12-28 17:24:49.887 15422 17680 I Reeldeck: keys ready in 229 ms
+12-28 17:24:50.177 15422 17680 I Reeldeck: pendulum ready in 243 ms
+12-28 17:24:50.503 15422 17680 I Reeldeck: clock ready in 284 ms
+12-28 17:24:50.822 15422 17680 I Reeldeck: knot ready in 278 ms
+12-28 17:24:51.153 15422 17680 I Reeldeck: ocean ready in 289 ms
+12-28 17:24:51.579 15422 17680 I Reeldeck: pipes ready in 383 ms
+12-28 17:24:51.847 15422 17680 I Reeldeck: balloons ready in 226 ms
+12-28 17:24:52.129 15422 17680 I Reeldeck: confetti ready in 239 ms
+12-28 17:24:52.407 15422 17680 I Reeldeck: dominoes ready in 236 ms
+12-28 17:24:52.862 15422 17680 I Reeldeck: shapes ready in 414 ms
+12-28 17:24:53.178 15422 17680 I Reeldeck: blocks ready in 274 ms
+12-28 17:24:53.437 15422 17680 I Reeldeck: tunnel ready in 218 ms
+12-28 17:24:53.760 15422 17680 I Reeldeck: dots ready in 281 ms
+12-28 17:24:54.038 15422 17680 I Reeldeck: machine ready in 235 ms
+12-28 17:24:54.512 15422 17680 I Reeldeck: iris ready in 432 ms
+12-28 17:24:54.773 15422 17680 I Reeldeck: bars ready in 212 ms
+12-28 17:24:55.068 15422 17680 I Reeldeck: liquid ready in 253 ms
+12-28 17:24:55.387 15422 17680 I Reeldeck: orb ready in 277 ms
+12-28 17:24:55.667 15422 17680 I Reeldeck: corridor ready in 238 ms
+12-28 17:26:09.993 15422 17680 I Reeldeck: speakers ready in 80 ms
+12-28 17:26:10.129 15422 17680 I Reeldeck: doodles ready in 93 ms
+12-28 17:26:10.226 15422 17680 I Reeldeck: lasers ready in 50 ms
+12-28 17:26:10.322 15422 17680 I Reeldeck: aurora ready in 55 ms
+12-28 17:26:10.396 15422 17680 I Reeldeck: vinyl ready in 32 ms
+12-28 17:26:10.601 15422 17680 I Reeldeck: skull ready in 164 ms
+12-28 17:26:10.888 15422 17680 I Reeldeck: crawler ready in 245 ms
+12-28 17:26:10.971 15422 17680 I Reeldeck: jelly ready in 42 ms
+12-28 17:26:11.058 15422 17680 I Reeldeck: swarm ready in 45 ms
+12-28 17:26:11.153 15422 17680 I Reeldeck: smoke ready in 54 ms
+12-28 17:26:11.258 15422 17680 I Reeldeck: arc ready in 63 ms
+12-28 17:26:11.330 15422 17680 I Reeldeck: coral ready in 30 ms
+12-28 17:26:11.426 15422 17680 I Reeldeck: shatter ready in 54 ms
+12-28 17:26:11.501 15422 17680 I Reeldeck: circuit ready in 34 ms
+12-28 17:26:11.596 15422 17680 I Reeldeck: helix ready in 54 ms
+12-28 17:26:11.682 15422 17680 I Reeldeck: planet ready in 46 ms
+12-28 17:26:11.758 15422 17680 I Reeldeck: warp ready in 34 ms
+12-28 17:26:11.828 15422 17680 I Reeldeck: stairs ready in 29 ms
+12-28 17:26:11.909 15422 17680 I Reeldeck: gears ready in 40 ms
+12-28 17:26:11.985 15422 17680 I Reeldeck: digits ready in 34 ms
+12-28 17:26:12.064 15422 17680 I Reeldeck: scope ready in 38 ms
+12-28 17:26:12.159 15422 17680 I Reeldeck: ribbons ready in 54 ms
+12-28 17:26:12.254 15422 17680 I Reeldeck: blobs ready in 55 ms
+12-28 17:26:12.339 15422 17680 I Reeldeck: fractal ready in 43 ms
+12-28 17:26:12.415 15422 17680 I Reeldeck: julia ready in 35 ms
+12-28 17:26:12.506 15422 17680 I Reeldeck: flower ready in 49 ms
+12-28 17:26:12.596 15422 17680 I Reeldeck: highway ready in 49 ms
+12-28 17:26:12.758 15422 17680 I Reeldeck: rain ready in 120 ms
+12-28 17:26:12.847 15422 17680 I Reeldeck: bounce ready in 47 ms
+12-28 17:26:12.921 15422 17680 I Reeldeck: facade ready in 33 ms
+12-28 17:26:13.000 15422 17680 I Reeldeck: eclipse ready in 38 ms
+12-28 17:26:13.079 15422 17680 I Reeldeck: scales ready in 37 ms
+12-28 17:26:13.160 15422 17680 I Reeldeck: inkblot ready in 40 ms
+12-28 17:26:13.314 15422 17680 I Reeldeck: terrain ready in 113 ms
+12-28 17:26:13.399 15422 17680 I Reeldeck: console ready in 43 ms
+12-28 17:26:13.487 15422 17680 I Reeldeck: code ready in 45 ms
+12-28 17:26:13.603 15422 17680 I Reeldeck: trails ready in 74 ms
+12-28 17:26:13.726 15422 17680 I Reeldeck: shrooms ready in 81 ms
+12-28 17:26:13.806 15422 17680 I Reeldeck: moth ready in 40 ms
+12-28 17:26:13.891 15422 17680 I Reeldeck: cubes ready in 43 ms
+12-28 17:26:13.978 15422 17680 I Reeldeck: cassette ready in 46 ms
+12-28 17:26:14.051 15422 17680 I Reeldeck: keys ready in 32 ms
+12-28 17:26:14.142 15422 17680 I Reeldeck: pendulum ready in 50 ms
+12-28 17:26:14.228 15422 17680 I Reeldeck: clock ready in 45 ms
+12-28 17:26:14.327 15422 17680 I Reeldeck: knot ready in 57 ms
+12-28 17:26:14.408 15422 17680 I Reeldeck: ocean ready in 40 ms
+12-28 17:26:14.586 15422 17680 I Reeldeck: pipes ready in 137 ms
+12-28 17:26:14.708 15422 17680 I Reeldeck: balloons ready in 81 ms
+12-28 17:26:14.817 15422 17680 I Reeldeck: confetti ready in 67 ms
+12-28 17:26:14.896 15422 17680 I Reeldeck: dominoes ready in 37 ms
+12-28 17:26:14.991 15422 17680 I Reeldeck: shapes ready in 54 ms
+12-28 17:26:15.090 15422 17680 I Reeldeck: blocks ready in 58 ms
+12-28 17:26:15.162 15422 17680 I Reeldeck: tunnel ready in 29 ms
+12-28 17:26:15.238 15422 17680 I Reeldeck: dots ready in 35 ms
+12-28 17:26:15.310 15422 17680 I Reeldeck: machine ready in 31 ms
+12-28 17:26:15.408 15422 17680 I Reeldeck: iris ready in 57 ms
+12-28 17:26:15.478 15422 17680 I Reeldeck: bars ready in 29 ms
+12-28 17:26:15.554 15422 17680 I Reeldeck: liquid ready in 35 ms
+12-28 17:26:15.637 15422 17680 I Reeldeck: orb ready in 42 ms
+12-28 17:26:15.710 15422 17680 I Reeldeck: corridor ready in 32 ms

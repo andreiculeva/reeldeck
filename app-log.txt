@@ -1,0 +1,23 @@
+--------- beginning of system
+--------- beginning of main
+12-28 17:06:47.605 I/Reeldeck( 6641): Compressing 6 parts, 1 at a time, reading directly
+12-28 17:06:47.637 I/Reeldeck( 6641): No speed hints here
+12-28 17:06:47.989 I/Reeldeck( 6641): Encoding with OMX.google.h264.encoder at 969 kbps, asking for 969
+12-28 17:06:48.351 I/Reeldeck( 6641): Decoding with OMX.android.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:06:48.365 W/Reeldeck( 6641): Part 0 gets stuck on purpose
+12-28 17:07:43.882 I/Reeldeck( 6641): Compressing 6 parts, 1 at a time, reading directly
+12-28 17:07:43.888 I/Reeldeck( 6641): No speed hints here
+12-28 17:07:44.079 I/Reeldeck( 6641): Encoding with OMX.google.h264.encoder at 969 kbps, asking for 969
+12-28 17:07:44.415 I/Reeldeck( 6641): Decoding with OMX.android.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:07:44.433 W/Reeldeck( 6641): Part 0 gets stuck on purpose
+12-28 17:08:35.841 I/Reeldeck( 6641): Compressing 6 parts, 1 at a time, reading directly
+12-28 17:08:35.878 I/Reeldeck( 6641): No speed hints here
+12-28 17:08:36.161 I/Reeldeck( 6641): Encoding with OMX.google.h264.encoder at 969 kbps, asking for 969
+12-28 17:08:36.426 I/Reeldeck( 6641): Decoding with OMX.android.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:42.893 I/Reeldeck( 6641): Encoding with OMX.google.h264.encoder at 969 kbps, asking for 928
+12-28 17:08:43.355 I/Reeldeck( 6641): Decoding with OMX.android.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:49.347 I/Reeldeck( 6641): Encoding with OMX.google.h264.encoder at 969 kbps, asking for 907
+12-28 17:08:49.679 I/Reeldeck( 6641): Decoding with OMX.android.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:55.335 I/Reeldeck( 6641): Encoding with OMX.google.h264.encoder at 969 kbps, asking for 905
+12-28 17:08:55.526 I/Reeldeck( 6641): Decoding with OMX.android.goldfish.h264.decoder at up to 480 frames a second
+12-28 17:08:55.571 W/Reeldeck( 6641): Part 3 gets stuck on purpose
