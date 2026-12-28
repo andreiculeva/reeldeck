@@ -219,7 +219,7 @@ public final class MainActivity extends OptionsHost implements DownloadManager.L
         shell.tab(n);
         pages[n].animate().cancel();
         pages[n].setAlpha(1);
-        if (slide && n != Shell.VISUALS) {                       // a moving picture can't be faded
+        if (slide) {
             pages[n].setAlpha(.4f);
             pages[n].animate().alpha(1).setDuration(150).start();
         }
